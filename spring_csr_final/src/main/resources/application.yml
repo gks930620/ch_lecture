@@ -83,7 +83,8 @@ logging:
 
 jwt:
   secret : ${JWT_SECRET_KEY}
-  #키는 길이만 충분하고 노출되지만 않으면 됨. gpt한테 만들어하던가 내가 막 타자 아무렇게 해도됨
+  # 키 값은 길이(32자 이상)만 충분하고 외부에 노출되지만 않으면 된다. 임의의 긴 문자열로 만들면 된다.
+  # 값은 .env 에서 주입된다 (.env.example 참고). 없으면 기동 시 placeholder 오류로 실패한다.
   expiration_access:  1800000 #30분 테스트용 1800000    30초=30000
   expiration_refresh : 14400000   #테스트용 4시간
 

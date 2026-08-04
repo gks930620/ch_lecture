@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 460" width="840" height="460" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" role="img" aria-label="STOMP 채팅 2단계 인증 흐름">
+  <title>STOMP 채팅 인증 — 핸드셰이크(쿠키) + CONNECT(헤더/세션 분기)</title>
+
+  <rect x="0" y="0" width="840" height="460" fill="#ffffff"/>
+
+  <text x="420" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#333">실시간 채팅 인증은 2단계로 나뉜다</text>
+  <text x="420" y="55" text-anchor="middle" font-size="12.5" fill="#666">① HTTP 핸드셰이크(쿠키) → ② STOMP CONNECT(헤더 또는 세션)</text>
+
+  <!-- ===== 1단계 ===== -->
+  <rect x="20" y="72" width="800" height="150" rx="10" fill="#f5f3fb" stroke="#cfc4ea"/>
+  <circle cx="48" cy="98" r="13" fill="#6200ea"/>
+  <text x="48" y="103" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>
+  <text x="70" y="103" font-size="15.5" font-weight="700" fill="#4527a0">HTTP 핸드셰이크 — SockJS('/ws-chat')</text>
+  <text x="70" y="122" font-size="12" fill="#6b5fa0">일반 HTTP 요청이라 Spring Security 설정을 탄다 (경로는 permitAll)</text>
+
+  <rect x="45" y="138" width="150" height="58" rx="8" fill="#ffffff" stroke="#8e7cc3" stroke-width="1.5"/>
+  <text x="120" y="161" text-anchor="middle" font-size="12.5" fill="#333">브라우저</text>
+  <text x="120" y="180" text-anchor="middle" font-size="10.5" fill="#777">new SockJS('/ws-chat')</text>
+
+  <rect x="330" y="138" width="200" height="58" rx="8" fill="#ffffff" stroke="#8e7cc3" stroke-width="1.5"/>
+  <text x="430" y="161" text-anchor="middle" font-size="12.5" font-weight="700" fill="#333">HttpHandshakeInterceptor</text>
+  <text x="430" y="180" text-anchor="middle" font-size="10.5" fill="#777">쿠키에서 access_token 추출·검증</text>
+
+  <rect x="640" y="138" width="160" height="58" rx="8" fill="#ede7f6" stroke="#6200ea" stroke-width="1.8"/>
+  <text x="720" y="161" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4527a0">WebSocket 세션</text>
+  <text x="720" y="180" text-anchor="middle" font-size="10.5" fill="#5e35b1">username 저장</text>
+
+  <line x1="195" y1="167" x2="325" y2="167" stroke="#6200ea" stroke-width="2" marker-end="url(#arrowS)"/>
+  <text x="260" y="159" text-anchor="middle" font-size="10.5" fill="#6200ea">쿠키 자동 전송</text>
+  <line x1="530" y1="167" x2="635" y2="167" stroke="#6200ea" stroke-width="2" marker-end="url(#arrowS)"/>
+
+  <!-- 아래로 잇는 화살표 -->
+  <line x1="420" y1="222" x2="420" y2="244" stroke="#9aa0b5" stroke-width="2" marker-end="url(#arrowG)"/>
+
+  <!-- ===== 2단계 ===== -->
+  <rect x="20" y="250" width="800" height="192" rx="10" fill="#f2f8f5" stroke="#b6d8c6"/>
+  <circle cx="48" cy="276" r="13" fill="#2e7d55"/>
+  <text x="48" y="281" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
+  <text x="70" y="281" font-size="15.5" font-weight="700" fill="#1b5e3f">STOMP CONNECT — JwtChannelInterceptor</text>
+  <text x="70" y="300" font-size="12" fill="#41705a">여기부터는 Spring Security가 아니라 메시지 채널 인터셉터가 인증한다</text>
+
+  <!-- 분기 -->
+  <rect x="45" y="316" width="230" height="66" rx="8" fill="#ffffff" stroke="#4f9d78" stroke-width="1.5"/>
+  <text x="160" y="339" text-anchor="middle" font-size="12.5" font-weight="700" fill="#333">① Authorization 헤더 확인</text>
+  <text x="160" y="358" text-anchor="middle" font-size="11" fill="#777">앱 — Bearer {token} 을 직접 실어 보냄</text>
+  <text x="160" y="374" text-anchor="middle" font-size="10.5" fill="#999">있으면 이걸로 인증</text>
+
+  <rect x="305" y="316" width="230" height="66" rx="8" fill="#ffffff" stroke="#4f9d78" stroke-width="1.5"/>
+  <text x="420" y="339" text-anchor="middle" font-size="12.5" font-weight="700" fill="#333">② 세션 속성 확인</text>
+  <text x="420" y="358" text-anchor="middle" font-size="11" fill="#777">웹 — 1단계에서 저장해 둔 username</text>
+  <text x="420" y="374" text-anchor="middle" font-size="10.5" fill="#999">헤더가 없으면 이걸로 인증</text>
+
+  <rect x="565" y="316" width="235" height="66" rx="8" fill="#e3f2ea" stroke="#2e7d55" stroke-width="1.8"/>
+  <text x="682" y="339" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b5e3f">인증 성공</text>
+  <text x="682" y="358" text-anchor="middle" font-size="11" fill="#2e7d55">세션에 user, roomId 저장</text>
+  <text x="682" y="374" text-anchor="middle" font-size="10.5" fill="#41705a">이후 메시지엔 토큰을 다시 안 보냄</text>
+
+  <line x1="275" y1="349" x2="300" y2="349" stroke="#2e7d55" stroke-width="2" marker-end="url(#arrowA2)"/>
+  <line x1="535" y1="349" x2="560" y2="349" stroke="#2e7d55" stroke-width="2" marker-end="url(#arrowA2)"/>
+
+  <text x="45" y="408" font-size="11.5" fill="#41705a">둘 다 실패하면 CONNECT 프레임을 막아(null 반환) 연결 자체가 거부된다.</text>
+  <text x="45" y="428" font-size="11.5" fill="#41705a">브라우저는 토큰이 HttpOnly 쿠키라 JS로 꺼낼 수 없기 때문에, 헤더 대신 핸드셰이크 쿠키 경로(②)를 쓴다.</text>
+
+  <defs>
+    <marker id="arrowS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6200ea"/>
+    </marker>
+    <marker id="arrowA2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2e7d55"/>
+    </marker>
+    <marker id="arrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa0b5"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,3 +1,5 @@
+![웹과 앱의 OAuth2 로그인 흐름 비교](../images/web-vs-app-oauth2.svg)
+
 웹/앱 OAuth2 + JWT 로그인 방식
 - 웹 OAuth2 시작 URL은 `Oauth2LoginController`의 `/custom-oauth2/login/web/{provider}`를 사용한다.
   (`/oauth2/authorization/*` 기본 URL 대신 커스텀 URL을 사용해 흐름을 명확히 제어)
@@ -47,7 +49,9 @@ OAuth2 Request Repository 주의사항 (State 유지)
 - 따라서 실무/배포 환경에서 서버를 여러 대 띄운다면 Redis 기반의 Repository 구현이 필수적임.
 
 
-지금 이 상태가 앱 웹 다 로그인되는데  앱의 경우 앱웹브라우저를 통해 oauth2로그인이 되도록 함.
+> ⚠️ **과거 방식 참고** — 처음에는 앱도 서버의 OAuth2 시작 URL을 **WebView(앱 내 브라우저)로 열어** 로그인시켰다.
+> `OAuth2LoginSuccessHandler`의 `target=app` 분기(리다이렉트로 토큰 전달)가 그때의 잔재다.
+> **현재는 아래 결론대로 카카오·구글 모두 네이티브 SDK 방식으로 통일**되어 앱은 이 경로를 타지 않는다.
 
 ## 앱 OAuth2 로그인 URL 관련 정리
 

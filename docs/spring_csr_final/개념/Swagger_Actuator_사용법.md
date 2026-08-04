@@ -116,17 +116,34 @@ curl -X POST http://localhost:8080/actuator/loggers/com.test.test \
 
 ### 보안 설정 (운영 환경)
 
+**① 이 프로젝트의 실제 설정** — `application-prod.yml`에 들어 있는 값 그대로입니다.
+
 ```yaml
-# application-prod.yml
+# application-prod.yml (실제 설정)
 management:
   endpoints:
     web:
       exposure:
-        include: health, info  # 필요한 것만 노출
+        include: health, info      # 필요한 것만 노출
   endpoint:
     health:
-      show-details: never  # 상세 정보 숨김
+      show-details: when_authorized  # 인증된 사용자에게만 상세 정보
 ```
+
+**② 더 보수적으로 가고 싶을 때의 권장 예시** — 아래는 실제 설정이 아니라 대안입니다.
+
+```yaml
+# (권장 예시 — 이 프로젝트에는 적용돼 있지 않음)
+  endpoint:
+    health:
+      show-details: never  # 누구에게도 상세 정보를 주지 않음
+```
+
+| show-details 값 | 동작 |
+|---|---|
+| `never` | 항상 `{"status":"UP"}`만 반환 |
+| `when_authorized` | 인증된 사용자에게만 DB·디스크 등 상세 표시 ← **현재 설정(prod, 로컬 둘 다)** |
+| `always` | 누구에게나 상세 표시 (운영에서는 위험) |
 
 ---
 

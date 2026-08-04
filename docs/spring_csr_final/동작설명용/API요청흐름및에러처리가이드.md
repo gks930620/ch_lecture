@@ -22,6 +22,12 @@
 
 ## 1. 필터 체인 구조
 
+![에러 응답이 만들어지는 두 갈래 경로](../images/error-two-paths.svg)
+
+에러 응답이 만들어지는 지점은 크게 둘이다.
+**필터 체인에서 막히면 401(`AuthenticationEntryPoint`)**, **컨트롤러까지 간 뒤 예외가 나면 `GlobalExceptionHandler`(400/403/404/409)** 가 처리한다.
+응답 JSON 형태는 두 경로 모두 같다.
+
 ### 1.1 요청 처리 순서
 
 ```
@@ -176,19 +182,27 @@ Content-Type: application/json
     ↓
 [3] JwtLoginFilter.unsuccessfulAuthentication()
     │
-    ├─ 📁 JwtLoginFilter.java (Line 107-117)
+    ├─ 📁 JwtLoginFilter.java (unsuccessfulAuthentication)
     │   response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     │   response.setContentType("application/json;charset=UTF-8");
-    │   
-    │   ErrorResponse errorResponse = ErrorResponse.of(
+    │
+    │   // 직접 JSON 문자열 생성 (ObjectMapper의 JavaTimeModule 미등록 이슈 회피)
+    │   String jsonResponse = String.format(
+    │       "{\"success\":false,\"message\":\"%s\",\"errorCode\":\"%s\",\"timestamp\":\"%s\"}",
     │       "Invalid username or password",
-    │       "AUTHENTICATION_FAILED"
+    │       "AUTHENTICATION_FAILED",
+    │       java.time.LocalDateTime.now()
     │   );
-    │   response.getWriter().write(new ObjectMapper().writeValueAsString(errorResponse));
+    │   response.getWriter().write(jsonResponse);
     │
     ↓
 [응답] HTTP 401 Unauthorized
 ```
+
+> 💡 **왜 `ErrorResponse` + `ObjectMapper` 대신 문자열을 직접 만들었나?**
+> 필터에서 `new ObjectMapper()`를 새로 만들어 쓰면 스프링이 등록해 준 `JavaTimeModule`이 빠져 있어
+> `timestamp`(`LocalDateTime`) 직렬화에서 예외가 난다. 그래서 이 지점만 `String.format`으로 JSON을 만든다.
+> (컨트롤러 이후 구간은 스프링이 관리하는 `ObjectMapper`를 쓰므로 `ErrorResponse` 객체를 그대로 반환한다 — 4절 참고)
 
 **응답:**
 ```json

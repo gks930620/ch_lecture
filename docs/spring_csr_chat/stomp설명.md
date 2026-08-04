@@ -13,6 +13,20 @@ Spring Security와 JWT를 이용해 인증 후
 
 ---
 
+## 실행 전제 (먼저 확인)
+
+이 문서의 코드를 직접 돌려보려면 아래 3가지가 준비돼 있어야 한다.
+
+| 항목 | 내용 |
+|------|------|
+| **.env** | 프로젝트 루트 `spring_csr_chat/`의 `.env.example`을 `.env`로 복사하고 `JWT_SECRET_KEY`(32자 이상)를 채운다. `.env`는 `.gitignore` 대상이라 저장소에 없다. 안 채우면 `Could not resolve placeholder 'JWT_SECRET_KEY'`로 기동 실패. |
+| **DB** | H2 인메모리(`jdbc:h2:mem:security`) — 설치할 DB 없음. `ddl-auto: create`라 재기동하면 초기화되고 초기 사용자·방은 Initializer가 다시 만든다. |
+| **포트** | 8080. 사용 중이면 `application.yml`에 `server.port`를 추가해 변경. |
+
+실행: `./gradlew bootRun` (Windows: `.\gradlew.bat bootRun`) → `http://localhost:8080/loginPage`
+
+---
+
 ## Spring WebSocket
 
 웹 소켓은 HTML5에 등장한 실시간 웹 애플리케이션을 위해 설계된 통신 프로토콜이며, TCP 기반으로 연결한다.  
@@ -133,6 +147,13 @@ user1(왼쪽 브라우저), user3(앱), user2(오른쪽 브라우저) 순으로 
 ![퇴장](spring_csr_chat_images/stomp설명이미지들/img_10.png)
 
 user1(왼쪽 브라우저), user3(앱)이 퇴장한 모습.
+
+![방 목록과 퇴장 후 채팅방](spring_csr_chat_images/stomp설명이미지들/img_11.png)
+
+퇴장한 클라이언트는 방 목록 화면(`/rooms`, 앱의 채팅방 목록)으로 돌아가 있고,
+아직 방에 남아 있는 user2의 화면(오른쪽)에는 그동안의 대화가 그대로 남아 있다.
+웹과 앱이 **같은 `/api/rooms` 응답으로 같은 방 목록**을 그린다는 점도 함께 볼 것.
+(서버가 메시지를 저장하지 않으므로, 새로 들어온 사람에게는 이전 대화가 보이지 않는다)
 
 ---
 
@@ -403,6 +424,14 @@ $(document).ready(function() {
     const token = localStorage.getItem("accessToken");
     const roomId = window.location.pathname.split("/").pop();
 
+    // ✅ 사용자 입력 이스케이프 (XSS 방지)
+    // 채팅 내용·보낸사람 이름은 다른 사용자가 입력한 값이라 그대로 HTML에 넣으면 태그가 실행된다.
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text == null ? "" : String(text);
+        return div.innerHTML;   // 특수문자가 &lt; &gt; &amp; 로 바뀐 문자열
+    }
+
     // 현재 로그인한 사용자 이름 가져오기
     let currentUser = null;
     $.ajax({
@@ -429,15 +458,19 @@ $(document).ready(function() {
                     msg = { content: message.body };       // 입장/퇴장: 순수 문자열 → 객체로 감싸기
                 }
 
+                // 화면에 넣기 전에 반드시 이스케이프
+                const safeContent = escapeHtml(msg.content);
+                const safeSender = escapeHtml(msg.sender);
+
                 if (!msg.sender) {
                     // 시스템 메시지 (입장/퇴장)
-                    $('#chatList').append(`<li class="system-msg">${msg.content}</li>`);
+                    $('#chatList').append(`<li class="system-msg">${safeContent}</li>`);
                 } else if (msg.sender === currentUser) {
                     // 내가 보낸 메시지
-                    $('#chatList').append(`<li class="my-msg"><b>${msg.sender}</b>: ${msg.content}</li>`);
+                    $('#chatList').append(`<li class="my-msg"><b>${safeSender}</b>: ${safeContent}</li>`);
                 } else {
                     // 남이 보낸 메시지
-                    $('#chatList').append(`<li class="other-msg"><b>${msg.sender}</b>: ${msg.content}</li>`);
+                    $('#chatList').append(`<li class="other-msg"><b>${safeSender}</b>: ${safeContent}</li>`);
                 }
             });
         }

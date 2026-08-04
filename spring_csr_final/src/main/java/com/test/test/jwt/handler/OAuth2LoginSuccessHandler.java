@@ -53,7 +53,11 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 
         // 4. 응답 분기 처리
         if ("app".equals(target)) {
-            // ✅ 앱: 리다이렉트 방식
+            // ⚠️ 과거 WebView 방식 잔재 — 현재 앱은 이 경로를 타지 않는다.
+            //    지금의 앱은 카카오/구글 네이티브 SDK로 로그인한 뒤
+            //    AppOAuth2Controller(/api/oauth2/providers/{provider}/tokens)로 JWT를 발급받는다.
+            //    (앱이 서버의 OAuth2 시작 URL을 WebView로 열던 시절에 쓰이던 분기)
+            // 앱: 리다이렉트 방식
             String targetUrl = UriComponentsBuilder.fromUriString("http://10.0.2.2:8080/login/success")
                 .queryParam("access_token", accessToken)
                 .queryParam("refresh_token", refreshToken)

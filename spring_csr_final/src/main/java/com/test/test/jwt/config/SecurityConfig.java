@@ -42,10 +42,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        // H2 콘솔은 iframe으로 렌더링되므로 frameOptions 비활성화가 필요하다.
-        // (/h2-console/** 의 permitAll 은 아래 단일 authorizeHttpRequests 블록에 포함되어 있고,
-        //  CSRF도 바로 아래에서 전체 disable 되므로 h2-console 전용 csrf 설정은 불필요하다)
-        http.headers(headers -> headers.frameOptions(frame -> frame.disable()));
+        // 참고: 예전에는 H2 콘솔(iframe 렌더링)을 위해 frameOptions 를 전역 disable 하고
+        // /h2-console/** 을 permitAll 했었다. 지금은 DB가 MariaDB뿐이고 H2 의존성도 없으므로 둘 다 제거했다.
+        // (frameOptions 기본값 DENY 를 그대로 두는 편이 클릭재킹 방어에 안전하다)
 
         http.cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
@@ -60,7 +59,6 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                         "/css/**", "/js/**", "/images/**", "/favicon.ico", "/uploads/**",
-                        "/h2-console/**",
                         "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/swagger-resources/**",
                         "/actuator/**",
                         "/", "/login", "/signup", "/mypage", "/community/**",

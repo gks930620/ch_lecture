@@ -1,0 +1,25 @@
+[spring_csr_chat 실행 전 설정]
+
+1) 환경변수 파일 만들기
+   - 프로젝트 루트(이 파일이 있는 폴더)의 .env.example 을 .env 로 복사한다.
+       PowerShell : Copy-Item .env.example .env
+       bash       : cp .env.example .env
+   - .env 를 열어 JWT_SECRET_KEY 값을 채운다. (32자 이상 아무 문자열)
+   - .env 는 .gitignore 대상이라 커밋되지 않는다. 커밋되는 건 .env.example 뿐이다.
+
+   ※ JWT_SECRET_KEY 를 채우지 않으면
+      application.yml 의 jwt.secret: ${JWT_SECRET_KEY} 가 해석되지 않아
+      "Could not resolve placeholder 'JWT_SECRET_KEY'" 오류로 기동이 실패한다.
+
+2) 데이터베이스
+   - 이 프로젝트는 H2 인메모리 DB(jdbc:h2:mem:security)를 쓴다. 따로 설치할 DB가 없다.
+   - ddl-auto: create 이므로 서버를 껐다 켜면 데이터는 초기화된다.
+     (초기 사용자·채팅방은 DataInitializer, RoomDataInitializer 가 매번 다시 생성한다)
+
+3) 포트
+   - 서버는 8080 포트로 뜬다. 이미 사용 중이면 application.yml 에 server.port 를 추가해 바꾼다.
+
+4) 실행
+       PowerShell : .\gradlew.bat bootRun
+       bash       : ./gradlew bootRun
+   - 브라우저에서 http://localhost:8080/loginPage 접속 → 로그인 → 방 목록 → 채팅

@@ -63,6 +63,16 @@
 
     const roomId = window.location.pathname.split("/").pop();  // /room/123 -> 123
 
+    // ✅ 사용자 입력 이스케이프 (XSS 방지)
+    // 채팅 내용·보낸사람 이름은 다른 사용자가 입력한 값이다.
+    // HTML로 그대로 넣으면 <script> 나 <img onerror=...> 같은 태그가 실행되므로,
+    // textContent에 넣었다가 innerHTML로 꺼내 특수문자를 엔티티(&lt; &gt; &amp; ...)로 바꾼다.
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : String(text);
+      return div.innerHTML;
+    }
+
     // ✅ 현재 로그인한 사용자 이름 가져오기 (/api/me)
     let currentUser = null;
     $.ajax({
@@ -114,10 +124,14 @@
             msg = { content: message.body };
           }
 
+          // 사용자 입력이므로 화면에 넣기 전에 반드시 이스케이프
+          const safeContent = escapeHtml(msg.content);
+          const safeSender = escapeHtml(msg.sender);
+
           // ✅ (1) 시스템 메시지 (입장/퇴장)
           if (!msg.sender) {
             $('#chatList').append(
-              `<li class="system-msg">${msg.content}</li>`
+              `<li class="system-msg">${safeContent}</li>`
             );
             return;
           }
@@ -125,13 +139,13 @@
           // ✅ (2) 내가 보낸 메시지
           if (msg.sender === currentUser) {
             $('#chatList').append(
-              `<li class="my-msg"><b>${msg.sender}</b>: ${msg.content}</li>`
+              `<li class="my-msg"><b>${safeSender}</b>: ${safeContent}</li>`
             );
           }
           // ✅ (3) 남이 보낸 메시지
           else {
             $('#chatList').append(
-              `<li class="other-msg"><b>${msg.sender}</b>: ${msg.content}</li>`
+              `<li class="other-msg"><b>${safeSender}</b>: ${safeContent}</li>`
             );
           }
         });

@@ -29,6 +29,11 @@ Controller → Service → Repository
 - SELECT만 하는 경우 → QueryDSL에서 DTO 직접 반환 권장
 
 ### SSR과의 차이
+
+![SSR과 CSR의 렌더링 방식 비교](images/csr-vs-ssr.svg)
+
+SSR은 **요청 한 번에 완성된 HTML**이 오지만, CSR은 **빈 HTML → JS가 fetch로 JSON 요청 → 받은 데이터로 DOM 렌더**의 3단계를 거친다.
+
 | 항목 | SSR | CSR (이 프로젝트) |
 |------|-----|-----|
 | 데이터 전달 | Controller → Model → Thymeleaf | JS → fetch API → JSON 응답 |
@@ -297,6 +302,9 @@ anyRequest()    → permitAll() (개발 편의, 운영 시 변경 고려)
 ```
 
 ### 인증 흐름 (쿠키 기반 — HttpOnly 대응)
+
+![STOMP 채팅 2단계 인증 흐름](images/stomp-cookie-auth.svg)
+
 ```
 1. SockJS 연결 요청 → HTTP 핸드셰이크 (쿠키 자동 전송)
    → HttpHandshakeInterceptor: 쿠키에서 access_token 추출 → 검증 → 세션 속성에 username 저장
@@ -405,15 +413,20 @@ const response = await authFetch('/api/communities', {
 
 | 환경 | 파일 | 특징 |
 |------|------|------|
-| 개발 | `application.yml` | ddl-auto: create, SQL 초기화, H2/MariaDB |
-| 운영 | `application-prod.yml` | ddl-auto: update, SQL 초기화 비활성화 |
+| 개발 | `application.yml` | ddl-auto: create, SQL 초기화, MariaDB(`localhost:3406/test`) |
+| 운영 | `application-prod.yml` | ddl-auto: update, SQL 초기화 비활성화, MariaDB(환경변수) |
+
+> 개발·운영 모두 **MariaDB**를 쓴다. (H2 의존성은 이 프로젝트에 없다)
 
 ### 환경 변수 (.env)
+`.env`는 `.gitignore` 대상이라 저장소에 없다. 루트의 **`.env.example`을 `.env`로 복사**해 값을 채운다.
+
 ```
 KAKAO_CLIENT_ID, KAKAO_CLIENT_SECRET
 GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
 JWT_SECRET_KEY
 SUPABASE_URL, SUPABASE_ANON_KEY (운영 시)
+SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD, APP_BASE_URL (운영 시)
 ```
 
 ---

@@ -249,23 +249,27 @@
 
                             const chatMessages = document.getElementById('chatMessages');
 
+                            // 사용자 입력 이스케이프 (XSS 방지) — 아래 escapeHtml 참고
+                            const safeContent = escapeHtml(msg.content);
+                            const safeSender = escapeHtml(msg.sender);
+
                             // (1) 시스템 메시지 (입장/퇴장)
                             if (!msg.sender) {
-                                chatMessages.innerHTML += `<div class="msg msg-system">${msg.content}</div>`;
+                                chatMessages.innerHTML += `<div class="msg msg-system">${safeContent}</div>`;
                             }
                             // (2) 내가 보낸 메시지
                             else if (msg.sender === currentUser) {
                                 chatMessages.innerHTML += `
                                     <div class="msg msg-mine">
-                                        <div>${msg.content}</div>
+                                        <div>${safeContent}</div>
                                     </div>`;
                             }
                             // (3) 남이 보낸 메시지
                             else {
                                 chatMessages.innerHTML += `
                                     <div class="msg msg-other">
-                                        <div class="msg-sender">${msg.sender}</div>
-                                        <div>${msg.content}</div>
+                                        <div class="msg-sender">${safeSender}</div>
+                                        <div>${safeContent}</div>
                                     </div>`;
                             }
 
@@ -285,6 +289,17 @@
                     if (e.key === 'Enter') sendMessage();
                 });
             });
+
+            // ✅ 사용자 입력 이스케이프 (XSS 방지)
+            // 채팅 내용·보낸사람 이름은 다른 사용자가 입력한 값이라 innerHTML에 그대로 넣으면
+            // <script>, <img onerror=...> 같은 태그가 실행된다.
+            // textContent에 넣었다가 innerHTML로 꺼내 특수문자를 엔티티(&lt; &gt; &amp; ...)로 바꾼다.
+            // (community/detail.html의 escapeHtml과 동일한 방식)
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text == null ? '' : String(text);
+                return div.innerHTML;
+            }
 
             function sendMessage() {
                 const input = document.getElementById('msgInput');
