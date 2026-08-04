@@ -45,48 +45,6 @@ spring_ssr/
 
 ---
 
-## 📖 설계 문서 (md) ↔ 실제 코드 매칭 검증
-
-### ✅ 일치하는 항목
-
-| md 문서 | 실제 코드 | 상태 |
-|---------|----------|------|
-| `개념_01_IoC_DI.md` — step1~4 학습 흐름 | `com.ioc.step1~4` 패키지 존재, 각 step별 Main.java 있음 | ✅ 일치 |
-| `개념_02_MVC패턴.md` — SSR 흐름, Controller/Model/View | `CommunityController`, `UserController`, `templates/` | ✅ 일치 |
-| `개념_06_Transaction.md` — readOnly + @Transactional 패턴 | `CommunityService`, `CommentService`, `FileService` 모두 이 패턴 적용 | ✅ 일치 |
-| `개념_07_Session_Login.md` — HttpSession 로그인 | `UserController.login()`, `LoginUserDTO` 세션 저장 | ✅ 일치 |
-| `개념_08_Validation.md` — @Valid 설명 | `build.gradle`에 `spring-boot-starter-validation` 있음 | ✅ 일치 |
-| `개념_09_Exception.md` — 커스텀 예외 계층 | `BusinessException` → `EntityNotFoundException`/`AccessDeniedException`/`BusinessRuleException`/`DuplicateResourceException` 존재 | ✅ 일치 |
-| `개념_09_Exception.md` — GlobalExceptionHandler vs ApiExceptionHandler | `GlobalExceptionHandler(@ControllerAdvice)` + `ApiExceptionHandler(@RestControllerAdvice)` 분리 적용 | ✅ 일치 |
-| `개념_10_AOP.md` — step1~4 학습 흐름 | `com.aop.step1~4` 패키지 존재, 각 step별 파일 구조 일치 | ✅ 일치 |
-| `개념_11_Filter_Interceptor.md` — Interceptor 적용 | `LoginCheckInterceptor` + `WebConfig` 코드와 md 설명 일치 | ✅ 일치 |
-| `프로젝트_구조_정리.md` — 댓글 REST API | `CommentApiController` 경로/메서드/응답 일치 | ✅ 일치 |
-| `프로젝트_구조_정리.md` — 파일 처리 흐름 | `FileService`, `FileController`, `FileApiController` 동작 일치 | ✅ 일치 |
-| `프로젝트_구조_정리.md` — 스케줄러 고아 파일 삭제 | `FileCleanupScheduler` (매일 새벽 4시, refId=0 + 24시간) 일치 | ✅ 일치 |
-| `프로젝트_구조_정리.md` — 소프트/하드 삭제 정책 | User(소프트, `@SQLRestriction`), Community/Comment(하드), File(고아→스케줄러) 일치 | ✅ 일치 |
-| `프로젝트_구조_정리.md` — 게시글 삭제 흐름 | `CommunityController.delete()`: 권한체크→파일고아→댓글삭제→게시글삭제 순서 일치 | ✅ 일치 |
-
----
-
-### ⚠️ md 문서 불일치 사항 — 수정 완료
-
-아래 항목들은 모두 **수정 완료**됨.
-
-| # | 파일 | 수정 내용 |
-|---|------|----------|
-| 1 | `개념_00_목차.md` | 존재하지 않는 `04_JPA_Repository`, `05_QueryDSL`, `12_Security` 제거. 실제 `12_스케줄러` 추가. 참고 문서(서비스설계, 파일테이블설계 등) 섹션 추가 |
-| 2 | `개념_07_Session_Login.md` | `UserEntity` → `LoginUserDTO`로 수정 (Entity를 세션에 저장하지 않는 이유 설명 추가) |
-| 3 | `개념_08_Validation.md` | 현재 코드는 `@RequestParam` 방식이지만, 문서는 `@Valid` 정석 사용법 정리 목적임을 안내 추가 |
-| 4 | `개념_01_IoC_DI.md` | 패키지 `com.test.test` → `com.ch.basic` |
-| 5 | `개념_10_AOP.md` | 패키지 `com.test.test` → `com.ch.basic` (10건 전체 치환) |
-| 6 | `개념_09_Exception.md` | `@ControllerAdvice` → `@ControllerAdvice(annotations = Controller.class)`, `@RestControllerAdvice` → `@RestControllerAdvice(annotations = RestController.class)`, `findByIdAndIsDeletedFalse` → `findById`, `@Slf4j` 제거 |
-
-### 📌 문서 작성 현황
-
-모든 개념 문서 작성 완료.
-
----
-
 ## 🔧 실제 구현된 기능 정리
 
 ### 1. 게시글 (SSR — `@Controller`)
@@ -182,41 +140,4 @@ spring_ssr/
    └─ 스케줄러
        FileCleanupScheduler (매일 04:00 — 고아 파일 물리삭제 + DB삭제)
 ```
-
----
-
-## ✅ 수정 완료 요약
-
-| # | 위치 | 수정 내용 | 상태 |
-|---|------|----------|------|
-| 1 | `개념_00_목차.md` | `04_JPA_Repository`, `05_QueryDSL`, `12_Security` 제거, `12_스케줄러` 및 참고 문서 추가 | ✅ 완료 |
-| 2 | `개념_07_Session_Login.md` | `UserEntity` → `LoginUserDTO`로 전체 수정 | ✅ 완료 |
-| 3 | `개념_08_Validation.md` | 현재 코드는 `@RequestParam`, 문서는 정석 사용법 목적임을 안내 추가 | ✅ 완료 |
-| 4 | `개념_01_IoC_DI.md` | 패키지 `com.test.test` → `com.ch.basic` | ✅ 완료 |
-| 5 | `개념_10_AOP.md` | 패키지 `com.test.test` → `com.ch.basic` (10건) | ✅ 완료 |
-| 6 | `개념_09_Exception.md` | `@ControllerAdvice(annotations=...)` 추가, `findById` 수정, `@Slf4j` 제거 | ✅ 완료 |
-
----
-
-## 📝 md 문서별 상태 총정리
-
-| 파일 | 내용 충실도 | 코드 일치 | 비고 |
-|------|-----------|----------|------|
-| `개념_00_목차.md` | ★★★★★ | ✅ | 수정 완료 — 실제 파일과 일치, 참고 문서 섹션 추가 |
-| `개념_01_IoC_DI.md` | ★★★★★ | ✅ | 수정 완료 — 패키지명 `com.ch.basic` |
-| `개념_02_MVC패턴.md` | ★★★★★ | ✅ | MVC 상세 흐름도, SSR vs CSR 비교 |
-| `개념_03_JPA_Entity.md` | ★★★★★ | ✅ | JPA, Entity, Repository, QueryDSL 개념 + 이 프로젝트 실제 코드 기반 설명 |
-| `개념_06_Transaction.md` | ★★★★★ | ✅ | readOnly, 전파, 내부호출 주의사항 |
-| `개념_07_Session_Login.md` | ★★★★★ | ✅ | 수정 완료 — LoginUserDTO 기준, Entity 미저장 이유 설명 |
-| `개념_08_Validation.md` | ★★★★☆ | ✅ | 정석 사용법 정리 목적, 현재 코드와 차이 안내됨 |
-| `개념_09_Exception.md` | ★★★★★ | ✅ | 수정 완료 — annotations 매개변수, findById |
-| `개념_10_AOP.md` | ★★★★★ | ✅ | 수정 완료 — 패키지명 `com.ch.basic` |
-| `개념_11_Filter_Interceptor.md` | ★★★★★ | ✅ | 실제 코드 인용, 적용 범위 정확 |
-| `개념_12_스케줄러.md` | ★★★★★ | ✅ | @Scheduled, cron, FileCleanupScheduler 적용 코드 기반 설명 |
-| `프로젝트_구조_정리.md` | ★★★★★ | ✅ | 전체 설계 상세 문서 (참고/상식용) |
-| `서비스설계_정리.md` | ★★★★★ | - | Facade 패턴, 계층 구조 (참고/상식용) |
-| `파일테이블설계_정리.md` | ★★★★★ | - | 통합 vs 분리, 실무 기준 (참고/상식용) |
-| `테스트코드_정리.md` | ★★★★☆ | - | SSR 테스트 가성비 분석 (참고/상식용) |
-| `협업.md` | ★★☆☆☆ | - | 간략 메모 수준 |
-| `공공데이터API, CORS 정리.md` | ★★★★★ | ✅ | CORS 동작원리, CSRF, 서버 설정별 비교표 |
 

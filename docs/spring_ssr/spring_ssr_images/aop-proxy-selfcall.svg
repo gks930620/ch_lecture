@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 590" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#374151"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="590" fill="#ffffff"/>
+
+  <text x="30" y="34" font-size="20" font-weight="bold" fill="#111827">Spring AOP는 프록시로 동작한다 — 그래서 자기 호출은 적용되지 않는다</text>
+
+  <!-- ===== 정상 경로 ===== -->
+  <rect x="28" y="58" width="822" height="212" rx="12" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
+  <text x="46" y="84" font-size="14.5" font-weight="bold" fill="#047857">정상 — 외부에서 호출하면 프록시를 거친다</text>
+
+  <!-- 호출자 -->
+  <rect x="52" y="110" width="160" height="90" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="132" y="146" font-size="14" font-weight="bold" text-anchor="middle" fill="#1d4ed8">호출자</text>
+  <text x="132" y="168" font-size="11.5" text-anchor="middle" fill="#475569">Controller 등</text>
+  <text x="132" y="185" font-size="11.5" text-anchor="middle" fill="#475569">주입받은 건 사실 프록시</text>
+
+  <!-- 프록시 -->
+  <rect x="312" y="110" width="200" height="90" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="412" y="138" font-size="14" font-weight="bold" text-anchor="middle" fill="#6d28d9">프록시 (Spring이 생성)</text>
+  <text x="412" y="160" font-size="12" text-anchor="middle" fill="#475569">트랜잭션 시작 / 로그 등</text>
+  <text x="412" y="178" font-size="12" text-anchor="middle" fill="#475569">부가 기능을 여기서 붙인다</text>
+  <text x="412" y="194" font-size="11.5" text-anchor="middle" fill="#6d28d9">→ 실제 객체 호출 → 커밋·롤백</text>
+
+  <!-- 실제 객체 -->
+  <rect x="612" y="110" width="200" height="90" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="712" y="140" font-size="14" font-weight="bold" text-anchor="middle" fill="#c2410c">실제 객체 (Target)</text>
+  <text x="712" y="163" font-size="12" text-anchor="middle" fill="#475569">CommunityService</text>
+  <text x="712" y="183" font-size="12" text-anchor="middle" fill="#475569">우리가 작성한 비즈니스 로직</text>
+
+  <line x1="212" y1="146" x2="305" y2="146" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="258" y="138" font-size="11.5" text-anchor="middle" fill="#111827">호출</text>
+  <line x1="512" y1="146" x2="605" y2="146" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="558" y="138" font-size="11.5" text-anchor="middle" fill="#111827">위임</text>
+
+  <text x="46" y="240" font-size="12.5" fill="#047857">@Transactional 이 붙은 methodA() 를 밖에서 부르면 프록시가 먼저 받으므로 트랜잭션이 정상 적용된다.</text>
+  <text x="46" y="259" font-size="12.5" fill="#6b7280">※ @Autowired 로 주입받은 CommunityService 는 실제 객체가 아니라 프록시다.</text>
+
+  <!-- ===== 자기 호출 ===== -->
+  <rect x="28" y="292" width="822" height="216" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="46" y="318" font-size="14.5" font-weight="bold" fill="#b91c1c">문제 — 같은 클래스 안에서 this.methodB() 로 부르면 프록시를 건너뛴다</text>
+
+  <!-- 호출자 -->
+  <rect x="52" y="344" width="160" height="80" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="132" y="380" font-size="14" font-weight="bold" text-anchor="middle" fill="#1d4ed8">호출자</text>
+  <text x="132" y="401" font-size="11.5" text-anchor="middle" fill="#475569">methodA() 호출</text>
+
+  <!-- 프록시 -->
+  <rect x="312" y="344" width="200" height="80" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="412" y="378" font-size="14" font-weight="bold" text-anchor="middle" fill="#6d28d9">프록시</text>
+  <text x="412" y="400" font-size="12" text-anchor="middle" fill="#475569">methodA() 에만 관여</text>
+
+  <!-- 실제 객체 (내부 메서드 2개) -->
+  <rect x="612" y="330" width="200" height="150" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="712" y="354" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#c2410c">실제 객체 (Target)</text>
+  <rect x="628" y="366" width="168" height="42" rx="7" fill="#ffffff" stroke="#fdba74" stroke-width="1.6"/>
+  <text x="712" y="383" font-size="12" text-anchor="middle" fill="#7c2d12">methodA()</text>
+  <text x="712" y="400" font-size="11.5" text-anchor="middle" fill="#7c2d12">this.methodB() 호출</text>
+  <rect x="628" y="420" width="168" height="44" rx="7" fill="#ffffff" stroke="#fdba74" stroke-width="1.6"/>
+  <text x="712" y="438" font-size="12" text-anchor="middle" fill="#7c2d12">@Transactional</text>
+  <text x="712" y="455" font-size="12" text-anchor="middle" fill="#7c2d12">methodB()</text>
+
+  <line x1="212" y1="380" x2="305" y2="380" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="512" y1="380" x2="605" y2="380" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 자기 호출 (빨간 화살표) -->
+  <polyline points="628,388 560,388 560,442 620,442" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="7,5" marker-end="url(#arrowRed)"/>
+  <text x="548" y="416" font-size="12.5" font-weight="bold" text-anchor="end" fill="#dc2626">this.methodB()</text>
+  <text x="548" y="434" font-size="12" text-anchor="end" fill="#dc2626">프록시를 우회!</text>
+
+  <text x="46" y="500" font-size="12.5" font-weight="bold" fill="#b91c1c">결과: methodB() 의 @Transactional 은 무시된다. 프록시를 거치지 않았기 때문에 트랜잭션이 시작되지 않는다.</text>
+
+  <text x="30" y="536" font-size="12.5" fill="#6b7280">※ 해결책 — ① 메서드를 다른 Bean(클래스)으로 분리해서 주입받아 호출한다 (가장 권장)</text>
+  <text x="30" y="556" font-size="12.5" fill="#6b7280">　　　　　 ② 자기 자신을 주입받아 프록시를 통해 호출한다 (순환 참조 주의)</text>
+  <text x="30" y="576" font-size="12.5" fill="#6b7280">※ 같은 이유로 private · final 메서드에도 AOP가 적용되지 않는다 — 프록시가 오버라이드할 수 없기 때문.</text>
+</svg>

@@ -88,5 +88,7 @@ file:
 # .env 파일의 API_SERVICE_KEY 값을 읽어옴 (spring-dotenv 라이브러리)
 # .env 파일은 .gitignore에 추가하여 Git에 올라가지 않도록 관리
 api:
-  service-key: ${API_SERVICE_KEY}   # .env → API_SERVICE_KEY=인코딩된키값
+  service-key: ${API_SERVICE_KEY:}  # .env → API_SERVICE_KEY=인코딩된키값
+                                     # `:` 뒤가 기본값(빈 문자열) — 키가 없어도 서버는 기동되고,
+                                     # 공공데이터 API 호출 기능만 실패한다 (.env.example 참고)
 

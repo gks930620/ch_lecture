@@ -188,6 +188,8 @@ public void logRequest(JoinPoint jp) {
 
 ## 6. @Transactional도 AOP다
 
+![Spring AOP 프록시 동작과 자기 호출 문제](spring_ssr_images/aop-proxy-selfcall.svg)
+
 ```
 CommunityService.createCommunity() 호출
     ↓

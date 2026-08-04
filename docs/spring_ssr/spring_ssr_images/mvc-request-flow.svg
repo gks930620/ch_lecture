@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 670" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#374151"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="670" fill="#ffffff"/>
+
+  <text x="30" y="34" font-size="20" font-weight="bold" fill="#111827">Spring MVC 요청 처리 흐름 (SSR)</text>
+
+  <!-- Spring 내부 영역 -->
+  <rect x="200" y="55" width="670" height="545" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="858" y="592" font-size="12.5" text-anchor="end" fill="#64748b">Spring MVC 내부 (DispatcherServlet이 지휘)</text>
+
+  <!-- 브라우저 -->
+  <rect x="30" y="250" width="150" height="80" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="105" y="284" font-size="15" font-weight="bold" text-anchor="middle" fill="#1d4ed8">브라우저</text>
+  <text x="105" y="307" font-size="12" text-anchor="middle" fill="#475569">HTML을 받아 화면 표시</text>
+
+  <!-- DispatcherServlet -->
+  <rect x="250" y="250" width="210" height="80" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="355" y="282" font-size="15" font-weight="bold" text-anchor="middle" fill="#6d28d9">DispatcherServlet</text>
+  <text x="355" y="304" font-size="12" text-anchor="middle" fill="#475569">모든 요청의 진입점 (Front Controller)</text>
+
+  <!-- HandlerMapping -->
+  <rect x="640" y="90" width="210" height="60" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="745" y="116" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#047857">HandlerMapping</text>
+  <text x="745" y="136" font-size="12" text-anchor="middle" fill="#475569">"이 URL은 어떤 컨트롤러?"</text>
+
+  <!-- HandlerAdapter -->
+  <rect x="640" y="180" width="210" height="60" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="745" y="206" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#047857">HandlerAdapter</text>
+  <text x="745" y="226" font-size="12" text-anchor="middle" fill="#475569">찾은 메서드를 실제로 실행</text>
+
+  <!-- Controller -->
+  <rect x="640" y="270" width="210" height="70" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="745" y="298" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#c2410c">Controller</text>
+  <text x="745" y="319" font-size="12" text-anchor="middle" fill="#475569">Model에 데이터를 담고</text>
+  <text x="745" y="334" font-size="12" text-anchor="middle" fill="#475569">뷰 이름("community/list") 반환</text>
+
+  <!-- Service -->
+  <rect x="640" y="380" width="210" height="58" rx="10" fill="#fefce8" stroke="#eab308" stroke-width="2"/>
+  <text x="745" y="405" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#a16207">Service</text>
+  <text x="745" y="425" font-size="12" text-anchor="middle" fill="#475569">비즈니스 로직 · DB 조회</text>
+
+  <!-- ViewResolver -->
+  <rect x="250" y="400" width="210" height="60" rx="10" fill="#fdf2f8" stroke="#ec4899" stroke-width="2"/>
+  <text x="355" y="426" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#be185d">ViewResolver</text>
+  <text x="355" y="446" font-size="12" text-anchor="middle" fill="#475569">뷰 이름 → 실제 파일 경로</text>
+
+  <!-- View -->
+  <rect x="250" y="500" width="210" height="70" rx="10" fill="#fdf2f8" stroke="#ec4899" stroke-width="2"/>
+  <text x="355" y="527" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#be185d">View (Thymeleaf)</text>
+  <text x="355" y="548" font-size="12" text-anchor="middle" fill="#475569">templates/community/list.html</text>
+  <text x="355" y="563" font-size="12" text-anchor="middle" fill="#475569">+ Model 데이터 → 완성된 HTML</text>
+
+  <!-- 요청 -->
+  <line x1="180" y1="285" x2="243" y2="285" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <text x="211" y="276" font-size="11.5" text-anchor="middle" fill="#2563eb">요청</text>
+
+  <!-- ① DispatcherServlet → HandlerMapping -->
+  <polyline points="460,270 550,270 550,120 633,120" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="538" y="168" font-size="12.5" text-anchor="end" fill="#111827">① 핸들러 조회</text>
+
+  <!-- ② HandlerMapping → HandlerAdapter -->
+  <line x1="745" y1="150" x2="745" y2="173" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="628" y="169" font-size="12.5" text-anchor="end" fill="#111827">② 핸들러 어댑터 선택</text>
+
+  <!-- ③ HandlerAdapter → Controller -->
+  <line x1="745" y1="240" x2="745" y2="263" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="628" y="259" font-size="12.5" text-anchor="end" fill="#111827">③ 컨트롤러 실행</text>
+
+  <!-- ③-1 Controller → Service -->
+  <line x1="745" y1="340" x2="745" y2="373" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="628" y="362" font-size="12.5" text-anchor="end" fill="#111827">③-1 비즈니스 로직 위임</text>
+
+  <!-- ④ Controller → DispatcherServlet -->
+  <line x1="635" y1="312" x2="467" y2="312" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="551" y="304" font-size="12.5" text-anchor="middle" fill="#111827">④ ModelAndView 반환</text>
+
+  <!-- ⑤ DispatcherServlet → ViewResolver -->
+  <line x1="355" y1="330" x2="355" y2="393" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="370" y="366" font-size="12.5" fill="#111827">⑤ 뷰 이름으로 실제 뷰 찾기</text>
+
+  <!-- ⑥ ViewResolver → View -->
+  <line x1="355" y1="460" x2="355" y2="493" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="370" y="482" font-size="12.5" fill="#111827">⑥ 뷰 렌더링</text>
+
+  <!-- ⑦ View → 브라우저 -->
+  <polyline points="243,535 105,535 105,337" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <text x="118" y="482" font-size="12.5" fill="#2563eb">⑦ 완성된 HTML 응답</text>
+
+  <text x="30" y="640" font-size="12.5" fill="#6b7280">※ 개발자가 직접 작성하는 것은 Controller · Service · View(템플릿)뿐이고, ①②⑤는 Spring이 알아서 처리한다.</text>
+  <text x="30" y="660" font-size="12.5" fill="#6b7280">※ @RestController라면 ④~⑥ 대신 반환 객체가 곧바로 JSON으로 변환되어 응답된다(HttpMessageConverter).</text>
+</svg>

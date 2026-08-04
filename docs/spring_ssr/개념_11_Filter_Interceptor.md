@@ -6,6 +6,8 @@
 
 ## 1. 요청 처리 흐름
 
+![Filter와 Interceptor의 동작 위치 — 서블릿 컨테이너와 Spring 영역의 경계](spring_ssr_images/filter-interceptor-pipeline.svg)
+
 ```
 HTTP 요청
     ↓

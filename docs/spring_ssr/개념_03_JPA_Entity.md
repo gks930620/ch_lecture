@@ -133,6 +133,8 @@ public boolean isWrittenBy(String username) {
 
 JPA의 가장 중요한 개념. **Entity를 수정하면 별도 UPDATE 쿼리 없이 자동으로 DB에 반영**.
 
+![JPA 변경 감지(Dirty Checking) 동작 과정](spring_ssr_images/jpa-dirty-checking.svg)
+
 ```java
 @Transactional
 public void updateCommunity(Long id, CommunityUpdateDTO dto, String username) {

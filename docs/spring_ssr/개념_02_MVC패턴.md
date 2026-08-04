@@ -38,36 +38,7 @@ Thymeleaf가 list.html 렌더링
 
 > 면접에서도 자주 나오는 "그 유명한 그림"
 
-```
-                          Spring MVC 내부
-    ┌──────────────────────────────────────────────────────┐
-    │                                                      │
-    │  ① 요청        ② 핸들러 조회       ③ 핸들러 호출     │
-    │  ──────→ DispatcherServlet ──→ HandlerMapping        │
-    │          (Front Controller)     "이 URL은 어떤       │
-    │                │                 Controller?"         │
-    │                │                    │                 │
-    │                │         ┌──────────┘                 │
-    │                ▼         ▼                            │
-    │           HandlerAdapter ──→ Controller               │
-    │           "이 핸들러를       (요청 처리, Service 호출) │
-    │            실행해줘"            │                      │
-    │                │               │ ④ ModelAndView 반환  │
-    │                │←──────────────┘   (뷰 이름 + 데이터) │
-    │                │                                      │
-    │                ▼ ⑤ 뷰 이름으로 실제 뷰 찾기           │
-    │           ViewResolver                                │
-    │           "community/list"                            │
-    │              → templates/community/list.html          │
-    │                │                                      │
-    │                ▼ ⑥ 뷰 렌더링                          │
-    │             View (Thymeleaf)                          │
-    │             Model 데이터 + HTML 템플릿 → 완성된 HTML   │
-    │                │                                      │
-    └────────────────│──────────────────────────────────────┘
-                     ▼ ⑦ 응답
-                  브라우저 (완성된 HTML 수신)
-```
+![Spring MVC 요청 처리 흐름](spring_ssr_images/mvc-request-flow.svg)
 
 ### 단계별 설명
 

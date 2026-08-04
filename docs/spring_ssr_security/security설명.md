@@ -42,7 +42,7 @@ public class SecurityConfig {
             .logoutSuccessUrl("/")        // 로그아웃 후 리다이렉트
         );
 
-        http.csrf((auth) -> auth.disable());  // CSRF 비활성화 (별도 설명)
+        http.csrf((auth) -> auth.disable());  // CSRF 비활성화 (아래 참고 링크에 개념 설명)
         return http.build();
     }
 }
@@ -57,6 +57,10 @@ public class SecurityConfig {
 | `failureUrl("/login?error")` | 로그인 실패 시 리다이렉트 URL → Controller에서 error 파라미터로 에러 메시지 표시 |
 | `logoutUrl("/logout")` | 로그아웃 URL → **Controller 없음**, Security가 자동 처리 |
 | `permitAll()` | 로그인 페이지 자체는 비로그인 상태에서도 접근 가능 |
+
+> **CSRF가 무엇이고 왜 필요한지**는 spring_ssr 강의의
+> [공공데이터API, CORS 정리.md](../spring_ssr/공공데이터API,%20CORS%20정리.md#csrf) 문서에 정리되어 있습니다.
+> (학습 편의를 위해 여기서는 `disable()` 해 두었지만, 실제 서비스에서는 켜 두는 것이 기본입니다.)
 
 > ⚠️ **`anyRequest().permitAll()`에 대한 참고 (중요)**
 > 이 예제는 학습용이라 "명시하지 않은 나머지 URL을 전부 허용(`permitAll`)"으로 열어두었다.
@@ -282,18 +286,21 @@ public class CustomUserDetailsService implements UserDetailsService {
 ![SecurityContextHolder 구조]({{ '/spring_ssr_security/spring_ssr_security_images/security8.png' | relative_url }})
 
 ```
-SecurityContextHolder (싱글톤, ThreadLocal 기반)
-    └── SecurityContext (요청마다 생성, 요청 후 세션에 복사)
+SecurityContextHolder (static 메서드로 접근하는 보관소, 내부적으로 ThreadLocal 사용)
+    └── SecurityContext (요청마다 생성)
             └── Authentication (인증 정보)
                     ├── Principal    → 우리가 만든 CustomUserAccount (UserDetails)
                     ├── Credentials  → 자격 증명 (비밀번호, 토큰 등)
                     └── Authorities  → 권한 목록
 ```
 
-- `SecurityContextHolder`는 싱글톤 클래스. 내부적으로 **ThreadLocal**을 사용하여 각 요청마다 인증 정보를 저장·관리
-- `SecurityContext`는 요청마다 생성되고 요청 종료 후 사라지지만, **사라지기 전에 Session에 복사**됨
-- 다음 요청 시 Session에서 SecurityContext를 꺼내서 SecurityContextHolder에 다시 세팅
-- 즉 **세션에 로그인 정보(Authentication)가 저장**된다고 이해하면 OK
+- `SecurityContextHolder`는 **어디서든 static 메서드로 꺼내 쓸 수 있는 보관소**입니다.
+  (`SecurityContextHolder.getContext()` — 객체를 주입받지 않아도 호출 가능)
+  내부적으로 **ThreadLocal**을 사용하기 때문에, 같은 요청을 처리하는 스레드 안에서는 어느 계층에서 꺼내도
+  그 요청의 인증 정보가 나옵니다. (요청마다 값이 따로 관리된다는 뜻)
+- `SecurityContext`는 요청마다 만들어지고 요청이 끝나면 스레드에서 비워집니다.
+  대신 **Security가 이 정보를 세션에 저장해 두었다가 다음 요청에서 다시 복원**합니다.
+- 그래서 결과적으로 **세션에 로그인 정보(Authentication)가 유지된다**고 이해하면 됩니다.
 
 ### Authentication 내부 구성
 
