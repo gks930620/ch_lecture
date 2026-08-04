@@ -107,6 +107,8 @@ public void withdraw(long amount) {
 
 필드 직접 노출 대신, 검증 로직이 포함된 메소드로 상태를 변경해야 한다.
 
+![캡슐화 게이트 — private 필드는 검증을 통과한 메소드로만 바뀐다]({{ '/java_basic/java_basic_images/ch6/encapsulation-gate.svg' | relative_url }})
+
 값을 읽을 때는 getter 메소드로 공개한다:
 
 ```java

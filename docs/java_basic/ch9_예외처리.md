@@ -108,6 +108,8 @@ public class TryCatchDemo {
 // 프로그램은 계속 실행된다
 ```
 
+![try-catch-finally 실행 경로 3가지]({{ '/java_basic/java_basic_images/ch9/try-catch-paths.svg' | relative_url }})
+
 예외가 발생하지 않으면 catch 블록은 건너뛰고, 발생하면 그 즉시 catch 블록으로 점프한다.  
 발생한 예외가 catch 타입과 일치해 **잡히는 경우라면** try-catch 이후의 코드는 계속 실행된다. 즉, 예외를 잡으면 프로그램이 죽지 않고 이어진다.  
 단, catch 타입과 일치하지 않는 예외가 발생하거나 catch 안에서 예외를 다시 던지면, 이후 코드는 실행되지 않고 예외가 호출한 쪽으로 전파된다.

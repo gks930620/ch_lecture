@@ -1,7 +1,7 @@
 ﻿---
 layout: default
 title: ch8_인터페이스
-description: 인터페이스 계약, 구현 교체, 의존성 역전 기초
+description: 인터페이스 계약, 구현 교체, 의존성 역전 기초, 열거형(enum)
 ---
 
 # ch8_인터페이스
@@ -15,6 +15,7 @@ description: 인터페이스 계약, 구현 교체, 의존성 역전 기초
 - 인터페이스를 "규약(contract)" 관점으로 이해하고 설계에 적용할 수 있다.
 - 다형성, 의존성 역전, 구현체 교체 가능한 구조를 설명할 수 있다.
 - 추상 클래스/함수형 인터페이스와의 차이를 실무 기준으로 선택할 수 있다.
+- 한정된 상수 집합을 열거형(enum)으로 안전하게 표현할 수 있다.
 
 ---
 
@@ -210,12 +211,16 @@ class Student implements Comparable<Student> {
 
     @Override
     public int compareTo(Student other) {
-        return this.score - other.score; // 점수 오름차순 (음수/0/양수 반환)
+        return Integer.compare(this.score, other.score); // 점수 오름차순 (음수/0/양수 반환)
     }
 }
 ```
 
+`this.score - other.score`처럼 뺄셈으로 구현한 코드도 자주 보이지만, 값이 아주 크거나 작으면 오버플로우로 부호가 뒤집힐 수 있어 `Integer.compare`가 안전하다.
+
 참고: `String`도 `Comparable`을 구현하고 있어 문자열 배열이 사전순으로 정렬된다.
+
+> 소스 폴더의 `P3comparable/Student.java` 예제는 위와 다른 기준(나이 내림차순 → 나이가 같으면 점수 내림차순)으로 구현되어 있다. 두 코드를 비교하면서, 반환값(음수/0/양수)을 뒤집으면 정렬 방향이 어떻게 바뀌는지 확인해 보자.
 
 ### 10.2 Comparator — 그때그때 다른 외부 정렬 기준
 
@@ -235,28 +240,128 @@ Arrays.sort(students, new Comparator<Student>() {
 
 ---
 
-## 11. 실무에서 자주 하는 실수
+## 11. 열거형(enum) — 한정된 값들의 집합
+
+인터페이스가 "동작의 계약"이라면, **enum은 "값의 계약"**이다.
+요일, 주문 상태, 회원 등급처럼 **가질 수 있는 값이 몇 개로 정해진 데이터**를 타입으로 표현한다.
+(ch5 실습 소스 폴더의 `src/Week.java`, `src/P6Enum.java` 예제 참고)
+
+### 11.1 상수 나열의 문제 → enum
+
+enum이 없다면 상수로 흉내 내게 된다.
+
+```java
+public static final int MONDAY = 0;
+public static final int TUESDAY = 1;
+// ...
+
+int day = 99;        // 요일이 아닌 값도 들어감 — 컴파일러가 막지 못한다
+int x = MONDAY + 5;  // 요일끼리 덧셈? 의미 없는 연산도 허용된다
+```
+
+enum으로 선언하면 **그 타입의 변수에는 정해진 값만 들어갈 수 있다.**
+
+```java
+public enum Week {
+    MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY
+}
+
+Week today = Week.MONDAY;   // OK
+// Week bad = 99;           // 컴파일 오류: 정의된 상수 외의 값은 불가능
+```
+
+각 상수는 해당 enum 타입의 **유일한 객체**라서, 같은 상수는 `==` 비교가 true가 된다.
+
+```java
+Week a = Week.MONDAY;
+Week b = Week.MONDAY;
+System.out.println(a == b); // true (같은 객체)
+```
+
+### 11.2 기본 메소드: values / valueOf / name
+
+```java
+for (Week w : Week.values()) {       // values(): 모든 상수를 배열로
+    System.out.println(w);           // MONDAY, TUESDAY, ...
+}
+
+System.out.println(Week.MONDAY.name());       // "MONDAY" (상수 이름 문자열)
+Week parsed = Week.valueOf("FRIDAY");         // 문자열 -> enum 상수
+// Week.valueOf("friday");  // IllegalArgumentException: 이름이 정확히 일치해야 한다
+```
+
+### 11.3 switch와 enum
+
+enum은 `switch`와 궁합이 좋다. case에는 타입명 없이 상수 이름만 쓴다.
+
+```java
+Week today = Week.SATURDAY;
+
+switch (today) {
+    case SATURDAY, SUNDAY -> System.out.println("주말!");
+    default -> System.out.println("평일...");
+}
+```
+
+값의 종류가 컴파일 시점에 전부 알려져 있으므로, 나중에 배울 switch 표현식(ch16)에서는 "모든 상수를 다뤘는지"까지 컴파일러가 검사해 준다.
+
+### 11.4 필드와 메소드를 가진 enum
+
+enum도 클래스의 일종이라 필드/생성자/메소드를 가질 수 있다.
+상수마다 데이터를 붙이고 싶을 때 쓴다.
+
+```java
+public enum Grade {
+    BASIC(0.0), SILVER(0.05), GOLD(0.1);   // 상수 선언 시 생성자 인자 전달
+
+    private final double discountRate;
+
+    Grade(double discountRate) {           // enum 생성자는 외부에서 호출 불가
+        this.discountRate = discountRate;
+    }
+
+    public long discount(long price) {
+        return (long) (price * (1 - discountRate));
+    }
+}
+
+System.out.println(Grade.GOLD.discount(10000)); // 9000
+```
+
+등급별 할인율 같은 "값에 딸린 데이터·로직"이 enum 안으로 모이면, 밖에 흩어질 if-else가 사라진다.
+
+### 11.5 정리
+
+- 값의 종류가 정해져 있으면 int/String 상수 대신 enum이 기본이다.
+- `values()`(전체 나열), `valueOf(문자열)`(파싱), `name()`(이름 문자열)은 자동 제공된다.
+- enum 상수는 유일한 객체라 `==` 비교가 안전하고, switch와 잘 어울린다.
+
+---
+
+## 12. 실무에서 자주 하는 실수
 
 1. 의미 없는 인터페이스 남발
 2. 인터페이스/구현 책임 경계 불명확
 3. 구현 클래스에 직접 new를 박아 교체성 상실
 4. default 메소드에 과도한 비즈니스 로직 누적
 5. 인터페이스 이름이 역할을 설명하지 못함
+6. 종류가 정해진 값을 int/String 상수로 표현 (enum이 기본)
 
 ---
 
-## 12. 정리
+## 13. 정리
 
 - 인터페이스는 확장성과 테스트 용이성을 높이는 핵심 추상화 도구다.
 - "구현이 아니라 계약에 의존"하는 설계 습관이 유지보수성을 크게 높인다.
 - 추상 클래스와 경쟁 관계가 아니라, 목적에 따라 함께 사용하는 도구다.
+- enum은 "값의 종류"를 타입으로 고정해, 잘못된 값을 컴파일 시점에 막아 준다.
 
 ---
 
 
 # 문제
 
-`ch8` 범위(인터페이스/다형성/default/static/함수형 인터페이스) 문제입니다.
+`ch8` 범위(인터페이스/다형성/default/static/함수형 인터페이스/enum) 문제입니다.
 
 > 정답 예시: [ch8 문제 답안](문제답안/ch8_문제답안.md)
 

@@ -499,6 +499,7 @@ public class BatchDemo {
 ### F-3. 예외별 에러 코드 체계 설계
 
 ```java
+// enum(열거형)은 ch8 §11 참고 — 여기서는 "에러 코드 + 사용자 메시지"를 상수마다 묶어 두는 데 사용했다
 enum ErrorCode {
     INVALID_INPUT("E1001", "입력값이 올바르지 않습니다"),
     DUPLICATE_EMAIL("E1002", "이미 가입된 이메일입니다"),

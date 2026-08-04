@@ -565,6 +565,7 @@ interface Shape {
 }
 
 // 불변 객체로 만들면 "setter의 약속" 문제 자체가 사라진다
+// (record는 ch16에서 배움 — "필드+생성자+equals가 자동으로 만들어지는 불변 클래스" 정도로 읽으면 된다)
 record Rect(int width, int height) implements Shape {
     public int area() { return width * height; }
 }

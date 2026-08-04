@@ -72,7 +72,10 @@ java HelloWorld         # 실행
 - 둘째 줄: JVM이 `.class`를 로딩해 실행
 
 > IntelliJ의 `Download JDK`로 설치한 JDK는 PATH 환경변수에 등록되지 않는다.
-> 터미널 실습은 IntelliJ 하단의 내장 터미널(Terminal 탭)에서 하면 편하다.
+> 터미널 실습은 IntelliJ 하단의 내장 터미널(Terminal 탭)에서 하는 것이 그나마 편하지만,
+> **환경에 따라 내장 터미널에서도 `javac`가 안 잡힐 수 있다.**
+> 그 경우 `File > Project Structure > SDK`에서 JDK가 설치된 경로를 확인한 뒤,
+> 그 경로 아래의 `bin` 폴더를 PATH 환경변수에 등록하면 된다. (등록 방법은 "윈도우 PATH 등록" / "맥 PATH 등록"으로 검색)
 
 ---
 

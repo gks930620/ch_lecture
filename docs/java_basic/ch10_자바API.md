@@ -1,7 +1,7 @@
 ﻿---
 layout: default
 title: ch10_자바API
-description: java.time 날짜/시간, 문자열 처리, 입출력(I/O)
+description: java.time 날짜/시간, 문자열 처리, 정밀 계산(BigDecimal), 입출력(I/O)
 ---
 
 # ch10_자바API
@@ -337,6 +337,114 @@ if (normalized.isBlank()) throw new IllegalArgumentException("empty input");
 
 - 문자열 처리는 기능 호출보다 "불변성/성능/인코딩/검증" 이해가 핵심이다.
 - `equals`, `StringBuilder`, 정규식, 인코딩 명시 습관이 실무 품질을 크게 높인다.
+
+---
+
+
+# 정밀 계산 (BigDecimal)
+
+## 학습 목표
+- `double`로 돈 계산을 하면 안 되는 이유를 오차 예제로 설명할 수 있다.
+- `BigDecimal`을 문자열로 안전하게 생성하고 사칙연산을 수행할 수 있다.
+- 나눗셈의 `RoundingMode` 지정과 `compareTo` vs `equals` 함정을 피할 수 있다.
+
+---
+
+## 1. 왜 double로 돈 계산을 하면 안 되는가
+
+ch2에서 본 것처럼 `double`은 2진 부동소수점이라 0.1 같은 값을 정확히 표현할 수 없고, 아주 작은 오차를 품은 근사값으로 저장된다.
+
+```java
+System.out.println(0.1 + 0.2);          // 0.30000000000000004
+System.out.println(1000.03 - 1000.00);  // 0.029999999999972715 (3전이 아니다!)
+```
+
+통계나 물리량처럼 근사값이어도 되는 계산은 `double`로 충분하다.
+하지만 **돈 계산처럼 1원의 오차도 허용되지 않는 곳**에는 10진수를 그대로 표현하는 `BigDecimal`(`java.math` 패키지)을 쓴다.
+
+---
+
+## 2. 생성은 반드시 문자열로
+
+```java
+import java.math.BigDecimal;
+
+BigDecimal good = new BigDecimal("0.1");      // 정확히 0.1
+BigDecimal bad  = new BigDecimal(0.1);        // 0.1000000000000000055511151231257827... (오차까지 복사!)
+BigDecimal n    = BigDecimal.valueOf(100);    // 정수/long은 valueOf도 안전
+```
+
+`new BigDecimal(0.1)`은 double 0.1이 이미 품고 있는 오차를 그대로 들고 들어온다.
+**문자열 생성자(`new BigDecimal("0.1")`)가 기본**이고, double 값을 어쩔 수 없이 변환해야 한다면 `BigDecimal.valueOf(x)`를 쓴다(내부적으로 문자열 표현을 거쳐 변환한다).
+
+---
+
+## 3. 사칙연산 — add / subtract / multiply / divide
+
+`BigDecimal`은 `String`처럼 **불변 객체**라서 `+`, `-` 연산자를 쓸 수 없고, 연산 메소드가 새 객체를 반환한다.
+
+```java
+BigDecimal price = new BigDecimal("1000.03");
+BigDecimal cost  = new BigDecimal("1000.00");
+
+System.out.println(price.subtract(cost));                 // 0.03 (double과 달리 정확!)
+System.out.println(price.add(cost));                      // 2000.03
+System.out.println(price.multiply(new BigDecimal("3")));  // 3000.09
+```
+
+결과를 변수로 받지 않으면 아무 일도 일어나지 않는다는 점도 `String`과 같다(`price.add(cost);`만 쓰면 price는 그대로).
+
+나눗셈은 특히 주의한다. 나누어떨어지지 않으면 예외가 발생한다.
+
+```java
+import java.math.RoundingMode;
+
+BigDecimal one = new BigDecimal("1");
+BigDecimal three = new BigDecimal("3");
+
+// one.divide(three); // ArithmeticException: 0.333...은 무한소수라 정확히 표현 불가
+
+System.out.println(one.divide(three, 2, RoundingMode.HALF_UP)); // 0.33 (소수 2자리, 반올림)
+```
+
+- `RoundingMode.HALF_UP`: 반올림 (일상적인 반올림)
+- `RoundingMode.DOWN`: 버림
+- `RoundingMode.CEILING` / `FLOOR`: 올림 / 내림
+
+**나눗셈에는 소수 자릿수와 RoundingMode를 항상 명시**하는 습관을 들이자.
+
+---
+
+## 4. 비교는 compareTo — equals 함정
+
+```java
+BigDecimal a = new BigDecimal("1.0");
+BigDecimal b = new BigDecimal("1.00");
+
+System.out.println(a.equals(b));          // false! (값은 같지만 자릿수(scale)가 다름)
+System.out.println(a.compareTo(b) == 0);  // true  (수학적인 값만 비교)
+```
+
+`equals`는 값뿐 아니라 **소수점 자릿수(scale)까지 같아야** true다.
+"금액이 같은가"를 물을 때는 크기 비교든 동등 비교든 **`compareTo`**를 쓴다(작으면 음수, 같으면 0, 크면 양수).
+
+---
+
+## 5. 자주 하는 실수
+
+1. `new BigDecimal(0.1)`처럼 double 생성자 사용 → 문자열 또는 `valueOf`
+2. `divide`에 자릿수/`RoundingMode` 누락 → 무한소수에서 `ArithmeticException`
+3. `equals`로 금액 비교 → scale이 다르면 false, `compareTo` 사용
+4. 연산 결과를 변수로 받지 않음 → 불변 객체라 원본은 그대로
+5. 근사값이어도 되는 계산(통계 등)까지 `BigDecimal` 남용 → 느리고 코드만 복잡해진다
+
+---
+
+## 6. 정리
+
+- 돈 계산 = `BigDecimal`, 생성은 문자열로.
+- 연산은 `add`/`subtract`/`multiply`/`divide` 메소드, 나눗셈에는 자릿수 + `RoundingMode` 필수.
+- 값 비교는 `compareTo` (`equals`는 scale까지 본다).
 
 ---
 
