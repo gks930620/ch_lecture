@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="600" viewBox="0 0 880 600" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <defs>
+    <marker id="tarw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <pattern id="wait" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#fef2f2"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fca5a5" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="880" height="600" fill="#ffffff"/>
+
+  <text x="40" y="34" font-size="19" font-weight="bold" fill="#0f172a">SAVEPOINT 와 부분 롤백, 그리고 잠금 대기</text>
+
+  <!-- ===================== 1) SAVEPOINT 타임라인 ===================== -->
+  <text x="40" y="66" font-size="14" font-weight="bold" fill="#334155">① 트랜잭션 타임라인 — ROLLBACK TO 가 되돌리는 범위</text>
+
+  <rect x="60" y="86" width="150" height="52" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="135" y="106" font-size="12" font-weight="bold" fill="#14532d" text-anchor="middle">INSERT</text>
+  <text x="135" y="124" font-size="10.5" fill="#166534" text-anchor="middle">DEPT 50 총무팀</text>
+
+  <rect x="248" y="96" width="94" height="32" rx="16" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="295" y="117" font-size="12" font-weight="bold" fill="#5b21b6" text-anchor="middle">SP1</text>
+
+  <rect x="380" y="86" width="150" height="52" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="455" y="106" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">UPDATE</text>
+  <text x="455" y="124" font-size="10.5" fill="#475569" text-anchor="middle">10번 부서 월급 +100</text>
+
+  <rect x="568" y="96" width="94" height="32" rx="16" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="615" y="117" font-size="12" font-weight="bold" fill="#5b21b6" text-anchor="middle">SP2</text>
+
+  <rect x="700" y="86" width="150" height="52" rx="8" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="775" y="106" font-size="12" font-weight="bold" fill="#7f1d1d" text-anchor="middle">DELETE</text>
+  <text x="775" y="124" font-size="10.5" fill="#991b1b" text-anchor="middle">ORDERS 전체 (실수!)</text>
+
+  <line x1="60" y1="156" x2="856" y2="156" stroke="#475569" stroke-width="1.5" marker-end="url(#tarw)"/>
+  <text x="856" y="176" font-size="11" fill="#64748b" text-anchor="end">시간</text>
+  <circle cx="135" cy="156" r="4" fill="#15803d"/>
+  <circle cx="295" cy="156" r="4" fill="#7c3aed"/>
+  <circle cx="455" cy="156" r="4" fill="#475569"/>
+  <circle cx="615" cy="156" r="4" fill="#7c3aed"/>
+  <circle cx="775" cy="156" r="4" fill="#b91c1c"/>
+
+  <path d="M 615 190 L 615 200 L 830 200 L 830 190" fill="none" stroke="#0891b2" stroke-width="1.5"/>
+  <rect x="600" y="206" width="256" height="26" rx="6" fill="#ecfeff" stroke="#22d3ee"/>
+  <text x="728" y="224" font-size="11.5" fill="#155e75" text-anchor="middle">ROLLBACK TO SP2 → DELETE 만 취소</text>
+
+  <path d="M 295 248 L 295 258 L 830 258 L 830 248" fill="none" stroke="#c026d3" stroke-width="1.5"/>
+  <rect x="480" y="264" width="376" height="26" rx="6" fill="#fdf4ff" stroke="#e879f9"/>
+  <text x="668" y="282" font-size="11.5" fill="#86198f" text-anchor="middle">ROLLBACK TO SP1 → UPDATE 와 DELETE 둘 다 취소</text>
+
+  <rect x="60" y="300" width="796" height="34" rx="8" fill="#f0fdf4" stroke="#4ade80"/>
+  <text x="76" y="322" font-size="12" fill="#14532d">SP1 까지 되돌린 뒤 <tspan font-weight="bold">COMMIT</tspan> → 살아남아 확정되는 것은 맨 앞의 <tspan font-weight="bold">INSERT 하나뿐</tspan>이다. (ROLLBACK TO 는 트랜잭션을 끝내지 않는다)</text>
+
+  <!-- ===================== 2) 잠금 대기 ===================== -->
+  <text x="40" y="376" font-size="14" font-weight="bold" fill="#334155">② 같은 행을 두 세션이 고치면 — 행 잠금(row lock)</text>
+
+  <rect x="60" y="392" width="380" height="30" rx="6" fill="#0369a1"/>
+  <text x="250" y="412" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">세션 A</text>
+  <rect x="470" y="392" width="380" height="30" rx="6" fill="#b45309"/>
+  <text x="660" y="412" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">세션 B</text>
+
+  <line x1="46" y1="432" x2="46" y2="556" stroke="#cbd5e1" stroke-width="2" marker-end="url(#tarw)"/>
+  <text x="34" y="500" font-size="11" fill="#94a3b8" text-anchor="middle" transform="rotate(-90 34 500)">시간</text>
+
+  <rect x="60" y="432" width="380" height="34" rx="6" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="72" y="453" font-size="11" fill="#0c4a6e" font-family="'D2Coding','Consolas','Courier New',monospace">UPDATE EMP SET SALARY=5000 WHERE EMP_ID=1003;</text>
+  <rect x="60" y="470" width="380" height="26" rx="6" fill="#fef3c7" stroke="#fbbf24"/>
+  <text x="72" y="488" font-size="11" fill="#92400e">1003번 <tspan font-weight="bold">행에 잠금</tspan> — 아직 COMMIT 안 함</text>
+
+  <rect x="470" y="470" width="380" height="34" rx="6" fill="#ffedd5" stroke="#fdba74"/>
+  <text x="482" y="491" font-size="11" fill="#7c2d12" font-family="'D2Coding','Consolas','Courier New',monospace">UPDATE EMP SET SALARY=6000 WHERE EMP_ID=1003;</text>
+
+  <rect x="470" y="508" width="380" height="34" rx="6" fill="url(#wait)" stroke="#f87171"/>
+  <text x="660" y="530" font-size="11.5" font-weight="bold" fill="#991b1b" text-anchor="middle">대기… A 가 끝낼 때까지 아무것도 못 한다</text>
+
+  <rect x="60" y="508" width="380" height="34" rx="6" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="72" y="530" font-size="11" fill="#14532d" font-family="'D2Coding','Consolas','Courier New',monospace">COMMIT;</text>
+  <line x1="440" y1="525" x2="466" y2="525" stroke="#15803d" stroke-width="1.6" marker-end="url(#tarw)"/>
+
+  <rect x="470" y="548" width="380" height="26" rx="6" fill="#f0fdf4" stroke="#4ade80"/>
+  <text x="660" y="566" font-size="11.5" fill="#14532d" text-anchor="middle">A 가 COMMIT 하는 순간 B 의 UPDATE 가 그제서야 실행된다</text>
+
+  <text x="60" y="592" font-size="11.5" fill="#64748b">※ 막히는 것은 같은 행에 대한 쓰기끼리다. 세션 B 가 SELECT 만 한다면 기다리지 않고 변경 전 값(5200)을 본다 — 읽기 일관성.</text>
+</svg>

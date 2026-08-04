@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="580" viewBox="0 0 880 580" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="580" fill="#ffffff"/>
+
+  <text x="40" y="34" font-size="19" font-weight="bold" fill="#0f172a">실습테이블 관계도 (ERD)</text>
+  <text x="40" y="57" font-size="12.5" fill="#64748b">화살표는 자식 → 부모 방향이다. 즉 외래키(FK)가 어느 테이블의 기본키(PK)를 가리키는지를 나타낸다.</text>
+
+  <!-- ================= DEPT ================= -->
+  <rect x="120" y="80" width="240" height="112" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M 128 80 L 352 80 A 8 8 0 0 1 360 88 L 360 112 L 120 112 L 120 88 A 8 8 0 0 1 128 80 Z" fill="#0369a1"/>
+  <text x="134" y="101" font-size="13.5" font-weight="bold" fill="#ffffff">DEPT  (부서 4행)</text>
+  <text x="134" y="127" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">DEPT_ID</text>
+  <text x="234" y="127" font-size="11" fill="#64748b">부서번호</text>
+  <rect x="322" y="115" width="26" height="16" rx="4" fill="#fef3c7" stroke="#d97706"/>
+  <text x="335" y="127" font-size="10" font-weight="bold" fill="#92400e" text-anchor="middle">PK</text>
+  <text x="134" y="149" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">DEPT_NAME</text>
+  <text x="234" y="149" font-size="11" fill="#64748b">부서명</text>
+  <text x="134" y="171" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">LOC</text>
+  <text x="234" y="171" font-size="11" fill="#64748b">지역</text>
+
+  <!-- ================= EMP ================= -->
+  <rect x="120" y="250" width="240" height="244" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M 128 250 L 352 250 A 8 8 0 0 1 360 258 L 360 282 L 120 282 L 120 258 A 8 8 0 0 1 128 250 Z" fill="#7c3aed"/>
+  <text x="134" y="271" font-size="13.5" font-weight="bold" fill="#ffffff">EMP  (사원 12행)</text>
+  <text x="134" y="297" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">EMP_ID</text>
+  <text x="234" y="297" font-size="11" fill="#64748b">사원번호</text>
+  <rect x="322" y="285" width="26" height="16" rx="4" fill="#fef3c7" stroke="#d97706"/>
+  <text x="335" y="297" font-size="10" font-weight="bold" fill="#92400e" text-anchor="middle">PK</text>
+  <text x="134" y="319" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">EMP_NAME</text>
+  <text x="234" y="319" font-size="11" fill="#64748b">이름</text>
+  <text x="134" y="341" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">JOB</text>
+  <text x="234" y="341" font-size="11" fill="#64748b">직급</text>
+  <text x="134" y="363" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">MGR_ID</text>
+  <text x="234" y="363" font-size="11" fill="#64748b">상사 사원번호</text>
+  <rect x="322" y="351" width="26" height="16" rx="4" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="335" y="363" font-size="10" font-weight="bold" fill="#4338ca" text-anchor="middle">FK</text>
+  <text x="134" y="385" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">HIRE_DATE</text>
+  <text x="234" y="385" font-size="11" fill="#64748b">입사일</text>
+  <text x="134" y="407" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">SALARY</text>
+  <text x="234" y="407" font-size="11" fill="#64748b">월급</text>
+  <text x="134" y="429" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">BONUS</text>
+  <text x="234" y="429" font-size="11" fill="#64748b">보너스</text>
+  <text x="134" y="451" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">EMAIL</text>
+  <text x="234" y="451" font-size="11" fill="#64748b">이메일</text>
+  <text x="134" y="473" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">DEPT_ID</text>
+  <text x="234" y="473" font-size="11" fill="#64748b">소속 부서</text>
+  <rect x="322" y="461" width="26" height="16" rx="4" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="335" y="473" font-size="10" font-weight="bold" fill="#4338ca" text-anchor="middle">FK</text>
+
+  <!-- ================= PRODUCT ================= -->
+  <rect x="580" y="80" width="240" height="134" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M 588 80 L 812 80 A 8 8 0 0 1 820 88 L 820 112 L 580 112 L 580 88 A 8 8 0 0 1 588 80 Z" fill="#15803d"/>
+  <text x="594" y="101" font-size="13.5" font-weight="bold" fill="#ffffff">PRODUCT  (상품 6행)</text>
+  <text x="594" y="127" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">PRODUCT_ID</text>
+  <text x="694" y="127" font-size="11" fill="#64748b">상품번호</text>
+  <rect x="782" y="115" width="26" height="16" rx="4" fill="#fef3c7" stroke="#d97706"/>
+  <text x="795" y="127" font-size="10" font-weight="bold" fill="#92400e" text-anchor="middle">PK</text>
+  <text x="594" y="149" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">PRODUCT_NAME</text>
+  <text x="694" y="149" font-size="11" fill="#64748b">상품명</text>
+  <text x="594" y="171" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">CATEGORY</text>
+  <text x="694" y="171" font-size="11" fill="#64748b">분류</text>
+  <text x="594" y="193" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">PRICE</text>
+  <text x="694" y="193" font-size="11" fill="#64748b">가격</text>
+
+  <!-- ================= ORDERS ================= -->
+  <rect x="580" y="290" width="240" height="178" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M 588 290 L 812 290 A 8 8 0 0 1 820 298 L 820 322 L 580 322 L 580 298 A 8 8 0 0 1 588 290 Z" fill="#b45309"/>
+  <text x="594" y="311" font-size="13.5" font-weight="bold" fill="#ffffff">ORDERS  (주문 10행)</text>
+  <text x="594" y="337" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">ORDER_ID</text>
+  <text x="694" y="337" font-size="11" fill="#64748b">주문번호</text>
+  <rect x="782" y="325" width="26" height="16" rx="4" fill="#fef3c7" stroke="#d97706"/>
+  <text x="795" y="337" font-size="10" font-weight="bold" fill="#92400e" text-anchor="middle">PK</text>
+  <text x="594" y="359" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">PRODUCT_ID</text>
+  <text x="694" y="359" font-size="11" fill="#64748b">상품</text>
+  <rect x="782" y="347" width="26" height="16" rx="4" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="795" y="359" font-size="10" font-weight="bold" fill="#4338ca" text-anchor="middle">FK</text>
+  <text x="594" y="381" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">EMP_ID</text>
+  <text x="694" y="381" font-size="11" fill="#64748b">담당사원</text>
+  <rect x="782" y="369" width="26" height="16" rx="4" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="795" y="381" font-size="10" font-weight="bold" fill="#4338ca" text-anchor="middle">FK</text>
+  <text x="594" y="403" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">CUSTOMER_NAME</text>
+  <text x="694" y="403" font-size="11" fill="#64748b">고객명</text>
+  <text x="594" y="425" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">QUANTITY</text>
+  <text x="694" y="425" font-size="11" fill="#64748b">수량</text>
+  <text x="594" y="447" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">ORDER_DATE</text>
+  <text x="694" y="447" font-size="11" fill="#64748b">주문일</text>
+
+  <!-- ================= 관계 화살표 ================= -->
+  <line x1="240" y1="250" x2="240" y2="197" stroke="#475569" stroke-width="1.6" marker-end="url(#arw)"/>
+  <text x="252" y="228" font-size="11.5" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">DEPT_ID</text>
+
+  <line x1="700" y1="290" x2="700" y2="219" stroke="#475569" stroke-width="1.6" marker-end="url(#arw)"/>
+  <text x="712" y="259" font-size="11.5" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">PRODUCT_ID</text>
+
+  <polyline points="580,381 470,381 470,293 367,293" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arw)"/>
+  <text x="525" y="373" font-size="11.5" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">EMP_ID</text>
+
+  <path d="M 120 359 C 58 359, 58 293, 113 293" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arw)"/>
+  <text x="64" y="320" font-size="11.5" fill="#334155" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">MGR_ID</text>
+  <text x="64" y="336" font-size="11" fill="#7c3aed" text-anchor="end">셀프참조</text>
+
+  <!-- ================= 범례 ================= -->
+  <line x1="40" y1="516" x2="840" y2="516" stroke="#e2e8f0"/>
+  <rect x="40" y="528" width="26" height="16" rx="4" fill="#fef3c7" stroke="#d97706"/>
+  <text x="53" y="540" font-size="10" font-weight="bold" fill="#92400e" text-anchor="middle">PK</text>
+  <text x="74" y="541" font-size="12" fill="#334155">기본키</text>
+  <rect x="130" y="528" width="26" height="16" rx="4" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="143" y="540" font-size="10" font-weight="bold" fill="#4338ca" text-anchor="middle">FK</text>
+  <text x="164" y="541" font-size="12" fill="#334155">외래키</text>
+  <text x="230" y="541" font-size="12" fill="#64748b">외래키 3개: EMP.DEPT_ID → DEPT / ORDERS.PRODUCT_ID → PRODUCT / ORDERS.EMP_ID → EMP</text>
+  <text x="40" y="563" font-size="12" fill="#64748b">점선 화살표: EMP.MGR_ID 는 같은 EMP 테이블의 EMP_ID 를 가리킨다 (셀프참조 — 셀프 조인의 근거).</text>
+</svg>

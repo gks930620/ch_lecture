@@ -57,7 +57,7 @@ INSERT INTO DEPT (DEPT_ID, LOC) VALUES (70, '서울');
 -- ORA-01400: cannot insert NULL into ("...DEPT_NAME")  → NOT NULL 컬럼을 비움
 
 INSERT INTO EMP (EMP_ID, EMP_NAME, DEPT_ID) VALUES (1099, '유령', 99);
--- ORA-02291: integrity constraint (FK_EMP_DEPT) violated  → 99번 부서가 DEPT 에 없음
+-- ORA-02291: integrity constraint (FK_EMP_DEPT) violated - parent key not found  → 99번 부서가 DEPT 에 없음
 ```
 
 오류 메시지에 아까 붙인 **제약조건 이름(PK_DEPT 등)이 나온다.** 이름을 잘 지어두면 어디가 문제인지 바로 안다.
@@ -126,7 +126,7 @@ DELETE FROM EMP;   -- 사원 전원 삭제 (ROLLBACK 은 가능)
 
 ```sql
 DELETE FROM DEPT WHERE DEPT_ID = 20;
--- ORA-02292: child record found  → EMP 가 20번 부서를 참조 중이라 못 지움
+-- ORA-02292: integrity constraint (FK_EMP_DEPT) violated - child record found  → EMP 가 20번 부서를 참조 중이라 못 지움
 ```
 
 부모(DEPT)를 지우려면 자식(EMP)부터 정리해야 한다. 외래키(FK)의 보호 기능이다. (ch9)

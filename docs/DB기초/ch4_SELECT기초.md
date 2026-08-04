@@ -186,6 +186,10 @@ FROM (어느 테이블에서) → WHERE (행 거르고) → SELECT (열 고르�
 이 감각이 있으면 "WHERE 에서는 SELECT 별칭을 못 쓴다" 같은 규칙이 자연스럽게 이해된다.  
 (WHERE 가 SELECT 보다 먼저 실행되니까, 그 시점엔 별칭이 아직 없다.)
 
+전체 그림은 이렇다. GROUP BY / HAVING 은 ch6 에서 배우니, 지금은 **1번 FROM → 2번 WHERE → 5번 SELECT → 6번 ORDER BY** 만 따라가면 된다.
+
+![SQL 실행 순서 — FROM에서 시작해 ORDER BY로 끝나는 파이프라인](DB기초_images/sql-execution-order.svg)
+
 ---
 
 ## 정리

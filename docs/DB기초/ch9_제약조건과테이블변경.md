@@ -31,6 +31,8 @@ description: PK/FK/UNIQUE/CHECK/NOT NULL 제약조건, ALTER TABLE, 데이터 �
 
 한 번에 다 걸어 보면:
 
+> ch2 실습에서 만든 MEMBER 테이블이 남아 있으면 `ORA-00955: name is already used by an existing object` 가 난다. 먼저 `DROP TABLE MEMBER;` 로 지우고 실행하자.
+
 ```sql
 CREATE TABLE MEMBER (
     MEMBER_ID   NUMBER(10)
@@ -80,6 +82,10 @@ DEPT (부모) 1 ──── N EMP (자식)          : EMP.DEPT_ID → DEPT.DEPT
 PRODUCT (부모) 1 ── N ORDERS (자식)      : ORDERS.PRODUCT_ID → PRODUCT.PRODUCT_ID
 EMP (부모) 1 ────── N ORDERS (자식)      : ORDERS.EMP_ID → EMP.EMP_ID
 ```
+
+![실습테이블 ERD — 외래키 3개와 EMP 셀프참조](DB기초_images/practice-tables-erd.svg)
+
+FK 컬럼(파란 FK 표시)이 부모 테이블의 PK(노란 PK 표시)를 가리킨다. EMP.MGR_ID 처럼 **자기 테이블의 PK 를 가리키는 FK** 도 있다(셀프참조).
 
 FK 가 막아주는 것 두 가지:
 

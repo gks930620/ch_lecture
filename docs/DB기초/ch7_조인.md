@@ -36,6 +36,11 @@ EMP 를 조회하면 부서가 `20` 이라는 번호로만 나온다. 사람이 
 
 ## 2. INNER JOIN — 기본 조인
 
+먼저 전체 그림부터 보자. 조인 종류가 4가지인 이유는 **짝이 없는 행을 어떻게 할 것인가**가 다르기 때문이다.  
+(아래 §3 의 OUTER JOIN 까지 함께 담은 그림이다. 지금은 왼쪽 위 INNER JOIN 만 봐도 된다)
+
+![조인 4종 비교 — EMP·DEPT 를 DEPT_ID 로 연결했을 때 살아남는 행](DB기초_images/join-four-types.svg)
+
 ```sql
 SELECT E.EMP_NAME, E.SALARY, D.DEPT_NAME
 FROM   EMP E

@@ -175,6 +175,10 @@ ORDER BY 평균월급 DESC;             -- 4) 정렬
 FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY
 ```
 
+바로 위 쿼리가 단계마다 어떻게 줄어드는지 그림으로 보자. 12행이 8행으로, 8행이 4그룹으로, 4그룹이 3그룹으로 좁혀진다.
+
+![SQL 실행 순서 — 단계마다 행과 그룹이 줄어드는 과정](DB기초_images/sql-execution-order.svg)
+
 ---
 
 ## 정리

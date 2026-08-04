@@ -132,7 +132,7 @@ SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI:SS') FROM DUAL; -- 2026-07-05 14:30:
 SELECT TO_CHAR(SYSDATE, 'YYYY"년" MM"월" DD"일" DY') FROM DUAL;  -- 2026년 07월 05일 일 (예시)
 ```
 
-주요 형식 문자: `YYYY`(연) `MM`(월) `DD`(일) `HH24`(24시간制 시) `MI`(분) `SS`(초) `DAY/DY`(요일)
+주요 형식 문자: `YYYY`(연) `MM`(월) `DD`(일) `HH24`(24시간제 시) `MI`(분) `SS`(초) `DAY/DY`(요일)
 
 ### 4.2 TO_CHAR(숫자, 형식) — 숫자를 문자로
 
