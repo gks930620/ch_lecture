@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="640" viewBox="0 0 880 640" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <defs>
+    <marker id="o-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#37474f"/>
+    </marker>
+    <marker id="o-ar-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e65100"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="640" fill="#ffffff"/>
+  <text x="440" y="28" text-anchor="middle" font-size="17" font-weight="bold" fill="#212121">OAuth2 인가 코드 흐름 (카카오 기준)</text>
+
+  <!-- 범례 -->
+  <rect x="180" y="42" width="16" height="12" rx="2" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="203" y="53" font-size="12" fill="#0d47a1">Security가 자동 처리 / 브라우저·카카오가 수행 (개발자 코드 없음)</text>
+  <rect x="580" y="42" width="16" height="12" rx="2" fill="#fff3e0" stroke="#e65100"/>
+  <text x="603" y="53" font-size="12" fill="#e65100">개발자가 구현 (loadUser)</text>
+
+  <!-- 3 컬럼 헤더 -->
+  <rect x="40" y="70" width="180" height="38" rx="6" fill="#eceff1" stroke="#546e7a" stroke-width="1.3"/>
+  <text x="130" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#263238">브라우저</text>
+
+  <rect x="350" y="70" width="180" height="38" rx="6" fill="#eceff1" stroke="#546e7a" stroke-width="1.3"/>
+  <text x="440" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#263238">우리 서버 (Spring)</text>
+
+  <rect x="660" y="70" width="180" height="38" rx="6" fill="#eceff1" stroke="#546e7a" stroke-width="1.3"/>
+  <text x="750" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#263238">카카오 서버</text>
+
+  <!-- 생명선 -->
+  <line x1="130" y1="108" x2="130" y2="600" stroke="#b0bec5" stroke-width="2"/>
+  <line x1="440" y1="108" x2="440" y2="600" stroke="#b0bec5" stroke-width="2"/>
+  <line x1="750" y1="108" x2="750" y2="600" stroke="#b0bec5" stroke-width="2"/>
+
+  <!-- ① 클릭 -->
+  <line x1="132" y1="140" x2="436" y2="140" stroke="#1565c0" stroke-width="2" marker-end="url(#o-ar)"/>
+  <text x="284" y="133" text-anchor="middle" font-size="11.5" fill="#0d47a1">① "카카오로 로그인" 클릭 → GET /oauth2/authorization/kakao</text>
+
+  <!-- ② 302 -->
+  <line x1="438" y1="178" x2="134" y2="178" stroke="#1565c0" stroke-width="2" marker-end="url(#o-ar)"/>
+  <text x="284" y="171" text-anchor="middle" font-size="11.5" fill="#0d47a1">② 302 redirect (client_id, redirect_uri, state)</text>
+  <text x="284" y="194" text-anchor="middle" font-size="10.5" fill="#546e7a">state를 세션에 저장해 둔다 (CSRF 방지)</text>
+
+  <!-- ③ 로그인 페이지 이동 -->
+  <line x1="132" y1="228" x2="746" y2="228" stroke="#1565c0" stroke-width="2" marker-end="url(#o-ar)"/>
+  <text x="440" y="221" text-anchor="middle" font-size="11.5" fill="#0d47a1">③ 카카오 로그인 페이지로 이동 → 사용자가 ID/PW 입력·동의</text>
+
+  <!-- ④ 인가코드 -->
+  <line x1="748" y1="266" x2="134" y2="266" stroke="#1565c0" stroke-width="2" marker-end="url(#o-ar)"/>
+  <text x="440" y="259" text-anchor="middle" font-size="11.5" fill="#0d47a1">④ 로그인 성공 → 인가코드(code)를 붙여 redirect_uri로 302</text>
+
+  <!-- ⑤ redirect uri 요청 -->
+  <line x1="132" y1="304" x2="436" y2="304" stroke="#1565c0" stroke-width="2" marker-end="url(#o-ar)"/>
+  <text x="284" y="297" text-anchor="middle" font-size="11.5" fill="#0d47a1">⑤ GET /login/oauth2/code/kakao?code=...&amp;state=...</text>
+
+  <!-- 서버-카카오 구간 배경 -->
+  <rect x="446" y="322" width="300" height="120" fill="#e3f2fd" opacity="0.45" rx="6"/>
+  <text x="596" y="340" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0d47a1">브라우저를 거치지 않는 서버 ↔ 카카오 직접 통신</text>
+
+  <!-- ⑥ 토큰 교환 -->
+  <line x1="442" y1="366" x2="746" y2="366" stroke="#1565c0" stroke-width="2" marker-end="url(#o-ar)"/>
+  <text x="594" y="359" text-anchor="middle" font-size="11.5" fill="#0d47a1">⑥ code → access_token 교환 (token-uri)</text>
+  <line x1="748" y1="390" x2="444" y2="390" stroke="#1565c0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#o-ar)"/>
+  <text x="594" y="384" text-anchor="middle" font-size="11" fill="#546e7a">access_token</text>
+
+  <!-- ⑦ 유저정보 -->
+  <line x1="442" y1="418" x2="746" y2="418" stroke="#1565c0" stroke-width="2" marker-end="url(#o-ar)"/>
+  <text x="594" y="411" text-anchor="middle" font-size="11.5" fill="#0d47a1">⑦ access_token으로 유저정보 요청 (user-info-uri)</text>
+  <line x1="748" y1="438" x2="444" y2="438" stroke="#1565c0" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#o-ar)"/>
+  <text x="594" y="433" text-anchor="middle" font-size="11" fill="#546e7a">유저정보(attributes)</text>
+
+  <!-- ⑧ 개발자 구현 박스 -->
+  <rect x="300" y="460" width="290" height="105" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+  <text x="445" y="482" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#e65100">⑧ CustomOAuth2UserService.loadUser()</text>
+  <text x="445" y="503" text-anchor="middle" font-size="11" fill="#263238">유저정보 → UserEntity 변환 (OAuthProvider)</text>
+  <text x="445" y="521" text-anchor="middle" font-size="11" fill="#263238">DB에 없으면 저장 (첫 로그인 = 자동 회원가입)</text>
+  <text x="445" y="539" text-anchor="middle" font-size="11" fill="#263238">CustomUserAccount 반환</text>
+  <text x="445" y="557" text-anchor="middle" font-size="11" font-weight="bold" fill="#e65100">← 개발자가 실제로 짜는 코드는 여기뿐</text>
+
+  <!-- 화살표 서버 → 박스 -->
+  <line x1="440" y1="448" x2="440" y2="456" stroke="#e65100" stroke-width="2" marker-end="url(#o-ar-orange)"/>
+
+  <!-- ⑨ 세션 저장 + 완료 -->
+  <line x1="438" y1="590" x2="134" y2="590" stroke="#1565c0" stroke-width="2" marker-end="url(#o-ar)"/>
+  <text x="284" y="583" text-anchor="middle" font-size="11.5" fill="#0d47a1">⑨ 세션에 Authentication 저장 → "/"로 redirect (로그인 완료)</text>
+</svg>

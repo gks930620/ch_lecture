@@ -23,7 +23,8 @@
    - CustomUserAccount 반환 → Security가 세션에 저장
 ```
 
-> **①~⑥은 Security가 자동으로 처리**한다.  
+> **①~⑥은 개발자가 코드를 짤 필요가 없는 구간**이다.  
+> (①·③·④는 브라우저와 카카오가 수행하고, ②·⑤·⑥을 Security가 자동 처리한다)  
 > 개발자가 신경 쓸 건 **⑦번 — 받은 유저정보를 내 서버에 맞게 변환하는 것**뿐.
 
 ---
@@ -32,7 +33,7 @@
 
 #### ① 로그인 버튼 클릭
 
-![로그인 버튼 클릭](seucirty%20이미지/img.png)
+![로그인 버튼 클릭](security_이미지/img.png)
 
 카카오 로그인 버튼의 href는 **고정값**이다:
 
@@ -52,7 +53,7 @@ spring.security.oauth2.client.registration:
 
 #### ② 카카오 인증서버로 redirect
 
-![카카오 인증 서버로 요청](seucirty%20이미지/img_1.png)
+![카카오 인증 서버로 요청](security_이미지/img_1.png)
 
 우리 서버가 **302 redirect** 응답을 보내고, 브라우저가 카카오 인증서버로 요청한다:
 
@@ -68,7 +69,7 @@ https://kauth.kakao.com/oauth/authorize     ← authorization-uri
 
 #### ③ 카카오 로그인 페이지에서 ID/PW 입력
 
-![카카오 로그인 페이지](seucirty%20이미지/img_2.png)
+![카카오 로그인 페이지](security_이미지/img_2.png)
 
 사용자가 카카오 ID/PW를 입력하고 로그인 성공하면,  
 카카오 인증서버가 **인가코드**와 함께 `redirect-uri`로 302 redirect한다.
@@ -81,7 +82,7 @@ authorization-grant-type: authorization_code  # 인가코드 방식
 
 #### ④ redirect-uri로 우리 서버에 요청
 
-![redirect-uri로 요청](seucirty%20이미지/img_3.png)
+![redirect-uri로 요청](security_이미지/img_3.png)
 
 브라우저가 인가코드를 포함하여 우리 서버로 요청한다:
 
@@ -95,7 +96,7 @@ http://localhost:8080/login/oauth2/code/kakao?code=인가코드&state=xxx
 
 #### ⑤⑥ Security가 자동 처리하는 부분
 
-![로그인 과정](seucirty%20이미지/img_4.png)
+![로그인 과정](security_이미지/img_4.png)
 
 | 단계 | 처리 | 요청 URL (yml 설정) |
 |------|------|---------------------|
@@ -121,7 +122,7 @@ Security가 loadUser(userRequest) 자동 호출
 
 #### 일반 로그인과 비교
 
-![Security 기본 로그인 비교](seucirty%20이미지/img_5.png)
+![Security 인증 구성요소 관계](security_이미지/security-authentication-components.svg)
 
 | | 일반 폼 로그인 | OAuth2 로그인 |
 |---|---|---|
@@ -155,7 +156,7 @@ Security가 loadUser(userRequest) 자동 호출
 
 #### 세션 저장
 
-![세션 저장](seucirty%20이미지/img_6.png)
+![세션 저장](security_이미지/img_6.png)
 
 일반 로그인과 동일하게 Security가 **세션에 Authentication(CustomUserAccount)을 저장**한다.
 
@@ -163,7 +164,7 @@ Security가 loadUser(userRequest) 자동 호출
 
 ### ※ 카카오 공식 프로세스 이미지
 
-![카카오 공식 이미지](seucirty%20이미지/img_7.png)
+![카카오 공식 이미지](security_이미지/img_7.png)
 
 [카카오 공식 문서](https://developers.kakao.com/docs/latest/ko/kakaologin/common)의 이미지.  
 빨간줄은 웹 환경에서 브라우저가 redirect를 진행하는 과정 (공식 이미지에서는 생략됨).
@@ -175,9 +176,11 @@ Security가 loadUser(userRequest) 자동 호출
 | redirect-uri 값 | yml 설정 | 동작 |
 |---|---|---|
 | `/login/oauth2/code/kakao` (기본값) | 생략 가능 | Security가 자동 처리 (인가코드→토큰→유저정보→세션) |
-| `/login/my/custom-uri` (커스텀) | 명시 필요 | 개발자가 직접 Controller + RestTemplate 구현 필요 |
+| `/login/my/custom-uri` (커스텀) | 명시 필요 | Security 설정에서 받는 경로도 함께 바꿔주면(`oauth2Login()`의 `redirectionEndpoint.baseUri(...)`) 여전히 Security가 자동 처리한다 |
 
-> **결론**: 카카오 개발자센터에는 `http://localhost:8080/login/oauth2/code/kakao`로 등록하자.
+> 커스텀 경로를 쓴다고 해서 토큰 교환을 Controller + RestTemplate로 직접 구현해야 하는 것은 아니다.  
+> 다만 기본값을 벗어나면 yml·Security 설정·카카오 개발자센터 세 곳의 경로를 전부 맞춰야 해서 실수 여지만 늘어난다.  
+> **이 강의에서는 기본값을 그대로 쓴다** — 카카오 개발자센터에는 `http://localhost:8080/login/oauth2/code/kakao`로 등록하자.
 
 ---
 
@@ -187,7 +190,8 @@ Security가 loadUser(userRequest) 자동 호출
 
 ```
 Spring Data JPA, Spring Web, Thymeleaf, Spring Boot Devtools, Lombok,
-Spring Security, OAuth2 Client, thymeleaf-extras-springsecurity6
+Spring Security, OAuth2 Client, thymeleaf-extras-springsecurity6,
+spring-dotenv (me.paulschwarz:spring-dotenv — .env 파일을 읽어 yml의 ${변수명}에 주입)
 ```
 
 ### application.yml (OAuth2 부분)
@@ -260,6 +264,8 @@ OAuth2 로그인과 일반 폼 로그인에서 **같은 타입**을 사용하기
 
 따로 구현하면 Controller에서 `instanceof`로 분기해야 하므로 **통합이 편리**하다.
 
+![폼 로그인·OAuth2 로그인의 통합 구조](security_이미지/unified-userdetails.svg)
+
 ```java
 public class CustomUserAccount implements UserDetails, OAuth2User {
     private final SessionUserDTO sessionUser;          // 세션 사용자 정보 (composition)
@@ -298,6 +304,10 @@ Provider마다 유저정보(attributes) 구조가 다르므로, Enum으로 변�
 |---|---|---|---|
 | GOOGLE | `"google" + sub` | `"oauth2user"` (더미값) | attributes에서 직접 추출 |
 | KAKAO | `"kakao" + id` | `"oauth2user"` (더미값) | kakao_account, properties에서 추출 |
+
+> ※ 자매 프로젝트(spring_ssr_security_oauth2_chat)는 같은 더미값을 `"{noop}oauth2user"`로 표기하지만 동작 차이는 없다 —
+> 두 프로젝트 모두 PasswordEncoder가 BCrypt 단독 Bean이라 `{noop}` 접두사가 특별한 의미를 갖지 않고,
+> 이 값 자체가 로그인 검증에 쓰이지 않는 NOT NULL 채우기용 더미값이기 때문이다.
 
 ---
 

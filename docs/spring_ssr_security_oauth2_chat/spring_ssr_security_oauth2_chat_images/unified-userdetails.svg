@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="520" viewBox="0 0 860 520" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <defs>
+    <marker id="u-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#37474f"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="860" height="520" fill="#ffffff"/>
+  <text x="430" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#212121">폼 로그인과 OAuth2 로그인이 하나의 타입으로 수렴한다</text>
+
+  <!-- 왼쪽: 폼 로그인 -->
+  <rect x="40" y="55" width="330" height="52" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="205" y="79" text-anchor="middle" font-size="14" font-weight="bold" fill="#1b5e20">폼 로그인 (아이디 / 비밀번호)</text>
+  <text x="205" y="98" text-anchor="middle" font-size="11" fill="#2e7d32">우리 서버가 BCrypt로 password 비교</text>
+
+  <rect x="40" y="135" width="330" height="72" rx="8" fill="#f1f8e9" stroke="#558b2f" stroke-width="1.3"/>
+  <text x="205" y="160" text-anchor="middle" font-size="13" font-weight="bold" fill="#33691e">CustomUserDetailsService</text>
+  <text x="205" y="181" text-anchor="middle" font-size="11" fill="#263238">loadUserByUsername(username)</text>
+  <text x="205" y="198" text-anchor="middle" font-size="11" fill="#546e7a">username으로 DB 조회 → UserEntity</text>
+
+  <rect x="40" y="235" width="330" height="52" rx="8" fill="#ffffff" stroke="#558b2f" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="205" y="257" text-anchor="middle" font-size="12" font-weight="bold" fill="#33691e">CustomUserAccount.from(entity)</text>
+  <text x="205" y="276" text-anchor="middle" font-size="11" fill="#546e7a">attributes = null</text>
+
+  <!-- 오른쪽: OAuth2 -->
+  <rect x="490" y="55" width="330" height="52" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/>
+  <text x="655" y="79" text-anchor="middle" font-size="14" font-weight="bold" fill="#0d47a1">OAuth2 로그인 (카카오 / 구글)</text>
+  <text x="655" y="98" text-anchor="middle" font-size="11" fill="#1565c0">카카오·구글이 이미 인증을 마침</text>
+
+  <rect x="490" y="135" width="330" height="72" rx="8" fill="#e1f5fe" stroke="#0277bd" stroke-width="1.3"/>
+  <text x="655" y="160" text-anchor="middle" font-size="13" font-weight="bold" fill="#01579b">CustomOAuth2UserService</text>
+  <text x="655" y="181" text-anchor="middle" font-size="11" fill="#263238">loadUser(userRequest)</text>
+  <text x="655" y="198" text-anchor="middle" font-size="11" fill="#546e7a">attributes → UserEntity (없으면 DB 저장)</text>
+
+  <rect x="490" y="235" width="330" height="52" rx="8" fill="#ffffff" stroke="#0277bd" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="655" y="257" text-anchor="middle" font-size="12" font-weight="bold" fill="#01579b">CustomUserAccount.of(entity, attributes)</text>
+  <text x="655" y="276" text-anchor="middle" font-size="11" fill="#546e7a">attributes 포함</text>
+
+  <!-- 세로 화살표 -->
+  <line x1="205" y1="107" x2="205" y2="130" stroke="#37474f" stroke-width="2" marker-end="url(#u-ar)"/>
+  <line x1="205" y1="207" x2="205" y2="230" stroke="#37474f" stroke-width="2" marker-end="url(#u-ar)"/>
+  <line x1="655" y1="107" x2="655" y2="130" stroke="#37474f" stroke-width="2" marker-end="url(#u-ar)"/>
+  <line x1="655" y1="207" x2="655" y2="230" stroke="#37474f" stroke-width="2" marker-end="url(#u-ar)"/>
+
+  <!-- 수렴 화살표 -->
+  <path d="M 205 287 L 205 315 L 430 315 L 430 335" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#u-ar)"/>
+  <path d="M 655 287 L 655 315 L 430 315" fill="none" stroke="#37474f" stroke-width="2.2"/>
+
+  <!-- 통합 클래스 -->
+  <rect x="215" y="340" width="430" height="98" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+  <text x="430" y="365" text-anchor="middle" font-size="14" font-weight="bold" fill="#e65100">CustomUserAccount</text>
+  <text x="430" y="384" text-anchor="middle" font-size="11.5" fill="#263238">implements UserDetails, OAuth2User</text>
+  <text x="430" y="406" text-anchor="middle" font-size="11" fill="#546e7a">SessionUserDTO sessionUser (id · username · nickname · email · roles · provider)</text>
+  <text x="430" y="424" text-anchor="middle" font-size="11" fill="#546e7a">String password  ·  Map&lt;String,Object&gt; attributes</text>
+
+  <!-- 세션 저장 -->
+  <line x1="430" y1="438" x2="430" y2="458" stroke="#37474f" stroke-width="2.2" marker-end="url(#u-ar)"/>
+  <rect x="215" y="463" width="430" height="42" rx="8" fill="#eceff1" stroke="#546e7a" stroke-width="1.5"/>
+  <text x="430" y="480" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#263238">Security가 세션(SecurityContext)에 저장</text>
+  <text x="430" y="498" text-anchor="middle" font-size="11" fill="#546e7a">Controller에서는 @AuthenticationPrincipal CustomUserAccount 하나로 끝 — instanceof 분기 불필요</text>
+</svg>

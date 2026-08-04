@@ -24,6 +24,10 @@
 
 ## 2. 전체 흐름 한눈에 보기 (카카오 기준)
 
+![OAuth2 인가 코드 흐름](spring_ssr_security_oauth2_chat_images/oauth2-code-flow.svg)
+
+같은 흐름을 텍스트로 다시 보면 다음과 같다.
+
 ```
 [브라우저]                 [우리 서버(Spring)]              [카카오 인증서버/리소스서버]
     │                            │                                  │
@@ -57,7 +61,8 @@
     │ <──────────────────────────│                                  │
 ```
 
-> **①~⑦은 Security가 자동으로 처리한다.**
+> **①~⑦은 개발자가 코드를 짤 필요가 없는 구간이다.**
+> (①·③·④·⑤는 브라우저와 카카오가 수행하고, ②·⑥·⑦을 Security가 자동 처리한다)
 > 개발자가 실제로 신경 쓰는 부분은 **⑧번 — 받은 유저정보를 내 서버에 맞게 변환하는 것**뿐이다.
 
 | 단계 | 처리 주체 | 사용하는 yml 설정 |
@@ -75,6 +80,8 @@
 그런데 로그인 이후 Controller/화면에서는 "누가 로그인했는지"를 매번 두 가지로 나눠 처리하면 번거롭다.
 
 그래서 **`CustomUserAccount` 하나로 통합**한다. 이 클래스는 `UserDetails`(폼 로그인용)와 `OAuth2User`(소셜 로그인용)를 **동시에 구현**한다.
+
+![폼 로그인·OAuth2 로그인의 통합 구조](spring_ssr_security_oauth2_chat_images/unified-userdetails.svg)
 
 ```
            폼 로그인(UserDetails)        OAuth2 로그인(OAuth2User)
@@ -148,6 +155,7 @@ OAuth2 사용자는 우리 서버에 비밀번호를 만들지 않는다. 하지
 > 하지만 **이 프로젝트의 `PasswordEncoder` Bean은 `BCryptPasswordEncoder` 단독**이라 `{noop}`이 특별한 의미를 갖지 않는다(그냥 문자열의 일부일 뿐이다).
 > - **버그는 아니다.** OAuth2 사용자는 폼 로그인(`/loginProc`)의 password 비교 과정을 아예 타지 않으므로, 이 값이 검증에 쓰이는 일이 없다.
 > - 다만 "`{noop}` 덕분에 안전하게 처리된다"고 오해하지 말 것. 정확히는 **"NOT NULL 제약을 채우기 위한, 사용되지 않는 더미값"** 이다.
+> - ※ 자매 프로젝트(spring_ssr_security_oauth2)는 접두사 없이 `"oauth2user"`만 넣는다 — 표기만 다를 뿐, 두 프로젝트 모두 PasswordEncoder가 BCrypt 단독 Bean이라 동작은 완전히 같다.
 
 ---
 

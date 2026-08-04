@@ -30,7 +30,7 @@ public class UserController {
      *   POST /loginProc은 만들지 않는다 — 로그인 처리는 Security가 한다.
      *
      * @param error 로그인 실패 시 Security가 리다이렉트하면서 전달하는 파라미터
-     *              SecurityConfig: failureUrl("/login?error")
+     *              SecurityConfig: failureUrl("/login?error=true")
      */
     @GetMapping("/login")
     public String loginForm(@RequestParam(required = false) String error, Model model) {
