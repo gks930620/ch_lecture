@@ -3,6 +3,8 @@ package com.security.jwt.controller;
 import com.security.jwt.config.InMemoryAuthorizationRequestRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -77,7 +79,8 @@ public class Oauth2LoginController {
             + "?client_id=" + googleClientId
             + "&redirect_uri=" + googleRedirectUri
             + "&response_type=code"
-            + "&scope=profile email"
+            //scope가 2개면 공백으로 구분한다. URL에 공백을 그대로 두면 안 되므로 인코딩(profile%20email)한다.
+            + "&scope=" + URLEncoder.encode("profile email", StandardCharsets.UTF_8)
             + "&state=" + state;
 
         return ResponseEntity.ok(Map.of("authorizationUrl", authorizationUrl));

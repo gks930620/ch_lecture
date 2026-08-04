@@ -32,16 +32,14 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 
-	runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
 	implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
 	implementation 'io.jsonwebtoken:jjwt-impl:0.12.3'
 	implementation 'io.jsonwebtoken:jjwt-jackson:0.12.3'
 
 	implementation 'io.github.cdimascio:dotenv-java:2.2.0'
 
-
-	implementation 'org.springframework.boot:spring-boot-starter-websocket'
-
+	// DB는 H2 인메모리(runtimeOnly 'com.h2database:h2')만 사용 → MariaDB 드라이버 불필요
+	// 이 강의에서는 websocket을 쓰지 않으므로 websocket 스타터도 두지 않는다.
 
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'

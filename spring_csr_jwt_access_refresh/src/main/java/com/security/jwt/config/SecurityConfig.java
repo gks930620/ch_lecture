@@ -5,6 +5,7 @@ import com.security.jwt.filter.JwtAccessTokenCheckAndSaveUserInfoFilter;
 import com.security.jwt.filter.JwtLoginFilter;
 import com.security.jwt.service.CustomUserDetailsService;
 import com.security.jwt.service.RefreshService;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -55,9 +56,14 @@ public class SecurityConfig {
 
         http   //경로와 인증/인가 설정.
             .authorizeHttpRequests(auth -> auth
+                // 컨트롤러 예외(500 등)로 /error 포워드 시 ERROR 디스패치엔 JWT필터(OncePerRequest)가 재실행되지 않아
+                // SecurityContext가 비어있다. anyRequest().authenticated()가 이를 401로 가리지 않도록 ERROR 디스패치는 허용.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(
                     "/login", "/api/join", "/api/refresh/reissue").permitAll() //login필터는 기본적으로  /login 일 때 동작
                 .requestMatchers("/api/my/info","/api/logout").authenticated()  //security 기본 로그아웃 url인 /logout은 사용X
+                // Security 6는 매칭되는 규칙이 없으면 거부한다. 그래도 기본값을 눈에 보이게 명시해 의도를 드러낸다.
+                .anyRequest().authenticated()
             );
 
 
@@ -89,18 +95,11 @@ public class SecurityConfig {
                     // JwtAccessTokenCheckAndSaveUserInfoFilter  토큰체크하는부분
                     if (errorCause.equals("토큰만료")) {
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401 응답
-                        response.setContentType("application/json");
-                        response.setCharacterEncoding("UTF-8");
+                        response.setContentType("application/json;charset=UTF-8");
                         response.getWriter().write("{\"error\": \"Access Token expired\"}");
                         return;
                     }
-                    if (errorCause.equals("로그인실패")) { //jwtLoginFilter 로그인시도부분.
-                        response.setStatus(
-                            HttpServletResponse.SC_UNAUTHORIZED); //로그인실패도 401로 하는게 보통
-                        response.setContentType("application/json;charset=UTF-8");
-                        response.getWriter().write("{\"error\": \"아이디 비번 틀림.\"}");
-                        return;
-                    }
+                    // 로그인실패(아이디/비번 틀림)는 JwtLoginFilter가 직접 401 JSON으로 응답하므로 여기로 오지 않는다.
                 })
             );
         return http.build();

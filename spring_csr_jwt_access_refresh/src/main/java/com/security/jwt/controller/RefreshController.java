@@ -21,10 +21,12 @@ public class RefreshController {
 
     @PostMapping("/reissue")
     public ResponseEntity<?> refreshAccessToken(@RequestHeader("Authorization") String refreshToken) {
-        //refresh토큰은 Authroization 헤더에..
-        String token = refreshToken.replace("Bearer ", "");
-
-
+        //refresh토큰은 Authroization 헤더에..  (필터의 토큰 추출과 동일한 방식)
+        if (refreshToken == null || !refreshToken.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                Map.of("error", "Refresh Token required"));
+        }
+        String token = refreshToken.substring(7);
 
 
         //폐기된 토큰(로그아웃)인지도 검증 = DB에 있냐 없냐 !     ( 클라이언트가 폐기된 토큰을 사용할 수도 있음. 탈취됐을 수도 있고..)

@@ -1,7 +1,7 @@
 # CSR + JWT + OAuth2 (카카오/구글 로그인) 설명
 
 > **프론트/백엔드 분리(CSR) 환경**에서 JWT(Access Token + Refresh Token) 인증 +  OAuth2(카카오/구글) 로그인  
-> 전체코드 : [https://github.com/gks930620/spring_securty_all](https://github.com/gks930620/spring_securty_all)
+> 전체코드 : [`spring_csr_jwt_oauth2/`](https://github.com/gks930620/ch_lecture/tree/master/spring_csr_jwt_oauth2) (이 저장소의 프로젝트 폴더)
 
 ---
 
@@ -43,11 +43,18 @@
 클라이언트가 `localhost:8080/custom-oauth2/login/kakao`에 요청한다.
 
 웹 세션방식에서는 `/oauth2/authorization/kakao`(Security 기본 URL)로 요청하면  
-Security가 자동으로 카카오 로그인페이지로 redirect시키지만,  
-**JWT방식에서는 redirect를 시킬 수 없기 때문에** Custom Controller에서 직접 처리해야 한다.
+Security가 **302 redirect**로 브라우저를 카카오 로그인페이지로 보내주고,  
+그 사이 필요한 정보(OAuth2AuthorizationRequest)는 **세션**에 담아둔다.
+
+이 프로젝트는 그 두 가지 전제가 모두 깨진다.
+1. **세션이 없다** — `SessionCreationPolicy.STATELESS`라서 OAuth2 요청 정보를 담아둘 세션이 없다. 직접 보관해야 한다.
+2. **302를 줘도 화면이 안 넘어간다** — CSR 프론트는 `fetch`로 요청하는데, fetch는 302를 받으면 **자바스크립트가 알아서 따라가 버리고**(응답만 바뀔 뿐) 브라우저 주소창은 그대로다. 즉 사용자를 카카오 로그인 화면으로 보낼 수가 없다.
+
+그래서 **서버는 로그인 URL을 JSON으로 알려주고, 이동은 프론트가 직접**(`window.location.href = authorizationUrl`) 하는 구조를 쓴다.  
+이 일을 하는 게 Custom Controller다.
 
 Controller에서 해야 할 일:
-1. **OAuth2AuthorizationRequest 객체 저장** (로그인 요청 클라이언트 식별용)
+1. **OAuth2AuthorizationRequest 객체 저장** (세션 대신 직접 보관 — 로그인 요청 클라이언트 식별용)
 2. **클라이언트에게 authorizationURL JSON으로 전달**
 
 > **OAuth2AuthorizationRequest란?**  
@@ -55,6 +62,16 @@ Controller에서 해야 할 일:
 > `state` 파라미터의 핵심 목적은 **CSRF(Cross-Site Request Forgery) 방지**이다.  
 > 공격자가 피해자의 브라우저를 통해 공격자의 인가코드로 redirect-uri를 요청하게 만드는 것을 방지하며,  
 > "이 요청이 내가 시작한 OAuth2 로그인 흐름의 일부인지" 확인하여 **로그인 흐름의 무결성을 보장**한다.
+
+> ⚠️ **학습용 단순화 — 이 프로젝트의 state 검증은 세션 방식보다 약하다**  
+> 세션 방식은 `state`를 **그 브라우저의 세션 안에** 저장한다. 그래서 다른 사람이 `state` 값을 알아내도  
+> 자기 세션에는 그 값이 없어 검증을 통과하지 못한다(= state가 클라이언트에 묶여 있다).  
+> 반면 아래 `InMemoryAuthorizationRequestRepository`는 **서버 전역 Map 하나**에 state를 담아두고,  
+> 콜백 요청의 `state` 파라미터만 보고 꺼낸다. **누가 보냈는지는 보지 않는다.**  
+> 즉 state 값만 알면 다른 클라이언트도 그 로그인 흐름을 이어받을 수 있어, CSRF 방어가 세션 방식만큼 촘촘하지 않다.  
+> 실제 서비스라면 state를 **요청한 클라이언트에 묶는 장치**(예: state를 서명된 값으로 만들어 프론트가 되돌려주게 하거나,  
+> 저장 시 클라이언트 식별자를 함께 저장해 콜백에서 대조)가 필요하다.  
+> 여기서는 "세션 없이도 동작한다"를 보여주는 데 집중하기 위해 단순한 Map으로 두었다.
 
 **Oauth2LoginController** — 이 URL은 SecurityConfig에서 **permitAll** 되어야 한다.
 
@@ -122,7 +139,8 @@ public class Oauth2LoginController {
             + "?client_id=" + googleClientId
             + "&redirect_uri=" + googleRedirectUri
             + "&response_type=code"
-            + "&scope=profile email"
+            // scope가 2개면 공백으로 구분한다. URL에 공백을 그대로 두면 안 되므로 인코딩(profile%20email)
+            + "&scope=" + URLEncoder.encode("profile email", StandardCharsets.UTF_8)
             + "&state=" + state;
 
         return ResponseEntity.ok(Map.of("authorizationUrl", authorizationUrl));
@@ -130,8 +148,14 @@ public class Oauth2LoginController {
 }
 ```
 
+> **URL에 공백을 그냥 두면 안 된다**  
+> 구글은 scope를 여러 개 줄 때 `profile email`처럼 **공백**으로 구분한다.  
+> 그런데 URL에는 공백을 그대로 넣을 수 없어서 `profile%20email`(또는 `+`)로 **인코딩**해야 한다.  
+> 직접 문자열을 이어붙여 URL을 만들 때는 값에 공백·한글·`&` 같은 글자가 섞일 수 있으니  
+> `URLEncoder.encode(값, StandardCharsets.UTF_8)`를 습관적으로 쓰자.
+
 > **카카오 URL엔 왜 `scope`가 없을까?**  
-> 구글 URL엔 `&scope=profile email`이 붙지만 카카오 URL엔 scope가 없다.  
+> 구글 URL엔 scope가 붙지만 카카오 URL엔 scope가 없다.  
 > 카카오는 개발자 콘솔의 **동의항목(기본 스코프)** 설정을 사용하기 때문에 URL에 scope를 명시하지 않아도 된다.  
 > (필요하면 카카오도 `&scope=...`로 추가 지정할 수 있다.)
 
@@ -205,6 +229,10 @@ OAuth2AuthorizationRequest 검사(같은 클라이언트인지 확인) 후:
 
 > 여기서 "access token"은 **카카오 인증서버가 발급한 카카오 access token**이다.  
 > 이후 섹션 3에서 설명하는 "Access Token"은 **우리 서버가 JWT로 발급한 access token**으로 다른 것이다.
+
+이름이 같아서 가장 헷갈리는 지점이라, 두 토큰이 **각각 어느 구간에서만 오가는지** 그림으로 정리하면 이렇다.
+
+![카카오 토큰과 우리 JWT의 구간 차이](spring_csr_jwt_oauth2_images/kakao-vs-our-token.svg)
 
 이 과정은 Security의 `OAuth2LoginAuthenticationFilter`가 자동으로 처리해주며,  
 우리가 설정할 건 SecurityConfig에서  
@@ -340,6 +368,8 @@ JWT 토큰 내부에 `token_type` claim(`"access"` 또는 `"refresh"`)을 넣어
 - 정상 사용자가 먼저 재발급을 받으면 공격자의 토큰은 자동으로 무효화됨
 - 즉, **refresh token 탈취 시 피해를 최소화**하는 보안 전략
 
+![Refresh Token Rotation 탈취 시나리오 타임라인](spring_csr_jwt_oauth2_images/refresh-rotation-timeline.svg)
+
 ---
 
 ## 4. 일반 JWT 로그인 (ID/PW)
@@ -355,8 +385,13 @@ JwtLoginFilter.attemptAuthentication()
       → CustomUserAccount 반환
     → 비밀번호 비교
   → 성공: successfulAuthentication() → JWT 발급
-  → 실패: unsuccessfulAuthentication() → ERROR_CAUSE="로그인실패" 설정 → SecurityConfig의 entryPoint로 전달
+  → 실패: unsuccessfulAuthentication() → 필터가 직접 401 + {"error": "아이디 비번 틀림."} 응답
 ```
+
+> 실패 응답을 `SecurityConfig`의 `authenticationEntryPoint`까지 넘기지 않고 **필터가 그 자리에서 끝낸다**.  
+> 부모 클래스의 기본 실패 처리(`super.unsuccessfulAuthentication`)는 `sendError(401)`을 호출하는데,  
+> 이건 응답을 끝내는 게 아니라 `/error`로 **ERROR 디스패치를 한 번 더** 돌리는 우회 경로라  
+> 최종 응답이 `/error` 처리와 인가 설정에 따라 달라진다. 메시지가 이미 정해져 있으면 직접 응답하는 편이 예측 가능하다.
 
 ### JwtLoginFilter (/login 처리)
 
@@ -404,11 +439,14 @@ public class JwtLoginFilter extends UsernamePasswordAuthenticationFilter {
         ));
     }
 
+    // 로그인 실패 → 필터가 직접 401 + JSON 응답 (entryPoint를 거치지 않는다)
     @Override
     protected void unsuccessfulAuthentication(HttpServletRequest request,
         HttpServletResponse response, AuthenticationException failed) throws IOException, ServletException {
-        request.setAttribute("ERROR_CAUSE", "로그인실패"); // 실패 후 config의 entryPoint로
-        super.unsuccessfulAuthentication(request, response, failed);
+        SecurityContextHolder.clearContext();
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);   // 로그인 실패도 401로 하는게 보통
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"error\": \"아이디 비번 틀림.\"}");
     }
 }
 ```
@@ -483,7 +521,13 @@ public class RefreshController {
 
     @PostMapping("/reissue")
     public ResponseEntity<?> refreshAccessToken(@RequestHeader("Authorization") String refreshToken) {
-        String token = refreshToken.replace("Bearer ", "");
+        // 토큰 검사 필터와 똑같은 방식으로 접두어 확인 후 잘라낸다.
+        // (replace는 문자열 어디에 있든 지워버려서 토큰이 망가질 수 있고, Bearer 없이 와도 그냥 통과한다)
+        if (refreshToken == null || !refreshToken.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "Refresh Token required"));
+        }
+        String token = refreshToken.substring(7);
 
         // 폐기된 토큰인지 DB 검증 (로그아웃 or 탈취된 토큰)
         if (!refreshService.existsByToken(token)) {
@@ -520,9 +564,22 @@ public class RefreshController {
 @RequiredArgsConstructor
 public class LogoutController {
     private final RefreshService refreshService;
+    private final JwtUtil jwtUtil;
 
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(@RequestHeader("RefreshToken") String refreshToken) {
+    public ResponseEntity<?> logout(@RequestHeader("RefreshToken") String refreshToken,
+        @AuthenticationPrincipal CustomUserAccount customUserAccount) {
+
+        // 남의 refresh 토큰을 지우지 못하도록, 토큰의 주인과 인증된 사용자가 같은지 확인
+        if (!jwtUtil.validateToken(refreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "Refresh Token invalid"));
+        }
+        if (!jwtUtil.extractUsername(refreshToken).equals(customUserAccount.getUsername())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("error", "본인의 Refresh Token이 아닙니다."));
+        }
+
         refreshService.deleteRefresh(refreshToken);  // DB에서 refresh token 삭제 → 재발급 불가
         return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
@@ -531,6 +588,10 @@ public class LogoutController {
 
 > 로그아웃 시 서버 DB에서 Refresh Token을 삭제하여 해당 토큰으로 재발급이 불가능해진다.  
 > 클라이언트 측에서도 저장된 Access Token, Refresh Token을 삭제해야 한다.
+
+> **토큰 주인 확인이 왜 필요한가** — 헤더로 받은 refresh 토큰을 검증 없이 지우면,  
+> 로그인한 사람이 **남의 refresh 토큰 문자열을 넣어 다른 사용자를 강제 로그아웃**시킬 수 있다.  
+> 그래서 토큰이 유효한지 + 토큰의 username이 지금 인증된 사용자와 같은지 본 뒤 삭제한다.
 
 > **헤더 규칙 주의 (초심자 혼동 포인트)** — refresh token을 넘기는 방식이 API마다 다르다.  
 > - `POST /api/refresh/reissue` : `Authorization: Bearer <refreshToken>` (인증 불필요)  
@@ -701,7 +762,7 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()   // ✅ 예외→/error 포워드가 401로 가려지지 않도록
                 .requestMatchers("/login", "/api/join", "/api/refresh/reissue", "/custom-oauth2/login/**").permitAll()
                 .requestMatchers("/api/my/info", "/api/logout").authenticated()
-                .anyRequest().authenticated()   // ✅ 나열하지 않은 나머지 URL도 기본 인증 필요
+                .anyRequest().authenticated()   // ✅ 나머지 URL의 기본값을 눈에 보이게 명시
             );
 
         http.oauth2Login(oauth2 -> oauth2  // ✅ OAuth2 로그인 설정
@@ -743,11 +804,7 @@ public class SecurityConfig {
                         response.getWriter().write("{\"error\": \"Access Token expired\"}");
                         return;
                     }
-                    if (errorCause.equals("로그인실패")) {
-                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                        response.setContentType("application/json;charset=UTF-8");
-                        response.getWriter().write("{\"error\": \"아이디 비번 틀림.\"}");
-                    }
+                    // 로그인실패(아이디/비번 틀림)는 JwtLoginFilter가 직접 응답하므로 여기로 오지 않는다.
                 })
             );
         return http.build();
@@ -755,10 +812,12 @@ public class SecurityConfig {
 }
 ```
 
-> **`anyRequest()`로 마무리하는 습관** — Spring Security 6에서는 요청이 어떤 `requestMatchers`에도 매칭되지 않으면 인가 판단을 하지 않고 **그냥 허용**한다.  
-> 즉 위에서 나열하지 않은 URL은 전부 열려 있는 셈이다. 나중에 `/api/admin/...` 같은 컨트롤러를 추가하고 인가 규칙을 깜빡하면 그 URL이 무방비로 열린다.  
-> 그래서 인가 블록 마지막에 `.anyRequest().authenticated()`(또는 `.denyAll()`)로 **기본값을 닫아두는 것**이 안전하다.  
-> 단, 이렇게 하면 **존재하지 않거나 오타난 URL**도 토큰 없이 접근하면 404가 아니라 **401(인증 필요)** 로 응답된다는 점은 알아두자.
+> **`anyRequest()`로 마무리하는 습관** — Spring Security 6의 `authorizeHttpRequests`는 어떤 `requestMatchers`에도 매칭되지 않으면 **그 요청을 거부(deny)** 한다.  
+> (`RequestMatcherDelegatingAuthorizationManager`가 매칭되는 규칙을 못 찾으면 `Denying request since did not find matching RequestMatcher` 로그를 남기고 접근을 막는다.)  
+> 즉 "안 적으면 열린다"가 아니라 **"안 적으면 막힌다"** 이다. 문제는 이때 나가는 응답이 *의도한 규칙*이 아니라 *암묵적 기본값*이라는 점이다.  
+> 나중에 `/api/admin/...` 같은 컨트롤러를 추가했는데 인가 규칙을 깜빡하면, 로그인한 사용자에게도 막혀 원인을 찾기 어려운 403/401을 만나게 된다.  
+> 그래서 인가 블록 마지막에 `.anyRequest().authenticated()`(또는 `.denyAll()`, `.permitAll()`)로 **기본값을 눈에 보이게 못 박아 두는 것**이 좋다. 동작이 설정 파일만 보고 읽히기 때문이다.  
+> 단, 기본값을 `authenticated()`로 두면 **존재하지 않거나 오타난 URL**도 토큰 없이 접근하면 404가 아니라 **401(인증 필요)** 로 응답된다는 점은 알아두자.
 
 > **`dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()`은 왜 넣나?**  
 > Spring Security 6의 인가필터는 **ERROR 디스패치**(컨트롤러 예외 → `/error` 포워드)에도 적용된다.  
@@ -823,14 +882,29 @@ authorizationURL로 요청하면 카카오 로그인 화면이 나온다.
 | `/api/my/info` | GET | 내 정보 조회 | ✅ |
 | `/api/logout` | POST | 로그아웃 (Refresh Token 폐기) | ✅ |
 
+주요 실패 응답 (형식은 모두 `{"error": "..."}`)
+
+| 상황 | 상태코드 | 응답 |
+|------|----------|------|
+| 회원가입 — 이미 있는 아이디 | 409 | `{"error": "이미 있는 ID입니다."}` |
+| 로그인 — 아이디/비번 틀림 | 401 | `{"error": "아이디 비번 틀림."}` |
+| 인증 필요한 곳에 토큰 없이 접근 | 401 | `{"error": "인증이 필요합니다."}` |
+| Access Token 만료 | 401 | `{"error": "Access Token expired"}` |
+| Refresh Token 폐기됨/만료 | 401 | `{"error": "Refresh Token discarded"}` / `{"error": "Refresh Token expired"}` |
+| 로그아웃 — 내 토큰이 아님 | 403 | `{"error": "본인의 Refresh Token이 아닙니다."}` |
+
 ---
 
 ## 10. 참고사항
 
 ### 토큰 노출 주의
 > 이 프로젝트에서는 Postman과 브라우저로 테스트하기 때문에  
-> 브라우저에 access_token과 refresh_token이 노출된다.  
-> **실제 서비스에서 클라이언트가 브라우저(CSR 웹앱)일 때는 cookie 등에 포함시켜 노출을 피해야** 한다.
+> 응답 본문(JSON)에 access_token과 refresh_token이 그대로 찍혀 화면에 노출된다.  
+> **실제 서비스에서 클라이언트가 브라우저(CSR 웹앱)일 때는 토큰을 `HttpOnly` 쿠키로 내려주는 방법**을 많이 쓴다.  
+> `HttpOnly` 쿠키는 **자바스크립트(`document.cookie`)로 읽을 수 없어서**, XSS(악성 스크립트 삽입) 공격이 성공해도  
+> 스크립트가 토큰 값을 훔쳐 외부로 보낼 수 없다. 브라우저가 요청에 자동으로 실어 보내주기만 한다.  
+> (대신 쿠키는 자동 전송되므로 CSRF 대비가 필요하고, `Secure`·`SameSite` 설정을 같이 챙겨야 한다.  
+>  즉 "쿠키에 넣으면 안전"이 아니라 **"JS로 못 읽게 만들어 XSS 탈취를 막는다"** 가 핵심이다.)
 
 클라이언트 종류에 따라 OAuth2LoginSuccessHandler에서 분기 처리:
 

@@ -15,12 +15,12 @@ public class JoinService {
 
     private final PasswordEncoder passwordEncoder;
 
-    public void joinProcess(JoinDTO joinDTO) {
+    // 가입 성공이면 true, 이미 있는 아이디면 false (컨트롤러가 이 결과로 응답을 구분한다)
+    public boolean joinProcess(JoinDTO joinDTO) {
         //db에 이미 동일한 username을 가진 회원이 존재하는지?
         UserEntity find = userRepository.findByUsername(joinDTO.getUsername());
         if(find!=null) {
-            System.out.println("이미 있는 ID입니다.");
-            return ;
+            return false;   //중복 아이디 → 컨트롤러가 409로 응답
         }
         UserEntity user = new UserEntity();
         user.setUsername(joinDTO.getUsername());
@@ -28,5 +28,6 @@ public class JoinService {
         user.setRoles("USER");     //hasAuthority("USER") 에 맞게 USER로 세팅.  여러 개면 "USER,ADMIN" 형태
 
         userRepository.save(user);
+        return true;
     }
 }

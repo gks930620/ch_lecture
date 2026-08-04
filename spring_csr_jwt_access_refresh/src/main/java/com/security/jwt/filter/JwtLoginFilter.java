@@ -16,6 +16,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 
@@ -74,12 +75,17 @@ public class JwtLoginFilter extends UsernamePasswordAuthenticationFilter {
         ));
     }
 
+    // 로그인 실패 → 필터가 직접 401 + JSON 응답
+    // (super에 맡기면 sendError(401) → /error ERROR 디스패치라는 우회 경로를 타게 되므로,
+    //  여기서 바로 응답해 흐름을 단순하게 만든다. entryPoint를 거치지 않는다.)
     @Override
     protected void unsuccessfulAuthentication(HttpServletRequest request,
         HttpServletResponse response, AuthenticationException failed)
         throws IOException, ServletException {
-        request.setAttribute("ERROR_CAUSE" , "로그인실패"); //실패 후 config의 entryPoint로
-        super.unsuccessfulAuthentication(request,response,failed);
+        SecurityContextHolder.clearContext();
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); //로그인실패도 401로 하는게 보통
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"error\": \"아이디 비번 틀림.\"}");
     }
 
 }

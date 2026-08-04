@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif">
+  <defs>
+    <marker id="arrGreen" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#16a34a"/></marker>
+    <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/></marker>
+    <marker id="arrAmber" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d97706"/></marker>
+    <marker id="arrSlate" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#475569"/></marker>
+  </defs>
+  <rect width="900" height="700" fill="#f8fafc"/>
+
+  <text x="450" y="40" text-anchor="middle" font-size="25" font-weight="bold" fill="#0f172a">JWT는 점(.)으로 나뉜 세 토막이다</text>
+  <text x="450" y="64" text-anchor="middle" font-size="13" fill="#475569">Header . Payload . Signature — 아래는 이 프로젝트가 실제로 발급하는 access token</text>
+
+  <!-- ============ 실제 토큰 ============ -->
+  <rect x="30" y="82" width="840" height="92" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="44" y="104" font-size="12" fill="#64748b">실제 발급된 토큰 (길어서 두 줄로 접었을 뿐, 원래는 한 줄이다)</text>
+
+  <text x="44" y="130" font-size="11.5" font-family="Consolas,'D2Coding',monospace"><tspan fill="#15803d" font-weight="bold">eyJhbGciOiJIUzI1NiJ9</tspan><tspan fill="#0f172a" font-weight="bold">.</tspan><tspan fill="#1d4ed8" font-weight="bold">eyJzdWIiOiJna3M5MzA2MjAiLCJ0b2tlbl90eXBl</tspan></text>
+  <text x="44" y="156" font-size="11.5" font-family="Consolas,'D2Coding',monospace"><tspan fill="#1d4ed8" font-weight="bold">IjoiYWNjZXNzIiwiaWF0IjoxNzE3MDU5NjAwLCJleHAiOjE3MTcwNTk2NjB9</tspan><tspan fill="#0f172a" font-weight="bold">.</tspan><tspan fill="#b45309" font-weight="bold">V81X0eG_MJMKl89z2ZrdrNzSCe9JweAya0auNSTvvZA</tspan></text>
+
+  <!-- 주석 화살표 -->
+  <path d="M 120,138 C 120,190 145,190 152,232" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <path d="M 300,164 C 320,200 420,196 448,232" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <path d="M 790,164 C 790,196 745,196 738,232" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arrAmber)"/>
+
+  <!-- ============ 세 토막 설명 ============ -->
+  <!-- Header -->
+  <rect x="30" y="238" width="250" height="196" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="155" y="264" text-anchor="middle" font-size="16" font-weight="bold" fill="#166534">① Header</text>
+  <rect x="44" y="278" width="222" height="60" rx="7" fill="#ffffff" stroke="#86efac"/>
+  <text x="56" y="300" font-size="12" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">{</text>
+  <text x="56" y="318" font-size="12" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">  "alg": "HS256"</text>
+  <text x="56" y="333" font-size="12" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">}</text>
+  <text x="155" y="362" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">어떤 방식으로 서명했는가</text>
+  <text x="155" y="384" text-anchor="middle" font-size="12" fill="#166534">HS256 = 비밀키(secret) 하나로</text>
+  <text x="155" y="402" text-anchor="middle" font-size="12" fill="#166534">서명하고 검증하는 방식</text>
+  <text x="155" y="422" text-anchor="middle" font-size="11.5" fill="#3f6212">JwtUtil의 signWith(getSigningKey())</text>
+
+  <!-- Payload -->
+  <rect x="315" y="238" width="270" height="196" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="450" y="264" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e40af">② Payload</text>
+  <rect x="329" y="278" width="242" height="104" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="341" y="295" font-size="11.5" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">{</text>
+  <text x="341" y="311" font-size="11.5" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">  "sub": "gks930620",</text>
+  <text x="341" y="327" font-size="11.5" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">  "token_type": "access",</text>
+  <text x="341" y="343" font-size="11.5" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">  "iat": 1717059600,</text>
+  <text x="341" y="359" font-size="11.5" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">  "exp": 1717059660</text>
+  <text x="341" y="375" font-size="11.5" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">}</text>
+  <text x="450" y="400" text-anchor="middle" font-size="12" fill="#1e40af">sub=누구인지(username) · token_type=access/refresh</text>
+  <text x="450" y="420" text-anchor="middle" font-size="12" fill="#1e40af">iat=발급시각 · exp=만료시각(여기선 1분 뒤)</text>
+
+  <!-- Signature -->
+  <rect x="620" y="238" width="250" height="196" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="745" y="264" text-anchor="middle" font-size="16" font-weight="bold" fill="#92400e">③ Signature</text>
+  <rect x="634" y="278" width="222" height="60" rx="7" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="646" y="300" font-size="11" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">HMACSHA256(</text>
+  <text x="646" y="316" font-size="11" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">  Header + "." + Payload,</text>
+  <text x="646" y="332" font-size="11" font-family="Consolas,'D2Coding',monospace" fill="#0f172a">  secret )</text>
+  <text x="745" y="362" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">서버만 아는 secret으로 만든 도장</text>
+  <text x="745" y="384" text-anchor="middle" font-size="12" fill="#92400e">앞 두 토막을 한 글자라도 고치면</text>
+  <text x="745" y="402" text-anchor="middle" font-size="12" fill="#92400e">서명이 달라져서 위조가 들통난다</text>
+  <text x="745" y="422" text-anchor="middle" font-size="11.5" fill="#78350f">secret은 .env의 JWT_SECRET_KEY</text>
+
+  <!-- ============ 서버 검증 ============ -->
+  <rect x="30" y="452" width="840" height="140" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="50" y="478" font-size="16" font-weight="bold" fill="#0f172a">서버는 이 토큰을 어떻게 믿는가 (JwtUtil.validateToken)</text>
+
+  <rect x="50" y="492" width="235" height="80" rx="9" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="167" y="516" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">1. 다시 서명해 본다</text>
+  <text x="167" y="538" text-anchor="middle" font-size="12" fill="#334155">받은 Header.Payload를</text>
+  <text x="167" y="556" text-anchor="middle" font-size="12" fill="#334155">내 secret으로 계산</text>
+
+  <path d="M 291,532 L 317,532" stroke="#475569" stroke-width="2" marker-end="url(#arrSlate)"/>
+
+  <rect x="325" y="492" width="235" height="80" rx="9" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="442" y="516" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">2. Signature와 비교</text>
+  <text x="442" y="538" text-anchor="middle" font-size="12" fill="#334155">다르면 = 누가 손댔다</text>
+  <text x="442" y="556" text-anchor="middle" font-size="12" fill="#b91c1c">→ 거부</text>
+
+  <path d="M 566,532 L 592,532" stroke="#475569" stroke-width="2" marker-end="url(#arrSlate)"/>
+
+  <rect x="600" y="492" width="250" height="80" rx="9" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="725" y="516" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">3. exp(만료시각) 확인</text>
+  <text x="725" y="538" text-anchor="middle" font-size="12" fill="#334155">지났으면 = 만료된 토큰</text>
+  <text x="725" y="556" text-anchor="middle" font-size="12" fill="#b91c1c">→ 거부(재발급 필요)</text>
+
+  <!-- ============ 경고 ============ -->
+  <rect x="30" y="608" width="840" height="72" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="50" y="634" font-size="14" font-weight="bold" fill="#991b1b">⚠ Base64는 암호화가 아니다</text>
+  <text x="50" y="656" font-size="12.5" fill="#7f1d1d">Header·Payload는 그냥 인코딩된 글자라서 누구나 디코딩해 읽을 수 있다(jwt.io에 붙여넣으면 바로 보인다).</text>
+  <text x="50" y="674" font-size="12.5" fill="#7f1d1d">서명이 지켜주는 것은 "내용 위조"이지 "내용 비밀"이 아니다 → 비밀번호 같은 민감정보를 Payload에 넣지 말 것.</text>
+</svg>

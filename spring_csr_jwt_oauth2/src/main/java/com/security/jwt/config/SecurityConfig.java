@@ -71,7 +71,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/login", "/api/join", "/api/refresh/reissue" , "/custom-oauth2/login/**") .permitAll() //  oauth2도 추가
                 .requestMatchers("/api/my/info","/api/logout").authenticated()  //security 기본 로그아웃 url인 /logout은 사용X
-                // 나열하지 않은 나머지 URL도 기본 인증 필요. 없으면(Security 6) 미정의 URL이 그냥 허용됨.
+                // Security 6는 매칭되는 규칙이 없으면 거부한다. 그래도 기본값을 눈에 보이게 명시해 의도를 드러낸다.
                 // OAuth2 콜백(/login/oauth2/code/*)은 OAuth2LoginAuthenticationFilter가 인가필터 이전에 처리·종료하므로 정상 동작.
                 .anyRequest().authenticated()
             );
@@ -119,13 +119,7 @@ public class SecurityConfig {
                         response.getWriter().write("{\"error\": \"Access Token expired\"}");
                         return;
                     }
-                    if (errorCause.equals("로그인실패")) { //jwtLoginFilter 로그인시도부분.
-                        response.setStatus(
-                            HttpServletResponse.SC_UNAUTHORIZED); //로그인실패도 401로 하는게 보통
-                        response.setContentType("application/json;charset=UTF-8");
-                        response.getWriter().write("{\"error\": \"아이디 비번 틀림.\"}");
-                        return;
-                    }
+                    // 로그인실패(아이디/비번 틀림)는 JwtLoginFilter가 직접 401 JSON으로 응답하므로 여기로 오지 않는다.
                 })
             );
         return http.build();

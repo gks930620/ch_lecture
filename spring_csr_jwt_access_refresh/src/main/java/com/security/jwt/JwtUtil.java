@@ -80,16 +80,6 @@ public class JwtUtil {
     }
 
 
-    // JWT 검증 후 username 추출 (WebSocket 인터셉터 등에서 사용)
-    public String validateAndExtractUsername(String token) {
-        try {
-            if (!validateToken(token)) return null;
-            return extractUsername(token);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     // 토큰에서 token_type 클레임 추출
     public  String getTokenType(String token) {
         try {

@@ -1,6 +1,6 @@
 # JWT 토큰 인증방식 (Access Token + Refresh Token)
 
-전체코드 : https://github.com/gks930620/spring_securty_all
+전체코드 : [`spring_csr_jwt_access_refresh/`](https://github.com/gks930620/ch_lecture/tree/master/spring_csr_jwt_access_refresh) (이 저장소의 프로젝트 폴더)
 
 ---
 
@@ -13,6 +13,11 @@ JWT라는 거는 **JSON Web Token**의 약자로서 토큰의 하나의 형식 �
 1. 사용자가 로그인하면 JWT를 발급
 2. 이후 요청마다 JWT를 HTTP Header에 포함 (`Authorization: Bearer <토큰>`)
 3. 서버는 토큰을 검증하여 사용자를 인증
+
+토큰이라고 하면 그냥 긴 랜덤 문자열 같지만, JWT는 **점(.)으로 나뉜 세 토막**에 의미가 들어 있다.  
+아래는 이 프로젝트가 실제로 발급하는 access token을 뜯어본 그림이다. (코드는 7장 JwtUtil에서 본다)
+
+![JWT 구조 — Header.Payload.Signature](spring_csr_jwt_access_refresh_images/jwt-structure.svg)
 
 ---
 
@@ -150,8 +155,6 @@ spring:
   devtools:
     livereload:
       enabled: true
-    freemarker:
-      cache: false
     restart:
       enabled: true
   thymeleaf:
@@ -169,6 +172,10 @@ logging:
     org.hibernate.type: trace
     org.springframework.security : DEBUG
 ```
+
+> 참고: 설정 키는 **실제로 존재하는 것만** 적는 습관을 들이자.  
+> 예를 들어 `spring.devtools` 아래에 `freemarker.cache` 같은 키를 적어도 Spring은 그런 키를 읽지 않아 **아무 일도 일어나지 않는다**(no-op).  
+> 템플릿 캐시를 끄는 진짜 키는 `spring.thymeleaf.cache` / `spring.freemarker.cache`처럼 `spring` 바로 아래에 있다.
 
 > 참고(보안 습관): `jwt.secret`은 `.env`의 `JWT_SECRET_KEY`에서 읽어온다.  
 > 이 프로젝트의 `.env`는 이미 레포 루트 `.gitignore`의 `.env` 규칙으로 저장소에서 제외되어 있다(git에 올라가지 않음).  
@@ -321,20 +328,25 @@ public class JoinService {
 
     private final PasswordEncoder passwordEncoder;
 
-    public void joinProcess(JoinDTO joinDTO) {
+    // 가입 성공이면 true, 이미 있는 아이디면 false (컨트롤러가 이 결과로 응답을 구분한다)
+    public boolean joinProcess(JoinDTO joinDTO) {
         UserEntity find = userRepository.findByUsername(joinDTO.getUsername());
         if (find != null) {
-            System.out.println("이미 있는 ID입니다.");
-            return;
+            return false;   // 중복 아이디 → 컨트롤러가 409로 응답
         }
         UserEntity user = new UserEntity();
         user.setUsername(joinDTO.getUsername());
         user.setPassword(passwordEncoder.encode(joinDTO.getPassword()));  // 저장 시 반드시 encoding
         user.setRoles("USER");   // 여러 개면 "USER,ADMIN" 형태의 문자열로 저장
         userRepository.save(user);
+        return true;
     }
 }
 ```
+
+> **중복 아이디를 성공이라고 답하면 안 된다** — 예전 코드는 중복이어도 콘솔에만 출력하고 조용히 리턴해서,  
+> 클라이언트는 가입이 안 됐는데도 "회원가입 완료!"를 받았다. 서버 콘솔은 사용자가 볼 수 없다.  
+> **결과를 만든 쪽(Service)이 성공/실패를 알려주고, 응답을 만드는 쪽(Controller)이 상태코드로 구분**하는 것이 기본이다.
 
 ### CustomUserDetailsService
 
@@ -367,12 +379,21 @@ public class JoinController {
 
     @ResponseBody
     @PostMapping
-    public String joinPost(@RequestBody JoinDTO joinDTO) {
-        joinService.joinProcess(joinDTO);
-        return "회원가입 완료!";
+    public ResponseEntity<?> joinPost(@RequestBody JoinDTO joinDTO) {
+        boolean joined = joinService.joinProcess(joinDTO);
+        if (!joined) {   // 중복 아이디 → 409 Conflict + 다른 에러 응답과 같은 {"error": "..."} 형식
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                Map.of("error", "이미 있는 ID입니다."));
+        }
+        return ResponseEntity.ok("회원가입 완료!");
     }
 }
 ```
+
+| 상황 | 상태코드 | 응답 |
+|------|----------|------|
+| 가입 성공 | 200 | `회원가입 완료!` |
+| 이미 있는 아이디 | 409 Conflict | `{"error": "이미 있는 ID입니다."}` |
 
 CSR(프론트 분리) + API 서버 방식이므로 HTML이 아니라 **JSON**으로 응답한다.  
 조회만 하는 요청이라 `@GetMapping`을 쓴다.
@@ -529,8 +550,13 @@ public class SecurityConfig {
 
         http   //경로와 인증/인가 설정.
             .authorizeHttpRequests(auth -> auth
+                // 컨트롤러 예외(500 등)로 /error 포워드 시 ERROR 디스패치엔 JWT필터가 재실행되지 않아 SecurityContext가 비어있다.
+                // anyRequest().authenticated()가 이를 401로 가리지 않도록 ERROR 디스패치는 허용.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/login", "/api/join", "/api/refresh/reissue").permitAll()
                 .requestMatchers("/api/my/info", "/api/logout").authenticated()
+                // 나머지 URL의 기본값을 눈에 보이게 명시
+                .anyRequest().authenticated()
             );
 
         http          //필터
@@ -563,12 +589,7 @@ public class SecurityConfig {
                         response.getWriter().write("{\"error\": \"Access Token expired\"}");
                         return;
                     }
-                    if (errorCause.equals("로그인실패")) {
-                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                        response.setContentType("application/json;charset=UTF-8");
-                        response.getWriter().write("{\"error\": \"아이디 비번 틀림.\"}");
-                        return;
-                    }
+                    // 로그인실패(아이디/비번 틀림)는 JwtLoginFilter가 직접 응답하므로 여기로 오지 않는다.
                 })
             );
         return http.build();
@@ -576,12 +597,29 @@ public class SecurityConfig {
 }
 ```
 
-`exceptionHandling.authenticationEntryPoint`는 다음 3가지 상황에서 진입한다:
-- 인증없이(access token없이) 인증 필요한 url에 접근했을 때
-- 토큰만료
-- 로그인실패
+`exceptionHandling.authenticationEntryPoint`는 **인증이 안 된 채로 인증이 필요한 곳에 접근했을 때** security가 부르는 자리다.  
+이 프로젝트에서는 다음 2가지 상황이 여기로 온다:
+- 토큰 없이 인증 필요한 url에 접근했을 때 → `{"error": "인증이 필요합니다."}`
+- access token 만료 → `{"error": "Access Token expired"}`
 
-이후 각 필터 코드에서 `request.setAttribute("ERROR_CAUSE", ...)` 로 원인을 구분한다.
+둘의 구분은 토큰 검사 필터가 `request.setAttribute("ERROR_CAUSE", "토큰만료")`로 남긴 값으로 한다.
+
+> **로그인 실패(아이디/비번 틀림)는 왜 여기 없나?**  
+> 로그인 실패는 `/login` 요청을 처리하던 `JwtLoginFilter`가 **그 자리에서 직접 401 JSON을 응답**한다(아래 9장).  
+> 응답을 만들 수 있는 필터가 응답까지 끝내는 것이 흐름이 짧고 읽기 쉽다.
+
+> **`dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()`은 왜 넣나?**  
+> 컨트롤러에서 예외가 나면 서블릿 컨테이너가 `/error`로 **ERROR 디스패치**를 한 번 더 돌린다.  
+> 그런데 우리 JWT 필터는 `OncePerRequestFilter`라 이때 재실행되지 않아 SecurityContext가 비어 있다.  
+> 이 상태에서 `anyRequest().authenticated()`가 `/error`까지 막으면 **진짜 500 에러가 401로 둔갑**한다.  
+> 그래서 ERROR 디스패치는 허용해, 예외가 원래 상태코드로 나가게 한다.
+
+### 요청 하나가 지나가는 길
+
+설정만 보면 흐름이 잘 안 그려진다. 아래 그림이 **9장·10장에서 볼 필터들이 어디에 끼어 있고,  
+어떤 응답이 어디서 나가는지**를 한 장으로 정리한 것이다. (401이 3가지인 이유가 여기 다 있다)
+
+![필터와 응답 지도](spring_csr_jwt_access_refresh_images/jwt-filter-map.svg)
 
 ---
 
@@ -594,7 +632,7 @@ public class SecurityConfig {
 
 - **로그인 판단**: `CustomUserDetailsService`에서 username/password 비교 (기존 security와 동일)
 - **성공 시**: access token + refresh token 발급, refresh token은 DB에 저장
-- **실패 시**: `ERROR_CAUSE`를 세팅하고 config의 `authenticationEntryPoint`로
+- **실패 시**: 이 필터가 **직접 401 + `{"error": "아이디 비번 틀림."}`** 을 응답 (entryPoint를 거치지 않는다)
 
 ```java
 @RequiredArgsConstructor
@@ -640,16 +678,25 @@ public class JwtLoginFilter extends UsernamePasswordAuthenticationFilter {
         ));
     }
 
-    // 로그인 실패 → config의 authenticationEntryPoint로
+    // 로그인 실패 → 필터가 직접 401 + JSON 응답
     @Override
     protected void unsuccessfulAuthentication(HttpServletRequest request,
         HttpServletResponse response, AuthenticationException failed)
         throws IOException, ServletException {
-        request.setAttribute("ERROR_CAUSE", "로그인실패");
-        super.unsuccessfulAuthentication(request, response, failed);
+        SecurityContextHolder.clearContext();
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);   // 로그인 실패도 401로 하는게 보통
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"error\": \"아이디 비번 틀림.\"}");
     }
 }
 ```
+
+> **왜 `super.unsuccessfulAuthentication(...)`을 부르지 않을까?**  
+> 부모(`UsernamePasswordAuthenticationFilter`)의 기본 실패 처리는 `response.sendError(401)`을 호출한다.  
+> `sendError`는 응답을 그 자리에서 끝내는 게 아니라 **`/error`로 ERROR 디스패치를 한 번 더** 돌리기 때문에,  
+> 최종 응답이 무엇이 될지가 `/error` 처리와 인가 설정에 따라 달라진다(우회 경로).  
+> 실패 메시지가 이미 정해져 있다면 **필터가 그 자리에서 응답을 끝내는 편**이 흐름이 짧고 예측 가능하다.  
+> (응답 내용은 이전과 같은 401 + `{"error": "아이디 비번 틀림."}`이라 13장 실행결과 화면도 그대로다.)
 
 ---
 
@@ -782,7 +829,12 @@ public class RefreshController {
 
     @PostMapping("/reissue")
     public ResponseEntity<?> refreshAccessToken(@RequestHeader("Authorization") String refreshToken) {
-        String token = refreshToken.replace("Bearer ", "");   // refresh 토큰은 Authorization 헤더로
+        // refresh 토큰은 Authorization 헤더로 온다. 토큰 검사 필터와 똑같은 방식으로 잘라낸다.
+        if (refreshToken == null || !refreshToken.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                Map.of("error", "Refresh Token required"));
+        }
+        String token = refreshToken.substring(7);
 
         // 1. 폐기된 토큰(로그아웃)인지 검증 = DB에 있냐 없냐
         //    (탈취 등으로 이미 폐기된 토큰을 다시 쓰는 경우를 막는다)
@@ -812,6 +864,11 @@ public class RefreshController {
 }
 ```
 
+> **`replace("Bearer ", "")` 대신 `startsWith` + `substring(7)`**  
+> `replace`는 문자열 **어디에 있든** 다 지우기 때문에, 토큰 값 안에 우연히 같은 글자가 있으면 토큰이 망가진다.  
+> 또 헤더가 `Bearer` 없이 왔을 때도 조용히 통과해 버린다.  
+> 토큰 검사 필터(`getTokenFromRequest`)와 **같은 방식**으로 접두어를 확인하고 잘라내는 편이 안전하고 읽기도 좋다.
+
 ---
 
 ## 12. 로그아웃 - LogoutController
@@ -824,8 +881,8 @@ Authorization 헤더에 Bearer방식으로 access token을 보내고,
 
 > ⚠️ 헤더 형식 주의: `Authorization` 헤더의 access token은 `Bearer xxx` 형태로 보내지만,  
 > `RefreshToken` 헤더에는 **`Bearer ` 없이 순수 토큰 문자열만** 담아야 한다.  
-> 아래 코드가 받은 값을 그대로 `deleteRefresh(refreshToken)`에 넘기기 때문에(접두어 제거 안 함),  
-> `Bearer `를 붙이면 DB에 저장된 순수 토큰과 값이 달라 **에러 없이 조용히 삭제가 안 되어** 로그아웃이 실패한다.
+> 아래 코드가 받은 값을 그대로 토큰으로 다루기 때문에(접두어 제거 안 함),  
+> `Bearer `를 붙이면 토큰 검증부터 실패해 **401 `{"error": "Refresh Token invalid"}`** 가 돌아온다.
 
 ```java
 @RestController
@@ -833,14 +890,32 @@ Authorization 헤더에 Bearer방식으로 access token을 보내고,
 @RequiredArgsConstructor
 public class LogoutController {
     private final RefreshService refreshService;
+    private final JwtUtil jwtUtil;
 
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(@RequestHeader("RefreshToken") String refreshToken) {
+    public ResponseEntity<?> logout(@RequestHeader("RefreshToken") String refreshToken,
+        @AuthenticationPrincipal CustomUserAccount customUserAccount) {
+
+        // 남의 refresh 토큰을 지우지 못하도록, 토큰의 주인과 인증된 사용자가 같은지 확인
+        if (!jwtUtil.validateToken(refreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                Map.of("error", "Refresh Token invalid"));
+        }
+        if (!jwtUtil.extractUsername(refreshToken).equals(customUserAccount.getUsername())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                Map.of("error", "본인의 Refresh Token이 아닙니다."));
+        }
+
         refreshService.deleteRefresh(refreshToken);
         return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
 }
 ```
+
+> **왜 토큰 주인을 확인할까?** 헤더로 받은 refresh 토큰을 그냥 지우면,  
+> 로그인한 사람이 **다른 사람의 refresh 토큰 문자열을 넣어 남을 강제 로그아웃**시킬 수 있다.  
+> 그래서 토큰이 유효한지 + 토큰의 username이 지금 인증된 사용자와 같은지 확인한 뒤 삭제한다.  
+> (내 토큰으로 정상 로그아웃할 때의 응답은 그대로다.)
 
 > ※ refresh 토큰을 삭제했기 때문에 refresh 토큰으로 재발급은 안된다.  
 > 하지만 access token이 만료되기 전까지 기존 access token으로 로그인은 가능하다.  
