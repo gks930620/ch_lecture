@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="340" viewBox="0 0 880 340">
+  <defs>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="340" fill="#f8fafc"/>
+  <text x="440" y="42" text-anchor="middle" font-size="26" font-family="Malgun Gothic, Arial, sans-serif" fill="#0f172a" font-weight="bold">GitHub Pages 배포 흐름</text>
+
+  <!-- 내 컴퓨터 -->
+  <rect x="30" y="100" width="190" height="130" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+  <text x="125" y="140" text-anchor="middle" font-size="20" font-family="Malgun Gothic, Arial, sans-serif" fill="#991b1b" font-weight="bold">내 컴퓨터</text>
+  <text x="125" y="168" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#7f1d1d">로컬 저장소</text>
+  <text x="125" y="192" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#7f1d1d">index.html</text>
+  <text x="125" y="214" text-anchor="middle" font-size="13" font-family="Malgun Gothic, Arial, sans-serif" fill="#b91c1c">여기서 파일을 고친다</text>
+
+  <!-- push 화살표 -->
+  <line x1="220" y1="165" x2="285" y2="165" stroke="#334155" stroke-width="3" marker-end="url(#arrow2)"/>
+  <text x="253" y="150" text-anchor="middle" font-size="15" font-family="Consolas, monospace" fill="#334155" font-weight="bold">git push</text>
+
+  <!-- GitHub 저장소 -->
+  <rect x="295" y="100" width="190" height="130" rx="14" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/>
+  <text x="390" y="140" text-anchor="middle" font-size="20" font-family="Malgun Gothic, Arial, sans-serif" fill="#3730a3" font-weight="bold">GitHub 저장소</text>
+  <text x="390" y="168" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#312e81">인터넷 위의 원격 저장소</text>
+  <text x="390" y="192" text-anchor="middle" font-size="13" font-family="Malgun Gothic, Arial, sans-serif" fill="#312e81">push한 파일이</text>
+  <text x="390" y="212" text-anchor="middle" font-size="13" font-family="Malgun Gothic, Arial, sans-serif" fill="#312e81">그대로 올라간다</text>
+
+  <!-- 빌드 화살표 -->
+  <line x1="485" y1="165" x2="550" y2="165" stroke="#334155" stroke-width="3" marker-end="url(#arrow2)"/>
+  <text x="518" y="150" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#334155" font-weight="bold">자동 빌드</text>
+
+  <!-- Pages 빌드 -->
+  <rect x="560" y="100" width="190" height="130" rx="14" fill="#fef9c3" stroke="#ca8a04" stroke-width="3"/>
+  <text x="655" y="140" text-anchor="middle" font-size="20" font-family="Malgun Gothic, Arial, sans-serif" fill="#854d0e" font-weight="bold">GitHub Pages</text>
+  <text x="655" y="168" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#713f12">저장소 파일을</text>
+  <text x="655" y="190" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#713f12">웹사이트로 만들어</text>
+  <text x="655" y="212" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#713f12">서버에 올려준다</text>
+
+  <!-- 접속 화살표 (아래로 꺾여 브라우저로) -->
+  <line x1="655" y1="230" x2="655" y2="265" stroke="#334155" stroke-width="3" marker-end="url(#arrow2)"/>
+
+  <!-- 전 세계 브라우저 -->
+  <rect x="440" y="272" width="430" height="56" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <text x="655" y="295" text-anchor="middle" font-size="17" font-family="Malgun Gothic, Arial, sans-serif" fill="#166534" font-weight="bold">전 세계 어디서든 브라우저로 접속</text>
+  <text x="655" y="318" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#14532d">https://아이디.github.io/저장소명/</text>
+
+  <!-- 사이클 안내 -->
+  <text x="180" y="290" text-anchor="middle" font-size="15" font-family="Malgun Gothic, Arial, sans-serif" fill="#475569">수정 → 커밋 → 푸시만 하면</text>
+  <text x="180" y="313" text-anchor="middle" font-size="15" font-family="Malgun Gothic, Arial, sans-serif" fill="#475569">사이트가 자동으로 새로워진다</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="330" fill="#f8fafc"/>
+  <text x="430" y="44" text-anchor="middle" font-size="26" font-family="Malgun Gothic, Arial, sans-serif" fill="#0f172a" font-weight="bold">Git의 세 가지 공간</text>
+
+  <!-- 작업 폴더 -->
+  <rect x="40" y="90" width="220" height="150" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+  <text x="150" y="130" text-anchor="middle" font-size="21" font-family="Malgun Gothic, Arial, sans-serif" fill="#991b1b" font-weight="bold">작업 폴더</text>
+  <text x="150" y="158" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#991b1b">(Working Directory)</text>
+  <text x="150" y="188" text-anchor="middle" font-size="15" font-family="Malgun Gothic, Arial, sans-serif" fill="#7f1d1d">내가 파일을 만들고</text>
+  <text x="150" y="210" text-anchor="middle" font-size="15" font-family="Malgun Gothic, Arial, sans-serif" fill="#7f1d1d">고치는 곳</text>
+
+  <!-- git add 화살표 -->
+  <line x1="260" y1="165" x2="330" y2="165" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="296" y="150" text-anchor="middle" font-size="16" font-family="Consolas, monospace" fill="#334155" font-weight="bold">git add</text>
+
+  <!-- 스테이징 -->
+  <rect x="340" y="90" width="220" height="150" rx="14" fill="#fef9c3" stroke="#ca8a04" stroke-width="3"/>
+  <text x="450" y="130" text-anchor="middle" font-size="21" font-family="Malgun Gothic, Arial, sans-serif" fill="#854d0e" font-weight="bold">스테이징 영역</text>
+  <text x="450" y="158" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#854d0e">(Staging Area)</text>
+  <text x="450" y="188" text-anchor="middle" font-size="15" font-family="Malgun Gothic, Arial, sans-serif" fill="#713f12">이번 버전에 담을 파일을</text>
+  <text x="450" y="210" text-anchor="middle" font-size="15" font-family="Malgun Gothic, Arial, sans-serif" fill="#713f12">올려두는 대기 공간</text>
+
+  <!-- git commit 화살표 -->
+  <line x1="560" y1="165" x2="630" y2="165" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="596" y="150" text-anchor="middle" font-size="16" font-family="Consolas, monospace" fill="#334155" font-weight="bold">git commit</text>
+
+  <!-- 저장소 -->
+  <rect x="640" y="90" width="185" height="150" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <text x="732" y="130" text-anchor="middle" font-size="21" font-family="Malgun Gothic, Arial, sans-serif" fill="#166534" font-weight="bold">저장소</text>
+  <text x="732" y="158" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#166534">(Repository)</text>
+  <text x="732" y="188" text-anchor="middle" font-size="15" font-family="Malgun Gothic, Arial, sans-serif" fill="#14532d">커밋(버전) 이력이</text>
+  <text x="732" y="210" text-anchor="middle" font-size="15" font-family="Malgun Gothic, Arial, sans-serif" fill="#14532d">차곡차곡 쌓이는 곳</text>
+
+  <!-- 하단 설명 -->
+  <text x="430" y="285" text-anchor="middle" font-size="16" font-family="Malgun Gothic, Arial, sans-serif" fill="#475569">파일을 고친다 → git add로 골라 담는다 → git commit으로 버전을 확정한다</text>
+  <text x="430" y="310" text-anchor="middle" font-size="14" font-family="Malgun Gothic, Arial, sans-serif" fill="#94a3b8">git status는 지금 각 공간에 무엇이 있는지, git log는 쌓인 커밋 이력을 보여준다</text>
+</svg>
