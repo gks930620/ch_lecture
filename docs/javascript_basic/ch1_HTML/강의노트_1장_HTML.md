@@ -411,7 +411,7 @@ JavaScript에서 `element.dataset.userId`로 접근
 
 ### 필수 자료
 - MDN HTML 문서: https://developer.mozilla.org/ko/docs/Web/HTML
-- W3C HTML 표준: https://www.w3.org/TR/html52/
+- MDN HTML 요소 레퍼런스: https://developer.mozilla.org/ko/docs/Web/HTML/Reference/Elements
 
 ### 연습 사이트
 - CodePen: https://codepen.io/

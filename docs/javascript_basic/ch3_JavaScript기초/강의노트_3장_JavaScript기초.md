@@ -367,7 +367,9 @@ const adults = users.filter(user => user.age > 18);
 
 ---
 
-## 🎯 강의 진행 팁
+## 🎯 강의 진행 팁 (변수 단원 기준)
+
+> ※ 아래 교시 구성은 챕터 전체가 아니라 **여기까지 다룬 변수 단원**의 진행 팁입니다.
 
 ### 1교시: JavaScript 소개 (30분)
 - JavaScript란?

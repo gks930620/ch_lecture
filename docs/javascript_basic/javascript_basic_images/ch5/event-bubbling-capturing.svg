@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" font-family="'Malgun Gothic','Segoe UI',Arial,sans-serif">
+  <rect width="960" height="520" fill="#f8fafc"/>
+  <text x="480" y="42" text-anchor="middle" font-size="26" font-weight="bold" fill="#0f172a">이벤트 버블링과 캡처링</text>
+  <text x="480" y="68" text-anchor="middle" font-size="14" fill="#64748b">버튼을 한 번 클릭해도 이벤트는 위 → 아래 → 다시 위로 두 번 지나간다</text>
+
+  <!-- 중첩 박스 -->
+  <rect x="250" y="100" width="460" height="300" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+  <text x="270" y="128" font-size="16" font-weight="bold" fill="#075985">div#outer</text>
+
+  <rect x="300" y="150" width="360" height="200" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="320" y="178" font-size="16" font-weight="bold" fill="#15803d">div#inner</text>
+
+  <rect x="360" y="212" width="240" height="80" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+  <text x="480" y="248" text-anchor="middle" font-size="16" font-weight="bold" fill="#b45309">button#btn</text>
+  <text x="480" y="272" text-anchor="middle" font-size="13" fill="#92400e">🖱 여기를 클릭!  (= e.target)</text>
+
+  <!-- 캡처링(왼쪽, 하강) -->
+  <text x="130" y="112" text-anchor="middle" font-size="17" font-weight="bold" fill="#7c3aed">① 캡처링 단계</text>
+  <text x="130" y="134" text-anchor="middle" font-size="12" fill="#6d28d9">위 → 아래로 내려옴</text>
+  <text x="130" y="152" text-anchor="middle" font-size="12" fill="#6d28d9">addEventListener(..., true)</text>
+
+  <path d="M130 168 V368" stroke="#7c3aed" stroke-width="3" fill="none" marker-end="url(#capArrow)"/>
+  <circle cx="130" cy="190" r="15" fill="#7c3aed"/><text x="130" y="195" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">1</text>
+  <text x="158" y="195" font-size="13" fill="#4c1d95">outer</text>
+  <circle cx="130" cy="250" r="15" fill="#7c3aed"/><text x="130" y="255" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">2</text>
+  <text x="158" y="255" font-size="13" fill="#4c1d95">inner</text>
+  <circle cx="130" cy="310" r="15" fill="#7c3aed"/><text x="130" y="315" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">3</text>
+  <text x="158" y="315" font-size="13" fill="#4c1d95">button (도착)</text>
+
+  <!-- 버블링(오른쪽, 상승) -->
+  <text x="830" y="112" text-anchor="middle" font-size="17" font-weight="bold" fill="#dc2626">② 버블링 단계</text>
+  <text x="830" y="134" text-anchor="middle" font-size="12" fill="#b91c1c">아래 → 위로 올라감</text>
+  <text x="830" y="152" text-anchor="middle" font-size="12" fill="#b91c1c">기본값 (평소 쓰는 방식)</text>
+
+  <path d="M830 368 V168" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#bubArrow)"/>
+  <circle cx="830" cy="310" r="15" fill="#dc2626"/><text x="830" y="315" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">4</text>
+  <text x="700" y="315" text-anchor="end" font-size="13" fill="#7f1d1d">button</text>
+  <circle cx="830" cy="250" r="15" fill="#dc2626"/><text x="830" y="255" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">5</text>
+  <text x="700" y="255" text-anchor="end" font-size="13" fill="#7f1d1d">inner</text>
+  <circle cx="830" cy="190" r="15" fill="#dc2626"/><text x="830" y="195" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">6</text>
+  <text x="700" y="195" text-anchor="end" font-size="13" fill="#7f1d1d">outer</text>
+
+  <!-- 요약 -->
+  <rect x="60" y="420" width="840" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="80" y="446" font-size="14" fill="#334155">• 평소 등록하는 리스너는 모두 <tspan font-weight="bold" fill="#dc2626">버블링 단계(④⑤⑥)</tspan>에서 실행된다 — 그래서 부모에서 자식 클릭을 잡을 수 있다(= 이벤트 위임).</text>
+  <text x="80" y="470" font-size="14" fill="#334155">• 전파를 멈추려면 <tspan font-family="Consolas,monospace" fill="#0f172a">e.stopPropagation()</tspan> · 어디서 시작됐는지는 <tspan font-family="Consolas,monospace" fill="#0f172a">e.target</tspan>, 리스너가 달린 곳은 <tspan font-family="Consolas,monospace" fill="#0f172a">e.currentTarget</tspan></text>
+
+  <defs>
+    <marker id="capArrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="bubArrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#dc2626"/>
+    </marker>
+  </defs>
+</svg>

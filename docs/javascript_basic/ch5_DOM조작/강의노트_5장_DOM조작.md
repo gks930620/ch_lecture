@@ -744,6 +744,8 @@ parent.addEventListener('click', function(e) {
 
 ## 📚 5.9 이벤트 버블링과 캡처링
 
+![이벤트 버블링과 캡처링]({{ '/javascript_basic/javascript_basic_images/ch5/event-bubbling-capturing.svg' | relative_url }})
+
 ### 강의 포인트
 - 이벤트는 부모 요소로 전파됨 (버블링)
 - 캡처링은 반대 방향 (거의 안 씀)
@@ -935,7 +937,8 @@ window.addEventListener('scroll', () => {});        // 스크롤
 ## 📝 종합 프로젝트: Todo List 앱 만들어보기
 
 지금까지 배운 **요소 선택 · 생성/삭제 · 이벤트 · 이벤트 위임**만으로 충분히 만들 수 있습니다.
-정답 코드를 보지 말고 **직접 설계하고 구현**해 보세요. (풀이는 제공하지 않습니다.)
+먼저 정답 코드를 보지 말고 **직접 설계하고 구현**해 보세요. 충분히 시도한 뒤에도 막히면
+소스 폴더의 `part02_이벤트와종합실습_TodoList.html`을 참고 자료로 열어보면 됩니다.
 
 ### 만들 것
 간단한 할 일 목록: 입력 → 추가 → 완료 체크(토글) → 삭제.
@@ -948,7 +951,7 @@ window.addEventListener('scroll', () => {});        // 스크롤
 
 ### 구현 힌트 (배운 개념과 연결)
 - 요소 선택: `getElementById` / `querySelector` (5.2)
-- 항목 추가: `createElement` + `appendChild` (5.4)
+- 항목 추가: `createElement` + `appendChild` (5.3)
 - 삭제/완료: 항목마다 리스너를 다는 대신 **이벤트 위임**으로 목록(`ul`)에 한 번만 등록 (5.10)
 - 어떤 항목이 클릭됐는지: `e.target`, 필요하면 `closest()`로 항목 요소 찾기
 - 여유가 되면: 새로고침해도 유지되도록 **LocalStorage**(8장 8.12) 붙여보기 — 아직 안 배웠다면 건너뛰어도 됨

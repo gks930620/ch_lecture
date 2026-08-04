@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 3: 박스 모델 · display · position</title>
+    <style>
+        /* ========== 공통 레이아웃 (실습 내용 아님) ========== */
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .section {
+            background: white;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #0288d1;
+            border-bottom: 3px solid #0288d1;
+            padding-bottom: 10px;
+        }
+        h3 {
+            color: #01579b;
+            margin-top: 25px;
+        }
+        .code {
+            background: #263238;
+            color: #4dd0e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            white-space: pre;
+        }
+        .demo-area {
+            border: 2px dashed #b0bec5;
+            padding: 20px;
+            margin: 15px 0;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        .tip {
+            background: #e1f5fe;
+            border-left: 5px solid #0288d1;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* ========== 2.5 박스 모델 ========== */
+        .box-demo {
+            width: 200px;
+            height: 60px;
+            background: #bbdefb;          /* content 영역 색 */
+            padding: 20px;                /* 안쪽 여백 */
+            border: 5px solid #1565c0;    /* 테두리 */
+            margin: 15px;                 /* 바깥 여백 */
+        }
+
+        /* box-sizing 비교 — 두 박스에 똑같은 값을 줬는데 실제 너비가 다르다! */
+        .sizing-content, .sizing-border {
+            width: 200px;
+            padding: 20px;
+            border: 5px solid #333;
+            background: #fff9c4;
+            margin-bottom: 10px;
+        }
+        .sizing-content { box-sizing: content-box; }  /* 실제 250px */
+        .sizing-border  { box-sizing: border-box;  }  /* 실제 200px */
+
+        /* 눈금자 — 위 두 박스의 실제 너비를 눈으로 비교 */
+        .ruler-250 { width: 250px; height: 8px; background: #e53935; }
+        .ruler-200 { width: 200px; height: 8px; background: #43a047; }
+
+        /* width: 100% + padding 함정 */
+        .parent-300 {
+            width: 300px;
+            background: #eceff1;
+            padding: 10px 0;
+        }
+        .overflow-bad {
+            box-sizing: content-box;
+            width: 100%;
+            padding: 20px;
+            background: #ffcdd2;
+        }
+        .overflow-ok {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 20px;
+            background: #c8e6c9;
+        }
+
+        /* margin: 0 auto — 가운데 정렬 */
+        .centered-box {
+            width: 300px;
+            margin: 0 auto;
+            padding: 15px;
+            background: #d1c4e9;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        /* ========== 2.6 display ========== */
+        .d-block {
+            display: block;
+            width: 200px;
+            background: #ffe0b2;
+            padding: 10px;
+            margin-bottom: 5px;
+        }
+        .d-inline {
+            display: inline;
+            width: 200px;       /* ← 무시됨! */
+            height: 100px;      /* ← 무시됨! */
+            background: #c5e1a5;
+            padding: 10px;
+        }
+        .d-inline-block {
+            display: inline-block;
+            width: 120px;       /* ← 적용됨 */
+            background: #b3e5fc;
+            padding: 10px;
+            text-align: center;
+        }
+        .toggle-target {
+            background: #f8bbd0;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .is-hidden { display: none; }      /* 자리까지 사라짐 */
+        .is-invisible { visibility: hidden; } /* 자리는 남음 */
+
+        /* ========== 2.7 position ========== */
+        .pos-demo {
+            position: relative;   /* absolute 자식의 기준점 */
+            height: 220px;
+            background: #eceff1;
+            border: 2px solid #90a4ae;
+            border-radius: 8px;
+        }
+        .pos-static {
+            position: static;
+            width: 130px; padding: 10px;
+            background: #cfd8dc;
+        }
+        .pos-relative {
+            position: relative;
+            top: 15px; left: 30px;     /* 원래 자리 기준으로 이동 */
+            width: 130px; padding: 10px;
+            background: #ffe082;
+        }
+        .pos-absolute {
+            position: absolute;
+            top: 10px; right: 10px;    /* .pos-demo 기준 */
+            padding: 10px;
+            background: #ef9a9a;
+        }
+
+        /* 실전 패턴: 카드 + 배지 */
+        .card {
+            position: relative;        /* ← 기준점 */
+            display: inline-block;
+            width: 180px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #cfd8dc;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .card .badge {
+            position: absolute;        /* ← .card 기준 */
+            top: -10px;
+            right: -10px;
+            background: #e53935;
+            color: white;
+            font-size: 13px;
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+
+        /* fixed — 스크롤해도 고정 */
+        .to-top {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            padding: 12px 16px;
+            background: #0288d1;
+            color: white;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            z-index: 50;
+        }
+
+        /* 모달 오버레이 — position: fixed + z-index */
+        .modal-overlay {
+            display: none;              /* 평소에는 숨김 */
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+        }
+        .modal-overlay.open { display: block; }
+        .modal {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);  /* 정확히 화면 중앙 */
+            width: 320px;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            z-index: 101;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Part 3: 박스 모델 · display · position<br><small style="font-size:16px;">강의노트 2장 2.5 ~ 2.7</small></h1>
+
+    <!-- ========== 2.5 박스 모델 ========== -->
+    <div class="section">
+        <h2>2.5 박스 모델 — 모든 요소는 사각형이다</h2>
+
+        <h3>① 4겹 구조 확인하기</h3>
+        <p>F12 개발자 도구 → Elements → Computed 탭에서 아래 박스의 4겹을 직접 확인해 보세요.</p>
+        <div class="code">.box-demo {
+    width: 200px;  height: 60px;   /* content */
+    padding: 20px;                 /* 안쪽 여백 */
+    border: 5px solid #1565c0;     /* 테두리 */
+    margin: 15px;                  /* 바깥 여백 */
+}</div>
+        <div class="demo-area">
+            <div class="box-demo">content 영역 (200×60)</div>
+        </div>
+
+        <h3>② box-sizing — 같은 값, 다른 결과</h3>
+        <div class="code">/* 둘 다 width: 200px; padding: 20px; border: 5px; */
+.sizing-content { box-sizing: content-box; }  /* 실제 250px */
+.sizing-border  { box-sizing: border-box;  }  /* 실제 200px */</div>
+        <div class="demo-area">
+            <div class="sizing-content">content-box → 실제 250px</div>
+            <div class="ruler-250"></div>
+            <p style="margin:10px 0 5px;">↑ 빨간 눈금자가 250px</p>
+
+            <div class="sizing-border">border-box → 실제 200px</div>
+            <div class="ruler-200"></div>
+            <p style="margin:10px 0 0;">↑ 초록 눈금자가 200px</p>
+        </div>
+
+        <h3>③ 자주 하는 실수: width: 100% + padding</h3>
+        <div class="demo-area">
+            <p>부모 너비 300px 안에 넣은 자식들입니다.</p>
+            <div class="parent-300">
+                <div class="overflow-bad">content-box → 부모를 넘침 😱</div>
+            </div>
+            <div class="parent-300" style="margin-top:10px;">
+                <div class="overflow-ok">border-box → 딱 맞음 😊</div>
+            </div>
+        </div>
+
+        <h3>④ margin: 0 auto — 블록 요소 가운데 정렬</h3>
+        <div class="demo-area">
+            <div class="centered-box">margin: 0 auto 로 가운데!</div>
+        </div>
+
+        <div class="tip">
+            <strong>💡 실습 과제</strong><br>
+            위 <code>.box-demo</code>의 padding을 40px로 바꿔보고, box-sizing을 content-box ↔ border-box로
+            번갈아 지정하며 전체 너비가 어떻게 달라지는지 확인해 보세요.
+        </div>
+    </div>
+
+    <!-- ========== 2.6 display ========== -->
+    <div class="section">
+        <h2>2.6 display — block / inline / inline-block</h2>
+
+        <h3>① 세 가지 비교</h3>
+        <div class="demo-area">
+            <p><strong>block</strong> — 한 줄 전체 차지, width 적용됨</p>
+            <span class="d-block">block 1</span>
+            <span class="d-block">block 2</span>
+
+            <p style="margin-top:20px;"><strong>inline</strong> — 나란히 배치되지만 width/height는 <u>무시</u>됨</p>
+            <span class="d-inline">inline 1</span>
+            <span class="d-inline">inline 2</span>
+            <span class="d-inline">inline 3</span>
+
+            <p style="margin-top:20px;"><strong>inline-block</strong> — 나란히 + 크기 지정 <u>가능</u> (메뉴·버튼에 딱)</p>
+            <span class="d-inline-block">홈</span>
+            <span class="d-inline-block">소개</span>
+            <span class="d-inline-block">문의</span>
+        </div>
+
+        <h3>② display: none vs visibility: hidden</h3>
+        <div class="demo-area">
+            <button onclick="document.getElementById('t1').classList.toggle('is-hidden')">display: none 토글</button>
+            <button onclick="document.getElementById('t2').classList.toggle('is-invisible')">visibility: hidden 토글</button>
+            <div style="margin-top:15px;">
+                <div id="t1" class="toggle-target">① display: none → 사라지면 <b>자리까지</b> 없어짐</div>
+                <div id="t2" class="toggle-target" style="margin-top:8px; background:#dcedc8;">② visibility: hidden → 안 보여도 <b>자리는 남음</b></div>
+                <div style="margin-top:8px; background:#eceff1; padding:15px; border-radius:8px;">③ 기준선 (아래 요소가 올라오는지 보세요)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 2.7 position ========== -->
+    <div class="section">
+        <h2>2.7 position — 원하는 위치에 배치</h2>
+
+        <h3>① static / relative / absolute 비교</h3>
+        <div class="code">.pos-demo     { position: relative; }  /* 자식 absolute의 기준점! */
+.pos-relative { position: relative; top: 15px; left: 30px; }
+.pos-absolute { position: absolute; top: 10px; right: 10px; }</div>
+        <div class="demo-area">
+            <div class="pos-demo">
+                <div class="pos-static">static (기본)</div>
+                <div class="pos-relative">relative (이동)</div>
+                <div class="pos-absolute">absolute (우상단)</div>
+                <p style="padding:10px; margin-top:60px;">relative는 원래 자리를 <b>비워둔 채</b> 이동하고,<br>absolute는 흐름에서 <b>완전히 빠져나옵니다</b>.</p>
+            </div>
+        </div>
+
+        <h3>② 실전 패턴: 부모 relative + 자식 absolute (배지)</h3>
+        <div class="demo-area">
+            <div class="card">
+                <span class="badge">NEW</span>
+                <h4 style="margin:0 0 8px;">상품 카드</h4>
+                <p style="margin:0; color:#607d8b;">우측 상단 배지가 카드 기준으로 붙습니다.</p>
+            </div>
+        </div>
+
+        <h3>③ 실전 패턴: 모달 (fixed + z-index)</h3>
+        <div class="demo-area">
+            <button onclick="document.getElementById('modal').classList.add('open')">모달 열기</button>
+            <p style="margin-top:10px; color:#607d8b;">10장 프로젝트(도서 관리 등)의 추가/수정 창이 바로 이 구조입니다.</p>
+        </div>
+
+        <div class="tip">
+            <strong>💡 실습 과제</strong><br>
+            배지의 <code>top/right</code> 값을 바꿔보고, <code>.card</code>의 <code>position: relative</code>를
+            지웠을 때 배지가 어디로 가는지 확인해 보세요. (기준점이 사라지면 문서 전체가 기준이 됩니다)
+        </div>
+    </div>
+
+    <!-- 화면 우하단 고정 버튼 (position: fixed) -->
+    <button class="to-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑ TOP</button>
+
+    <!-- 모달 -->
+    <div class="modal-overlay" id="modal" onclick="this.classList.remove('open')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3 style="margin-top:0;">모달 창입니다</h3>
+            <p>position: fixed + transform: translate(-50%, -50%)<br>로 화면 정중앙에 있습니다.</p>
+            <button onclick="document.getElementById('modal').classList.remove('open')">닫기</button>
+        </div>
+    </div>
+</body>
+</html>

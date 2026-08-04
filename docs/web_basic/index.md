@@ -24,4 +24,4 @@ title: web_basic
 - [`src/main/webapp/12_CODE_enum/12_CODE_enum.md`](src/main/webapp/12_CODE_enum/12_CODE_enum.md)
 - [`src/main/webapp/13_listener/13_listener.md`](src/main/webapp/13_listener/13_listener.md)
 - [`src/main/webapp/14_MVC_pattern/14_MVC_pattern.md`](src/main/webapp/14_MVC_pattern/14_MVC_pattern.md)
-- [`기타끄적끄적.md`](기타끄적끄적.md)
+- [`세션_보충정리.md`](세션_보충정리.md)

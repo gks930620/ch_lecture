@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 5: Grid · transition · 미디어 쿼리</title>
+    <style>
+        /* ========== 공통 (실습 내용 아님) ========== */
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .section {
+            background: white;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h2 { color: #7e57c2; border-bottom: 3px solid #7e57c2; padding-bottom: 10px; }
+        h3 { color: #5e35b1; margin-top: 25px; }
+        .code {
+            background: #263238; color: #ce93d8;
+            padding: 15px; border-radius: 8px; margin: 15px 0;
+            overflow-x: auto; font-family: 'Courier New', monospace; white-space: pre;
+        }
+        .tip {
+            background: #ede7f6; border-left: 5px solid #7e57c2;
+            padding: 15px; margin: 15px 0; border-radius: 0 8px 8px 0;
+        }
+        .demo { background: #eceff1; border: 2px dashed #b0bec5; border-radius: 8px; padding: 12px; margin: 12px 0; }
+        .cell {
+            background: #9575cd; color: white; font-weight: bold;
+            padding: 22px; border-radius: 6px; text-align: center;
+        }
+
+        /* ========== 2.9-① 열 정의 ========== */
+        .grid-fixed {
+            display: grid;
+            grid-template-columns: 120px 120px 120px;   /* 고정 3열 */
+            gap: 12px;
+        }
+        .grid-fr {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);      /* 균등 3열 */
+            gap: 12px;
+        }
+        .grid-ratio {
+            display: grid;
+            grid-template-columns: 2fr 1fr;             /* 2:1 비율 */
+            gap: 12px;
+        }
+        .grid-sidebar {
+            display: grid;
+            grid-template-columns: 200px 1fr;           /* 고정 + 가변 */
+            gap: 12px;
+        }
+
+        /* ========== 2.9-② 반응형 카드 그리드 (필수 암기) ========== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .movie-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            /* transition — 2.10 */
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .movie-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .movie-card .poster {
+            height: 120px;
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+        }
+        .movie-card .info { padding: 14px; }
+        .movie-card h4 { margin: 0 0 6px; color: #5e35b1; font-size: 15px; }
+        .movie-card p { margin: 0; font-size: 13px; color: #78909c; }
+
+        /* ========== 2.9-③ 계산기 버튼 격자 ========== */
+        .calc {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            max-width: 300px;
+            padding: 14px;
+            background: #37474f;
+            border-radius: 12px;
+        }
+        .calc button {
+            padding: 18px 0;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: #546e7a;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .calc button:hover { background: #78909c; }
+        .calc .op { background: #ff7043; }
+        .calc .op:hover { background: #ff8a65; }
+
+        /* ========== 2.10 transition ========== */
+        .btn-demo {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            background: #7e57c2;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .btn-no-trans:hover { background: #4527a0; }              /* 순간이동 */
+        .btn-trans { transition: background 0.4s; }
+        .btn-trans:hover { background: #4527a0; }                 /* 부드럽게 */
+
+        .box-trans {
+            width: 120px; height: 120px;
+            background: #9575cd;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold;
+            transition: transform 0.3s, border-radius 0.3s, background 0.3s;
+        }
+        .box-trans:hover {
+            transform: scale(1.15) rotate(8deg);
+            border-radius: 50%;
+            background: #ff7043;
+        }
+
+        /* 클래스 토글로 부드러운 탭 전환 (JS와 만나는 지점) */
+        .tab-buttons { display: flex; gap: 8px; margin-bottom: 12px; }
+        .tab-buttons button {
+            padding: 10px 18px; border: none; border-radius: 8px;
+            background: #cfd8dc; cursor: pointer;
+            transition: background 0.25s, color 0.25s;
+        }
+        .tab-buttons button.active { background: #7e57c2; color: white; }
+        .tab-panel {
+            display: none;
+            opacity: 0;
+            padding: 20px;
+            background: #ede7f6;
+            border-radius: 8px;
+            transition: opacity 0.35s;
+        }
+        .tab-panel.active { display: block; opacity: 1; }
+
+        /* ========== 2.11 미디어 쿼리 ========== */
+        .responsive-demo {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .breakpoint-label {
+            padding: 14px;
+            background: #c8e6c9;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        .breakpoint-label::after { content: ' — 데스크톱 (769px 이상): 3열'; }
+
+        @media (max-width: 768px) {
+            .responsive-demo { grid-template-columns: 1fr; }   /* 1열로 */
+            .breakpoint-label { background: #ffe0b2; color: #e65100; }
+            .breakpoint-label::after { content: ' — 모바일/태블릿 (768px 이하): 1열'; }
+            .site-nav { display: none; }                       /* 메뉴 숨김 */
+            .hamburger { display: inline-block; }              /* 햄버거 표시 */
+        }
+
+        .mini-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 18px; background: #37474f; border-radius: 8px;
+        }
+        .mini-header .logo { color: white; font-weight: bold; }
+        .site-nav { display: flex; gap: 16px; }
+        .site-nav a { color: #b0bec5; text-decoration: none; }
+        .hamburger { display: none; color: white; font-size: 22px; background: none; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Part 5: Grid · transition · 미디어 쿼리<br><small style="font-size:16px;">강의노트 2장 2.9 ~ 2.11</small></h1>
+
+    <!-- ========== 2.9 Grid ========== -->
+    <div class="section">
+        <h2>2.9 CSS Grid — 행×열 격자</h2>
+
+        <h3>① 열 정의 4가지</h3>
+        <div class="code">grid-template-columns: 120px 120px 120px;   /* 고정 3열 */
+grid-template-columns: repeat(3, 1fr);      /* 균등 3열 */
+grid-template-columns: 2fr 1fr;             /* 2:1 비율 */
+grid-template-columns: 200px 1fr;           /* 고정 사이드바 + 가변 본문 */</div>
+
+        <p><b>고정 3열</b></p>
+        <div class="demo"><div class="grid-fixed"><div class="cell">1</div><div class="cell">2</div><div class="cell">3</div><div class="cell">4</div><div class="cell">5</div></div></div>
+
+        <p><b>repeat(3, 1fr) — 균등 3열</b> (창 크기에 따라 함께 늘어남)</p>
+        <div class="demo"><div class="grid-fr"><div class="cell">1</div><div class="cell">2</div><div class="cell">3</div><div class="cell">4</div><div class="cell">5</div></div></div>
+
+        <p><b>2fr 1fr — 비율 배분</b></p>
+        <div class="demo"><div class="grid-ratio"><div class="cell">2fr (넓음)</div><div class="cell">1fr</div></div></div>
+
+        <p><b>200px 1fr — 사이드바 레이아웃</b></p>
+        <div class="demo"><div class="grid-sidebar"><div class="cell">사이드바<br>200px 고정</div><div class="cell">본문 — 남은 공간</div></div></div>
+
+        <h3>② 필수 암기 — 반응형 카드 그리드</h3>
+        <div class="code">.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+/* "최소 200px, 공간 되면 열 개수 자동 조절" — 미디어 쿼리 없이 반응형! */</div>
+        <p>창 너비를 줄였다 늘렸다 해보세요. 열 개수가 알아서 바뀝니다. (카드에는 hover transition도 걸려 있습니다)</p>
+        <div class="card-grid">
+            <div class="movie-card"><div class="poster"></div><div class="info"><h4>영화 1</h4><p>⭐ 8.7 · 2026</p></div></div>
+            <div class="movie-card"><div class="poster"></div><div class="info"><h4>영화 2</h4><p>⭐ 7.9 · 2025</p></div></div>
+            <div class="movie-card"><div class="poster"></div><div class="info"><h4>영화 3</h4><p>⭐ 9.1 · 2024</p></div></div>
+            <div class="movie-card"><div class="poster"></div><div class="info"><h4>영화 4</h4><p>⭐ 6.8 · 2026</p></div></div>
+            <div class="movie-card"><div class="poster"></div><div class="info"><h4>영화 5</h4><p>⭐ 8.2 · 2023</p></div></div>
+            <div class="movie-card"><div class="poster"></div><div class="info"><h4>영화 6</h4><p>⭐ 7.4 · 2026</p></div></div>
+        </div>
+
+        <h3>③ 실전 — 계산기 버튼 격자 (4열)</h3>
+        <div class="code">.calc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }</div>
+        <div class="calc">
+            <button>7</button><button>8</button><button>9</button><button class="op">÷</button>
+            <button>4</button><button>5</button><button>6</button><button class="op">×</button>
+            <button>1</button><button>2</button><button>3</button><button class="op">-</button>
+            <button>0</button><button>.</button><button class="op">=</button><button class="op">+</button>
+        </div>
+
+        <div class="tip">
+            <strong>💡 Flexbox vs Grid</strong><br>
+            한 줄 정렬(헤더·버튼 묶음) → Flexbox / 행×열 격자(카드 목록·계산기) → Grid.
+            둘 다 되는 경우엔 편한 쪽을 쓰면 되고, 실무에서는 섞어 씁니다.
+        </div>
+    </div>
+
+    <!-- ========== 2.10 transition ========== -->
+    <div class="section">
+        <h2>2.10 transition — 부드러운 변화</h2>
+
+        <h3>① 있을 때 vs 없을 때</h3>
+        <div class="code">.btn-trans { transition: background 0.4s; }</div>
+        <div class="demo" style="display:flex; gap:16px; align-items:center;">
+            <button class="btn-demo btn-no-trans">transition 없음 (순간이동)</button>
+            <button class="btn-demo btn-trans">transition 있음 (부드럽게)</button>
+        </div>
+
+        <h3>② 여러 속성 동시에</h3>
+        <div class="code">.box-trans { transition: transform 0.3s, border-radius 0.3s, background 0.3s; }
+.box-trans:hover { transform: scale(1.15) rotate(8deg); border-radius: 50%; }</div>
+        <div class="demo" style="display:flex; justify-content:center; padding:24px;">
+            <div class="box-trans">HOVER</div>
+        </div>
+
+        <h3>③ 실전 — 클래스 토글로 탭 전환</h3>
+        <p>버튼을 누르면 JavaScript가 <code>.active</code> 클래스만 붙였다 뗍니다. 애니메이션은 CSS가 담당합니다.</p>
+        <div class="code">.tab-panel { display: none; opacity: 0; transition: opacity 0.35s; }
+.tab-panel.active { display: block; opacity: 1; }</div>
+        <div class="tab-buttons">
+            <button class="active" onclick="showTab(0, this)">탭 1</button>
+            <button onclick="showTab(1, this)">탭 2</button>
+            <button onclick="showTab(2, this)">탭 3</button>
+        </div>
+        <div class="tab-panel active">첫 번째 탭 내용입니다. (5장에서 배울 classList.toggle과 만나는 지점)</div>
+        <div class="tab-panel">두 번째 탭 내용입니다. 스톱워치·타이머 프로젝트의 탭 전환이 이 방식입니다.</div>
+        <div class="tab-panel">세 번째 탭 내용입니다.</div>
+
+        <div class="tip">
+            <strong>💡 성능 팁</strong><br>
+            부드러운 애니메이션에는 <code>transform</code>과 <code>opacity</code>를 우선 사용하세요.
+            <code>width</code>/<code>top</code> 같은 속성은 레이아웃 재계산이 일어나 상대적으로 느립니다. (9장 렌더링 파이프라인)
+        </div>
+    </div>
+
+    <!-- ========== 2.11 미디어 쿼리 ========== -->
+    <div class="section">
+        <h2>2.11 미디어 쿼리 맛보기</h2>
+        <div class="code">@media (max-width: 768px) {
+    .responsive-demo { grid-template-columns: 1fr; }  /* 1열로 */
+    .site-nav  { display: none; }                     /* 메뉴 숨기고 */
+    .hamburger { display: inline-block; }             /* 햄버거 버튼 표시 */
+}</div>
+        <p><b>브라우저 창 너비를 768px 아래로 줄여보세요.</b> (F12 → Ctrl+Shift+M 기기 모드도 좋습니다)</p>
+
+        <div class="mini-header">
+            <span class="logo">MyLogo</span>
+            <nav class="site-nav">
+                <a href="#">홈</a><a href="#">소개</a><a href="#">문의</a>
+            </nav>
+            <button class="hamburger">☰</button>
+        </div>
+
+        <div class="responsive-demo" style="margin-top:16px;">
+            <div class="breakpoint-label">현재</div>
+            <div class="cell">박스 2</div>
+            <div class="cell">박스 3</div>
+        </div>
+
+        <div class="tip">
+            <strong>💡 실습 과제</strong><br>
+            1) 카드 그리드의 <code>minmax(200px, 1fr)</code>을 <code>minmax(280px, 1fr)</code>로 바꿔보세요.<br>
+            2) 계산기를 <code>repeat(3, 1fr)</code>로 바꾸면 배치가 어떻게 되나요?<br>
+            3) 미디어 쿼리 기준을 <code>max-width: 480px</code>로 바꿔 동작을 확인해 보세요.
+        </div>
+    </div>
+
+    <script>
+        // 탭 전환 — CSS 클래스만 갈아끼우면 transition이 알아서 처리
+        function showTab(index, btn) {
+            document.querySelectorAll('.tab-buttons button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const panels = document.querySelectorAll('.tab-panel');
+            panels.forEach(p => p.classList.remove('active'));
+            panels[index].classList.add('active');
+        }
+    </script>
+</body>
+</html>

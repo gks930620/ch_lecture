@@ -31,6 +31,9 @@
 - Node.js 서버 직접 구축 (프록시 서버는 강사가 제공)
 ```
 
+> 💡 "서버 금지"는 **서버 코드를 직접 작성하는 것**이 금지라는 뜻입니다.
+> json-server처럼 이미 만들어진 도구를 **실행만 하는 것**(`npx json-server db.json`)은 허용됩니다.
+
 ---
 
 ## 📁 프로젝트 기본 구조
@@ -105,7 +108,7 @@ my-project/
 | 기술 | 배운 곳 | 용도 |
 |------|---------|------|
 | HTML 폼/버튼 | 1장 | 계산기 버튼 UI |
-| CSS Flexbox/Grid | 2장 | 버튼 격자 배치 |
+| CSS Flexbox/Grid | 2장 2.8~2.9 | 버튼 격자 배치 |
 | 변수, 연산자 | 3장 3.2~3.5 | 계산 로직 |
 | 조건문 | 3장 3.7 | 연산자 분기 |
 | 함수 | 3장 3.9 | 로직 분리 |
@@ -270,7 +273,7 @@ loadTodos()       → LocalStorage 불러오기
 | 배열 | 3장 3.11 | 랩 타임 기록 |
 | DOM 조작 | 5장 | 시간 표시 업데이트 |
 | classList.toggle | 5장 5.4 | 탭 전환 |
-| CSS transition | 2장 2.15 | 부드러운 탭 전환 |
+| CSS transition | 2장 2.10 | 부드러운 탭 전환 |
 
 ### 💡 구현 힌트
 - `setInterval(() => { ... }, 10)` → 10ms 단위로 업데이트
@@ -406,7 +409,7 @@ async function getWeather(city) {
 | Fetch API + async/await | 6장 | API 호출 |
 | DOM 동적 생성 | 5장 5.3 | 영화 카드 생성 |
 | 이벤트 위임 | 5장 5.10 | 카드 클릭 처리 |
-| CSS Flexbox/Grid | 2장 | 카드 레이아웃 |
+| CSS Flexbox/Grid | 2장 2.8~2.9 | 카드 레이아웃 |
 | 배열 메소드 (map, filter) | 3장 3.12 | 데이터 가공 |
 | LocalStorage | 8장 8.12 | 즐겨찾기 저장 |
 | 디바운싱 | - | 검색 입력 최적화 |
@@ -456,7 +459,7 @@ searchInput.addEventListener('input', (e) => {
 | DOM 동적 조작 | 5장 | 메모 목록/편집 화면 |
 | 이벤트 (input, click) | 5장 5.7, 5.11 | 실시간 입력, 메모 선택 |
 | LocalStorage + JSON | 3장 3.14, 8장 | 데이터 영구 저장 |
-| CSS Flexbox | 2장 | 사이드바 + 편집영역 레이아웃 |
+| CSS Flexbox | 2장 2.8 | 사이드바 + 편집영역 레이아웃 |
 | 배열 메소드 (filter, sort, find) | 3장 3.12 | 검색, 정렬 |
 | Date 객체 | - | 생성/수정 시각 |
 
@@ -590,7 +593,7 @@ class PostAPI {
 | 폼 이벤트 | 5장 5.11 | 입력 처리 |
 | LocalStorage + JSON | 8장 | 데이터 저장 |
 | (선택) Fetch API | 6장 | 서버 저장 시 |
-| CSS로 차트 | 2장 | 간단한 막대 그래프 |
+| CSS로 차트 | 2장 2.5, 2.10 | 간단한 막대 그래프 |
 
 ### 💡 구현 힌트
 - 지출 항목 구조:
@@ -645,7 +648,7 @@ bar.style.width = (amount / maxAmount * 100) + '%';
 | DOM 조작 (전체) | 5장 | 테이블, 모달, 폼 |
 | 이벤트 위임 | 5장 5.10 | 테이블 행 이벤트 |
 | 배열 메소드 (sort, filter, find) | 3장 | 정렬, 검색, 필터 |
-| CSS 모달 | 2장 | 추가/수정 모달 창 |
+| CSS 모달 (position: fixed) | 2장 2.7 | 추가/수정 모달 창 |
 | HTTP 상태 코드 | 8장 | 에러 메시지 표시 |
 
 ### 💡 구현 힌트
@@ -977,7 +980,7 @@ function generateId() {
     // substr은 레거시(deprecated)이므로 slice 사용
     return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
-// 예: "m1abc23_def456gh"
+// 예: "m1abc23def456gh" (toString(36)은 0-9, a-z만 생성)
 ```
 
 ---

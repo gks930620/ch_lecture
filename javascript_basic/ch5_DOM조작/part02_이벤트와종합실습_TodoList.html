@@ -266,6 +266,17 @@
             }
         });
 
+        // ==================== 보안: HTML 이스케이프 ====================
+
+        // ⚠️ 사용자 입력(todo.text)을 innerHTML로 넣을 때는 반드시 이스케이프해야 합니다! (XSS 방지, 5.6절 참고)
+        // 예: <img src=x onerror="alert('해킹')"> 같은 입력이 HTML로 해석·실행되는 것을 막습니다.
+        // (textContent에 넣으면 브라우저가 알아서 문자로 취급하는 원리를 이용)
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
         // ==================== 기능 함수 ====================
 
         function addTodo() {
@@ -327,7 +338,7 @@
                 todoList.innerHTML = filteredTodos.map(todo => `
                     <div class="todo-item ${todo.completed ? 'completed' : ''}" data-id="${todo.id}">
                         <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
-                        <span class="todo-text">${todo.text}</span>
+                        <span class="todo-text">${escapeHtml(todo.text)}</span>
                         <span class="todo-date">${todo.createdAt}</span>
                         <button class="delete-btn">삭제</button>
                     </div>
@@ -368,7 +379,7 @@
         console.log('  - querySelector로 요소 선택');
         console.log('  - addEventListener로 이벤트 처리');
         console.log('  - 이벤트 위임 (Event Delegation)');
-        console.log('  - innerHTML로 동적 렌더링');
+        console.log('  - innerHTML로 동적 렌더링 (사용자 입력은 escapeHtml로 이스케이프!)');
         console.log('  - LocalStorage로 데이터 저장');
     </script>
 </body>

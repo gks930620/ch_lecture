@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 4: Flexbox 레이아웃</title>
+    <style>
+        /* ========== 공통 (실습 내용 아님) ========== */
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .section {
+            background: white;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h2 { color: #00a06d; border-bottom: 3px solid #00a06d; padding-bottom: 10px; }
+        h3 { color: #00695c; margin-top: 25px; }
+        .code {
+            background: #263238; color: #80cbc4;
+            padding: 15px; border-radius: 8px; margin: 15px 0;
+            overflow-x: auto; font-family: 'Courier New', monospace; white-space: pre;
+        }
+        .tip {
+            background: #e0f2f1; border-left: 5px solid #00a06d;
+            padding: 15px; margin: 15px 0; border-radius: 0 8px 8px 0;
+        }
+        /* 데모용 상자 */
+        .demo { background: #eceff1; border: 2px dashed #b0bec5; border-radius: 8px; padding: 12px; margin: 12px 0; }
+        .item {
+            background: #4db6ac; color: white; font-weight: bold;
+            padding: 20px 24px; border-radius: 6px; text-align: center;
+        }
+
+        /* ========== 2.8-① display: flex 기본 ========== */
+        .flex-basic { display: flex; gap: 10px; }
+
+        /* ========== 2.8-② justify-content (주축 정렬) ========== */
+        .jc { display: flex; gap: 8px; margin-bottom: 10px; }
+        .jc-start   { justify-content: flex-start; }
+        .jc-center  { justify-content: center; }
+        .jc-end     { justify-content: flex-end; }
+        .jc-between { justify-content: space-between; }
+        .jc-around  { justify-content: space-around; }
+        .jc-evenly  { justify-content: space-evenly; }
+
+        /* ========== 2.8-③ align-items (교차축 정렬) ========== */
+        .ai { display: flex; gap: 8px; height: 120px; margin-bottom: 10px; }
+        .ai-start   { align-items: flex-start; }
+        .ai-center  { align-items: center; }
+        .ai-end     { align-items: flex-end; }
+        .ai-stretch { align-items: stretch; }
+
+        /* ========== 2.8-④ 완전 중앙 정렬 ========== */
+        .perfect-center {
+            display: flex;
+            justify-content: center;   /* 가로 중앙 */
+            align-items: center;       /* 세로 중앙 */
+            height: 200px;
+            background: #b2dfdb;
+            border-radius: 8px;
+        }
+
+        /* ========== 2.8-⑤ 실전: 헤더 네비게이션 ========== */
+        .site-header {
+            display: flex;
+            justify-content: space-between;  /* 로고는 왼쪽, 메뉴는 오른쪽 */
+            align-items: center;             /* 세로 중앙 맞춤 */
+            height: 60px;
+            padding: 0 24px;
+            background: #263238;
+            border-radius: 8px;
+        }
+        .site-header .logo { color: white; font-size: 20px; font-weight: bold; }
+        .site-header .menu { display: flex; gap: 20px; }  /* 메뉴끼리도 flex */
+        .site-header .menu a {
+            color: #b0bec5; text-decoration: none; padding: 6px 4px;
+        }
+        .site-header .menu a:hover { color: white; }
+
+        /* ========== 2.8-⑥ 실전: 카드 나열 (wrap) ========== */
+        .card-list {
+            display: flex;
+            flex-wrap: wrap;      /* 좁아지면 다음 줄로 */
+            gap: 16px;
+        }
+        .card-list .card {
+            flex: 1 1 200px;      /* 기본 200px, 남는 공간은 나눠 가짐 */
+            background: white;
+            border: 1px solid #cfd8dc;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .card-list .card h4 { margin: 0 0 8px; color: #00695c; }
+        .card-list .card p { margin: 0; color: #607d8b; font-size: 14px; }
+
+        /* ========== 2.8-⑦ 실전: 사이드바 + 본문 ========== */
+        .app-layout { display: flex; gap: 16px; height: 220px; }
+        .app-layout .sidebar {
+            flex: 0 0 200px;      /* 고정 200px */
+            background: #37474f; color: white;
+            padding: 16px; border-radius: 8px;
+        }
+        .app-layout .content {
+            flex: 1;              /* 남은 공간 전부 */
+            background: #eceff1;
+            padding: 16px; border-radius: 8px;
+        }
+
+        /* ========== 2.8-⑧ flex-direction: column ========== */
+        .col-demo {
+            display: flex;
+            flex-direction: column;   /* 주축이 세로로 바뀜 */
+            gap: 8px;
+            height: 200px;
+            justify-content: space-between;  /* 이제 세로 방향 정렬! */
+        }
+    </style>
+</head>
+<body>
+    <h1>Part 4: Flexbox 레이아웃<br><small style="font-size:16px;">강의노트 2장 2.8</small></h1>
+
+    <div class="section">
+        <h2>① 시작 — 부모에 display: flex</h2>
+        <div class="code">.flex-basic { display: flex; gap: 10px; }</div>
+        <p>부모에 한 줄 추가했을 뿐인데 자식(div)들이 가로로 나란히 섭니다.</p>
+        <div class="demo">
+            <div class="flex-basic">
+                <div class="item">1</div>
+                <div class="item">2</div>
+                <div class="item">3</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>② justify-content — 주축(가로) 정렬</h2>
+        <div class="code">justify-content: flex-start | center | flex-end | space-between | space-around | space-evenly;</div>
+
+        <p><b>flex-start</b> (기본값)</p>
+        <div class="demo"><div class="jc jc-start"><div class="item">A</div><div class="item">B</div><div class="item">C</div></div></div>
+
+        <p><b>center</b></p>
+        <div class="demo"><div class="jc jc-center"><div class="item">A</div><div class="item">B</div><div class="item">C</div></div></div>
+
+        <p><b>flex-end</b></p>
+        <div class="demo"><div class="jc jc-end"><div class="item">A</div><div class="item">B</div><div class="item">C</div></div></div>
+
+        <p><b>space-between</b> — 양 끝에 붙이고 사이를 균등하게 (헤더에 자주 씀)</p>
+        <div class="demo"><div class="jc jc-between"><div class="item">A</div><div class="item">B</div><div class="item">C</div></div></div>
+
+        <p><b>space-around</b> / <b>space-evenly</b></p>
+        <div class="demo"><div class="jc jc-around"><div class="item">A</div><div class="item">B</div><div class="item">C</div></div></div>
+        <div class="demo"><div class="jc jc-evenly"><div class="item">A</div><div class="item">B</div><div class="item">C</div></div></div>
+    </div>
+
+    <div class="section">
+        <h2>③ align-items — 교차축(세로) 정렬</h2>
+        <div class="code">align-items: stretch(기본) | flex-start | center | flex-end;</div>
+
+        <p><b>flex-start</b> / <b>center</b> / <b>flex-end</b> / <b>stretch</b> 순서 (부모 높이 120px)</p>
+        <div class="demo"><div class="ai ai-start"><div class="item">A</div><div class="item">B</div></div></div>
+        <div class="demo"><div class="ai ai-center"><div class="item">A</div><div class="item">B</div></div></div>
+        <div class="demo"><div class="ai ai-end"><div class="item">A</div><div class="item">B</div></div></div>
+        <div class="demo"><div class="ai ai-stretch"><div class="item">A</div><div class="item">B</div></div></div>
+
+        <div class="tip">
+            <strong>💡 헷갈릴 때</strong><br>
+            justify-content = <b>주축</b>, align-items = <b>교차축</b>.
+            <code>flex-direction: column</code>으로 바꾸면 두 속성이 담당하는 방향도 함께 뒤바뀝니다. (아래 ⑦번 확인)
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>④ 필수 암기 — 완전 중앙 정렬</h2>
+        <div class="code">.perfect-center {
+    display: flex;
+    justify-content: center;   /* 가로 중앙 */
+    align-items: center;       /* 세로 중앙 */
+    height: 200px;
+}</div>
+        <div class="perfect-center">
+            <div class="item">가로·세로 정중앙</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>⑤ 실전 1 — 헤더 네비게이션</h2>
+        <div class="code">.site-header {
+    display: flex;
+    justify-content: space-between;  /* 로고 왼쪽, 메뉴 오른쪽 */
+    align-items: center;
+}
+.site-header .menu { display: flex; gap: 20px; }</div>
+        <header class="site-header">
+            <div class="logo">MyLogo</div>
+            <nav class="menu">
+                <a href="#">홈</a>
+                <a href="#">소개</a>
+                <a href="#">서비스</a>
+                <a href="#">문의</a>
+            </nav>
+        </header>
+    </div>
+
+    <div class="section">
+        <h2>⑥ 실전 2 — 카드 나열 (flex-wrap)</h2>
+        <div class="code">.card-list { display: flex; flex-wrap: wrap; gap: 16px; }
+.card-list .card { flex: 1 1 200px; }   /* 기본 200px, 남는 공간은 나눠 가짐 */</div>
+        <p>브라우저 창 너비를 줄여보면 카드가 알아서 다음 줄로 내려갑니다.</p>
+        <div class="card-list">
+            <div class="card"><h4>카드 1</h4><p>flex: 1 1 200px</p></div>
+            <div class="card"><h4>카드 2</h4><p>공간이 남으면 늘어남</p></div>
+            <div class="card"><h4>카드 3</h4><p>좁아지면 줄바꿈</p></div>
+            <div class="card"><h4>카드 4</h4><p>gap으로 간격 처리</p></div>
+            <div class="card"><h4>카드 5</h4><p>margin 노가다 불필요</p></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>⑦ 실전 3 — 사이드바 + 본문 (flex 비율)</h2>
+        <div class="code">.sidebar { flex: 0 0 200px; }  /* 고정 폭 */
+.content { flex: 1; }          /* 남은 공간 전부 */</div>
+        <div class="app-layout">
+            <aside class="sidebar">
+                <b>사이드바</b>
+                <p style="font-size:13px; color:#b0bec5;">flex: 0 0 200px<br>늘지도 줄지도 않음</p>
+            </aside>
+            <main class="content">
+                <b>본문 영역</b>
+                <p style="font-size:14px; color:#546e7a;">flex: 1 — 창 크기를 바꿔도 남은 공간을 모두 차지합니다.<br>
+                10장 "메모/노트 앱" 레이아웃이 정확히 이 구조입니다.</p>
+            </main>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>⑧ flex-direction: column — 주축이 세로로</h2>
+        <div class="code">.col-demo {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;  /* 이제 "세로" 방향 정렬! */
+}</div>
+        <div class="demo">
+            <div class="col-demo">
+                <div class="item">위</div>
+                <div class="item">가운데</div>
+                <div class="item">아래</div>
+            </div>
+        </div>
+
+        <div class="tip">
+            <strong>💡 실습 과제</strong><br>
+            1) ⑤번 헤더에서 <code>justify-content</code>를 <code>center</code>로 바꿔보세요.<br>
+            2) ⑥번 카드의 <code>flex: 1 1 200px</code>를 <code>flex: 0 0 200px</code>로 바꾸면 무엇이 달라지나요?<br>
+            3) ⑧번에서 <code>align-items: center</code>를 추가하면 어느 방향으로 정렬될까요?
+        </div>
+    </div>
+</body>
+</html>

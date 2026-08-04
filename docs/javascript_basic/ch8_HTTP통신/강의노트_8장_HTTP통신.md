@@ -58,9 +58,9 @@ HTTP (HyperText Transfer Protocol)
 ## 📚 8.2 HTTP 버전
 
 ### 강의 포인트
-- HTTP/1.1이 가장 널리 사용됨
-- HTTP/2는 성능 향상
-- HTTP/3는 QUIC 프로토콜 사용
+- 2026년 현재 주요 사이트는 대부분 HTTP/2·HTTP/3로 서비스 중
+- 그래도 HTTP의 기본 개념(메시지 구조, 헤더, 연결)은 HTTP/1.1로 배우는 것이 정석 — 텍스트라서 눈으로 읽을 수 있고, 이후 버전은 모두 1.1의 문제를 개선한 것
+- HTTP/2는 Multiplexing으로 성능 향상, HTTP/3는 QUIC(UDP 기반) 프로토콜 사용
 
 ### HTTP/1.0 (1996년)
 ```
@@ -72,7 +72,7 @@ HTTP (HyperText Transfer Protocol)
 - 느림 (연결 비용 높음)
 ```
 
-### HTTP/1.1 (1997년) ⭐ 현재 가장 널리 사용
+### HTTP/1.1 (1997년) ⭐ HTTP의 기본기 — 지금도 API·개발 도구의 기준
 ```
 개선:
 ✅ Keep-Alive (연결 재사용)
@@ -103,8 +103,12 @@ HTTP (HyperText Transfer Protocol)
 ✅ 더 빠른 연결 수립
 ✅ 패킷 손실에 강함
 
-아직 도입 초기 단계
+2026년 기준: 주요 브라우저가 모두 지원하고,
+Google·YouTube·Facebook 등 대형 서비스와 CDN(Cloudflare 등)에서 널리 사용 중
 ```
+
+> 💡 개발자 도구(F12) → Network 탭의 Protocol 열을 보면 지금 접속한 사이트가
+> 어떤 버전(h2 = HTTP/2, h3 = HTTP/3)으로 통신하는지 직접 확인할 수 있습니다.
 
 ---
 

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="'Malgun Gothic','Segoe UI',Arial,sans-serif">
+  <rect width="960" height="470" fill="#f8fafc"/>
+  <text x="480" y="42" text-anchor="middle" font-size="26" font-weight="bold" fill="#0f172a">Promise의 3가지 상태와 전이</text>
+  <text x="480" y="68" text-anchor="middle" font-size="14" fill="#64748b">한 번 결정되면 다시는 바뀌지 않는다 (pending → fulfilled 또는 rejected, 단방향 1회)</text>
+
+  <!-- pending -->
+  <rect x="60" y="180" width="200" height="90" rx="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+  <text x="160" y="214" text-anchor="middle" font-size="18" font-weight="bold" fill="#334155">pending</text>
+  <text x="160" y="238" text-anchor="middle" font-size="13" fill="#475569">대기 — 아직 결과 없음</text>
+  <text x="160" y="257" text-anchor="middle" font-size="12" fill="#64748b">new Promise(...) 직후</text>
+
+  <!-- 화살표: resolve -->
+  <path d="M262 205 C 320 205, 330 138, 388 138" stroke="#16a34a" stroke-width="3" fill="none" marker-end="url(#okArrow)"/>
+  <text x="325" y="150" text-anchor="middle" font-size="14" font-weight="bold" fill="#15803d" font-family="Consolas,monospace">resolve(값)</text>
+
+  <!-- 화살표: reject -->
+  <path d="M262 245 C 320 245, 330 312, 388 312" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#ngArrow)"/>
+  <text x="325" y="335" text-anchor="middle" font-size="14" font-weight="bold" fill="#b91c1c" font-family="Consolas,monospace">reject(에러)</text>
+
+  <!-- fulfilled -->
+  <rect x="390" y="96" width="220" height="90" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="500" y="130" text-anchor="middle" font-size="18" font-weight="bold" fill="#15803d">fulfilled</text>
+  <text x="500" y="154" text-anchor="middle" font-size="13" fill="#166534">이행 — 성공, 결과값 보유</text>
+  <text x="500" y="173" text-anchor="middle" font-size="12" fill="#16a34a">이 상태에서 고정됨</text>
+
+  <!-- rejected -->
+  <rect x="390" y="268" width="220" height="90" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="500" y="302" text-anchor="middle" font-size="18" font-weight="bold" fill="#b91c1c">rejected</text>
+  <text x="500" y="326" text-anchor="middle" font-size="13" fill="#991b1b">거부 — 실패, 에러 보유</text>
+  <text x="500" y="345" text-anchor="middle" font-size="12" fill="#dc2626">이 상태에서 고정됨</text>
+
+  <!-- then -->
+  <path d="M612 141 H 700" stroke="#16a34a" stroke-width="3" fill="none" marker-end="url(#okArrow)"/>
+  <rect x="702" y="112" width="196" height="58" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="800" y="136" text-anchor="middle" font-size="15" font-weight="bold" fill="#15803d" font-family="Consolas,monospace">.then(result =&gt; ...)</text>
+  <text x="800" y="157" text-anchor="middle" font-size="12" fill="#166534">성공 결과 처리</text>
+
+  <!-- catch -->
+  <path d="M612 313 H 700" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#ngArrow)"/>
+  <rect x="702" y="284" width="196" height="58" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="800" y="308" text-anchor="middle" font-size="15" font-weight="bold" fill="#b91c1c" font-family="Consolas,monospace">.catch(err =&gt; ...)</text>
+  <text x="800" y="329" text-anchor="middle" font-size="12" fill="#991b1b">에러 처리</text>
+
+  <!-- finally -->
+  <path d="M800 172 V 210" stroke="#7c3aed" stroke-width="2.5" fill="none" stroke-dasharray="6 4" marker-end="url(#finArrow)"/>
+  <path d="M800 282 V 250" stroke="#7c3aed" stroke-width="2.5" fill="none" stroke-dasharray="6 4" marker-end="url(#finArrow)"/>
+  <rect x="702" y="210" width="196" height="42" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="800" y="229" text-anchor="middle" font-size="15" font-weight="bold" fill="#6d28d9" font-family="Consolas,monospace">.finally(...)</text>
+  <text x="800" y="246" text-anchor="middle" font-size="12" fill="#5b21b6">성공·실패 관계없이 항상 실행</text>
+
+  <!-- 하단 요약 -->
+  <rect x="60" y="386" width="840" height="60" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="80" y="410" font-size="14" fill="#334155">• pending 외의 두 상태를 합쳐 <tspan font-weight="bold">settled(처리됨)</tspan> 이라 부른다. settled가 되면 상태는 절대 되돌아가지 않는다.</text>
+  <text x="80" y="432" font-size="14" fill="#334155">• async/await도 결국 같은 Promise다 — <tspan font-family="Consolas,monospace" fill="#0f172a">await</tspan> 은 .then, <tspan font-family="Consolas,monospace" fill="#0f172a">try-catch</tspan> 는 .catch에 해당한다 (6.7)</text>
+
+  <defs>
+    <marker id="okArrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="ngArrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#dc2626"/>
+    </marker>
+    <marker id="finArrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+</svg>
