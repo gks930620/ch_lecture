@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>개발자 굿즈샵 — 상품 목록</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header" id="header"></header>
+
+<main class="container">
+    <h1 class="page-title">상품 목록</h1>
+    <div class="product-grid" id="product-grid"></div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script>
+    let isLoggedIn = false;
+
+    async function loadProducts() {
+        const products = await apiFetch('/api/products');  // 공개 API (로그인 불필요)
+        const grid = document.getElementById('product-grid');
+
+        // "상태를 바꾸고, 화면은 상태로 다시 그린다" — B-1에서 발명했던 렌더 함수 패턴
+        grid.innerHTML = products.map(p => `
+            <div class="product-card">
+                <div class="name"><a href="product.html?id=${p.id}">${p.name}</a></div>
+                <div class="price">${formatPrice(p.price)}</div>
+                <div class="stock ${p.stock === 0 ? 'soldout' : ''}">
+                    ${p.stock === 0 ? '품절' : '재고 ' + p.stock + '개'}
+                </div>
+                <button class="btn btn-primary" data-id="${p.id}" ${p.stock === 0 ? 'disabled' : ''}>
+                    장바구니 담기
+                </button>
+            </div>
+        `).join('');
+
+        // 담기 버튼 이벤트
+        grid.querySelectorAll('button[data-id]').forEach(btn => {
+            btn.addEventListener('click', () => addToCart(Number(btn.dataset.id)));
+        });
+    }
+
+    async function addToCart(productId) {
+        if (!isLoggedIn) {
+            alert('로그인이 필요합니다.');
+            location.href = 'login.html';
+            return;
+        }
+        try {
+            await apiFetch('/api/cart', { method: 'POST', body: { productId, quantity: 1 } });
+            if (confirm('장바구니에 담았습니다. 장바구니로 이동할까요?')) {
+                location.href = 'cart.html';
+            }
+        } catch (e) {
+            alert(e.message);   // 에러 형식이 {code, message}로 통일돼 있어 이 한 줄이면 된다
+        }
+    }
+
+    (async () => {
+        const user = await renderHeader();
+        isLoggedIn = user !== null;
+        await loadProducts();
+    })();
+</script>
+</body>
+</html>

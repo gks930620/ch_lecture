@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>개발자 굿즈샵 — 장바구니</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header" id="header"></header>
+
+<main class="container">
+    <h1 class="page-title">장바구니</h1>
+    <div id="cart-area"></div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script>
+    async function loadCart() {
+        const area = document.getElementById('cart-area');
+        let items;
+        try {
+            items = await apiFetch('/api/cart');
+        } catch (e) {
+            if (e.status === 401) {   // 비로그인 → 401 {code: UNAUTHORIZED}
+                alert('로그인이 필요합니다.');
+                location.href = 'login.html';
+                return;
+            }
+            alert(e.message);
+            return;
+        }
+
+        if (items.length === 0) {
+            area.innerHTML = `<div class="empty-message">장바구니가 비어 있습니다.<br><br>
+                <a href="index.html" class="btn btn-primary">상품 보러 가기</a></div>`;
+            return;
+        }
+
+        const total = items.reduce((sum, item) => sum + item.totalPrice, 0);
+
+        area.innerHTML = `
+            <table>
+                <thead>
+                <tr>
+                    <th>상품</th>
+                    <th class="num">가격</th>
+                    <th class="num">수량</th>
+                    <th class="num">합계</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                ${items.map(item => `
+                    <tr>
+                        <td>${item.productName}</td>
+                        <td class="num">${formatPrice(item.price)}</td>
+                        <td class="num">
+                            <button class="btn btn-sm" data-minus="${item.id}" data-qty="${item.quantity}">−</button>
+                            ${item.quantity}
+                            <button class="btn btn-sm" data-plus="${item.id}" data-qty="${item.quantity}">+</button>
+                        </td>
+                        <td class="num">${formatPrice(item.totalPrice)}</td>
+                        <td><button class="btn btn-sm btn-danger" data-delete="${item.id}">삭제</button></td>
+                    </tr>
+                `).join('')}
+                </tbody>
+            </table>
+            <div class="summary-box">
+                <div class="total">총 합계: ${formatPrice(total)}</div>
+                <button class="btn btn-primary" id="order-btn">주문하기</button>
+            </div>
+        `;
+
+        // 수량 +/− (수량은 1 미만으로 내려가지 않는다 — 서버도 @Min(1)로 한 번 더 막는다)
+        area.querySelectorAll('[data-plus]').forEach(btn => btn.addEventListener('click', () =>
+            updateQuantity(Number(btn.dataset.plus), Number(btn.dataset.qty) + 1)));
+        area.querySelectorAll('[data-minus]').forEach(btn => btn.addEventListener('click', () => {
+            const next = Number(btn.dataset.qty) - 1;
+            if (next < 1) {
+                alert('수량은 1개 이상이어야 합니다. 빼려면 삭제를 눌러 주세요.');
+                return;
+            }
+            updateQuantity(Number(btn.dataset.minus), next);
+        }));
+        area.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', () =>
+            deleteItem(Number(btn.dataset.delete))));
+        document.getElementById('order-btn').addEventListener('click', createOrder);
+    }
+
+    async function updateQuantity(cartItemId, quantity) {
+        try {
+            await apiFetch('/api/cart/' + cartItemId, { method: 'PATCH', body: { quantity } });
+            await loadCart();  // 상태가 바뀌었으니 화면을 다시 그린다
+        } catch (e) {
+            alert(e.message);
+        }
+    }
+
+    async function deleteItem(cartItemId) {
+        try {
+            await apiFetch('/api/cart/' + cartItemId, { method: 'DELETE' });
+            await loadCart();
+        } catch (e) {
+            alert(e.message);
+        }
+    }
+
+    async function createOrder() {
+        if (!confirm('장바구니의 상품을 주문할까요?')) return;
+        try {
+            const order = await apiFetch('/api/orders', { method: 'POST' });
+            alert('주문이 완료되었습니다!\n주문번호: ' + order.orderNumber);
+            location.href = 'orders.html';
+        } catch (e) {
+            alert(e.message);  // 재고 부족이면 {code: OUT_OF_STOCK, message: "...재고가 부족합니다..."}
+            await loadCart();  // 재고가 바뀌었을 수 있으니 다시 그린다
+        }
+    }
+
+    (async () => {
+        await renderHeader();
+        await loadCart();
+    })();
+</script>
+</body>
+</html>

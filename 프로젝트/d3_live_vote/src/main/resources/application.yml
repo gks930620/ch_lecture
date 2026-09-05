@@ -1,0 +1,42 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  datasource:
+    # H2 파일 모드 — 프로젝트 폴더의 ./data/vote.mv.db 파일에 저장된다.
+    # 인메모리(mem)와 달리 서버를 껐다 켜도 투표 데이터가 남는다. (data/ 폴더는 .gitignore 대상)
+    url: jdbc:h2:file:./data/vote
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true   # http://localhost:8080/h2-console (개발 확인용)
+  jpa:
+    hibernate:
+      ddl-auto: update   # 파일 DB라 create로 하면 켤 때마다 데이터가 날아간다 → update
+    defer-datasource-initialization: true   # Hibernate가 테이블을 만든 "뒤에" data.sql 실행
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  sql:
+    init:
+      mode: always       # data.sql을 항상 실행 (MERGE 문이라 여러 번 실행해도 안전)
+      encoding: UTF-8
+
+jwt:
+  # 실서비스라면 기본값 없이 ${JWT_SECRET_KEY} 만 두고 환경변수로 주입해야 한다.
+  # 여기서는 "클론 직후 바로 실행"이 되도록 개발용 기본값을 둔다. (HS256이라 32자 이상 필요)
+  secret: ${JWT_SECRET_KEY:d3-live-vote-dev-only-secret-key-change-me!!}
+  expiration_access: 1800000    # 30분
+  expiration_refresh: 86400000  # 1일
+
+logging:
+  level:
+    org.hibernate.SQL: debug

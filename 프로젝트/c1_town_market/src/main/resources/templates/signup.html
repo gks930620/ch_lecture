@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <title>회원가입 - 우리동네마켓</title>
+    <th:block th:replace="~{fragments/common :: styles}"></th:block>
+    <style>
+        .signup-box { max-width: 380px; margin: 40px auto; }
+    </style>
+</head>
+<body>
+    <header th:replace="~{fragments/common :: header}"></header>
+
+    <main class="container">
+        <div class="card signup-box">
+            <h1 class="page-title" style="text-align:center;">회원가입</h1>
+
+            <div class="error-msg" th:if="${error}" th:text="${error}"></div>
+
+            <form action="/signup" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="username">아이디</label>
+                    <input class="form-input" type="text" id="username" name="username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">비밀번호</label>
+                    <input class="form-input" type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="nickname">닉네임</label>
+                    <input class="form-input" type="text" id="nickname" name="nickname" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">이메일</label>
+                    <input class="form-input" type="email" id="email" name="email" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">가입하기</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

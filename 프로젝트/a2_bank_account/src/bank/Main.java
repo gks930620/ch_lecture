@@ -1,0 +1,79 @@
+package bank;
+
+import java.util.Scanner;
+
+/**
+ * 은행 계좌 관리 (구간 A-2 참고 구현)
+ * 메뉴 루프를 돌면서 사용자 입력을 받고, 실제 처리는 Bank/Account에 맡긴다.
+ */
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Bank bank = new Bank();
+
+        System.out.println("=== 은행 계좌 관리 프로그램 ===");
+        while (true) {
+            printMenu();
+            String choice = scanner.nextLine().trim();
+
+            // 어떤 입력이 와도 프로그램이 죽지 않도록, 한 바퀴 전체를 try로 감싼다
+            try {
+                switch (choice) {
+                    case "1" -> openAccount(scanner, bank);
+                    case "2" -> {
+                        Account account = bank.find(readLine(scanner, "계좌번호 입력: "));
+                        long amount = readLong(scanner, "입금액 입력: ");
+                        account.deposit(amount);
+                        System.out.printf("입금 완료. 잔액: %,d원%n", account.getBalance());
+                    }
+                    case "3" -> {
+                        Account account = bank.find(readLine(scanner, "계좌번호 입력: "));
+                        long amount = readLong(scanner, "출금액 입력: ");
+                        account.withdraw(amount);
+                        System.out.printf("출금 완료. 잔액: %,d원%n", account.getBalance());
+                    }
+                    case "4" -> {
+                        String from = readLine(scanner, "보내는 계좌번호 입력: ");
+                        String to = readLine(scanner, "받는 계좌번호 입력: ");
+                        long amount = readLong(scanner, "이체 금액 입력: ");
+                        bank.transfer(from, to, amount);
+                    }
+                    case "5" -> bank.find(readLine(scanner, "계좌번호 입력: ")).printHistory();
+                    case "0" -> {
+                        System.out.println("프로그램을 종료합니다.");
+                        return;
+                    }
+                    default -> System.out.println("메뉴 번호를 다시 확인해 주세요.");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("[오류] 숫자만 입력할 수 있습니다.");
+            } catch (InsufficientBalanceException | AccountNotFoundException
+                     | IllegalArgumentException e) {
+                System.out.println("[오류] " + e.getMessage());
+            }
+        }
+    }
+
+    private static void openAccount(Scanner scanner, Bank bank) {
+        int typeChoice = (int) readLong(scanner, "계좌 타입 선택 (1: 보통예금, 2: 적금): ");
+        String owner = readLine(scanner, "예금주 이름 입력: ");
+        Account account = bank.open(typeChoice, owner);
+        System.out.printf("계좌 개설 완료: [%s] %s (%s)%n",
+                account.getAccountNumber(), account.getOwner(), account.getType());
+    }
+
+    private static void printMenu() {
+        System.out.println();
+        System.out.println("1) 계좌 개설  2) 입금  3) 출금  4) 이체  5) 거래내역 조회  0) 종료");
+        System.out.print("메뉴 선택: ");
+    }
+
+    private static String readLine(Scanner scanner, String prompt) {
+        System.out.print(prompt);
+        return scanner.nextLine().trim();
+    }
+
+    private static long readLong(Scanner scanner, String prompt) {
+        return Long.parseLong(readLine(scanner, prompt));
+    }
+}

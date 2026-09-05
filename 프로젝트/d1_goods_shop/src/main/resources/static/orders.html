@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>개발자 굿즈샵 — 주문내역</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header" id="header"></header>
+
+<main class="container">
+    <h1 class="page-title">내 주문내역</h1>
+    <div id="orders-area"></div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script>
+    async function loadOrders() {
+        const area = document.getElementById('orders-area');
+        let orders;
+        try {
+            orders = await apiFetch('/api/orders/my');
+        } catch (e) {
+            if (e.status === 401) {
+                alert('로그인이 필요합니다.');
+                location.href = 'login.html';
+                return;
+            }
+            alert(e.message);
+            return;
+        }
+
+        if (orders.length === 0) {
+            area.innerHTML = `<div class="empty-message">아직 주문 내역이 없습니다.<br><br>
+                <a href="index.html" class="btn btn-primary">상품 보러 가기</a></div>`;
+            return;
+        }
+
+        area.innerHTML = orders.map(order => `
+            <div class="order-card">
+                <div class="order-head">
+                    <span class="order-number">${order.orderNumber}</span>
+                    <span class="order-date">${formatDate(order.orderedAt)}</span>
+                </div>
+                <table>
+                    <thead>
+                    <tr><th>상품</th><th class="num">가격</th><th class="num">수량</th><th class="num">합계</th></tr>
+                    </thead>
+                    <tbody>
+                    ${order.items.map(item => `
+                        <tr>
+                            <td>${item.productName}</td>
+                            <td class="num">${formatPrice(item.price)}</td>
+                            <td class="num">${item.quantity}</td>
+                            <td class="num">${formatPrice(item.totalPrice)}</td>
+                        </tr>
+                    `).join('')}
+                    </tbody>
+                </table>
+                <div style="text-align:right; margin-top:10px; font-weight:bold;">
+                    총 ${formatPrice(order.totalPrice)}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    (async () => {
+        await renderHeader();
+        await loadOrders();
+    })();
+</script>
+</body>
+</html>

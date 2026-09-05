@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 할 일 보드</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📋 오늘의 할 일</h1>
+            <!-- 남은 개수는 app.js가 채워 넣습니다 -->
+            <p id="remainCount">0개 남음</p>
+        </header>
+
+        <!-- 입력창 + 추가 버튼 -->
+        <div class="input-area">
+            <input type="text" id="todoInput" placeholder="할 일을 입력하세요 (Enter로도 추가)">
+            <button id="addBtn">추가</button>
+        </div>
+
+        <!-- 필터 탭: 전체 / 진행중 / 완료 -->
+        <div class="filter-tabs">
+            <button class="filter-btn active" data-filter="all">전체</button>
+            <button class="filter-btn" data-filter="active">진행중</button>
+            <button class="filter-btn" data-filter="done">완료</button>
+        </div>
+
+        <!-- 할 일 목록: app.js의 render()가 그려 넣습니다 -->
+        <ul id="todoList" class="todo-list"></ul>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

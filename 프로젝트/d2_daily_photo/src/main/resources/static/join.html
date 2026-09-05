@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하루한장 — 회원가입</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="form-box">
+        <h1>회원가입</h1>
+
+        <form id="joinForm">
+            <label for="username">아이디</label>
+            <input type="text" id="username" autocomplete="username" required>
+
+            <label for="password">비밀번호</label>
+            <input type="password" id="password" autocomplete="new-password" required>
+
+            <button type="submit" class="btn-primary">가입하기</button>
+        </form>
+
+        <p class="error-msg" id="errorMsg"></p>
+
+        <div class="form-links">
+            이미 계정이 있나요? <a href="login.html">로그인</a>
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+    document.getElementById('joinForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorMsg = document.getElementById('errorMsg');
+        errorMsg.classList.remove('show');
+
+        const response = await fetch('/api/join', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            })
+        });
+
+        if (response.ok) {
+            alert('회원가입 완료! 로그인해주세요.');
+            location.href = 'login.html';
+        } else {
+            errorMsg.textContent = await extractErrorMessage(response);
+            errorMsg.classList.add('show');
+        }
+    });
+</script>
+</body>
+</html>

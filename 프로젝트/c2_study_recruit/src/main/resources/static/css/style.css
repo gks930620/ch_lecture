@@ -1,0 +1,108 @@
+/* ==========================================
+   모여라 스터디 — 공통 스타일
+   (모든 페이지가 이 파일 하나를 공유한다)
+   ========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    background-color: #f5f6fa;
+    min-height: 100vh;
+    color: #212121;
+}
+
+/* ─── 상단 헤더 ─── */
+.app-header { background-color: #4f46e5; color: white; padding: 0 16px; }
+.header-container { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.header-left { display: flex; align-items: center; gap: 8px; }
+.header-logo { font-size: 19px; font-weight: 700; text-decoration: none; color: white; margin-right: 12px; }
+.nav-item { padding: 8px 12px; border-radius: 6px; text-decoration: none; color: white; font-size: 14px; }
+.nav-item:hover { background-color: rgba(255,255,255,0.12); }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.user-info { font-size: 13px; color: rgba(255,255,255,0.95); padding: 6px 12px; background: rgba(255,255,255,0.12); border-radius: 16px; }
+.btn-header { padding: 7px 14px; border-radius: 16px; font-size: 13px; cursor: pointer; text-decoration: none; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4); color: white; }
+
+/* ─── 본문 레이아웃 ─── */
+.container { max-width: 960px; margin: 0 auto; padding: 28px 16px; }
+.container-narrow { max-width: 520px; }
+.page-title { font-size: 24px; font-weight: 700; margin-bottom: 20px; }
+.page-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+
+/* ─── 카드 ─── */
+.card { background: white; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 24px; margin-bottom: 16px; }
+.card-link { display: block; text-decoration: none; color: inherit; transition: box-shadow .15s; }
+.card-link:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.13); }
+.card-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.card-meta { font-size: 13px; color: #757575; display: flex; gap: 14px; flex-wrap: wrap; }
+.card.closed { opacity: 0.55; }   /* 모집마감 글은 흐리게 */
+
+/* ─── 배지 ─── */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; vertical-align: middle; }
+.badge-dday     { background: #eef2ff; color: #4f46e5; }   /* 여유 있는 D-day */
+.badge-imminent { background: #fef2f2; color: #dc2626; }   /* 마감임박 (D-3 이내) */
+.badge-closed   { background: #e5e7eb; color: #6b7280; }   /* 모집마감 */
+.badge-full     { background: #fff7ed; color: #d97706; }   /* 정원 마감 */
+.badge-waiting  { background: #fefce8; color: #a16207; }   /* 대기중 */
+.badge-approved { background: #f0fdf4; color: #16a34a; }   /* 승인됨 */
+.badge-rejected { background: #fef2f2; color: #dc2626; }   /* 거절됨 */
+.badge-owner    { background: #eef2ff; color: #4f46e5; }   /* 모임장 */
+
+/* ─── 폼 ─── */
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 7px; }
+.form-input, .form-textarea { width: 100%; padding: 11px 14px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; font-family: inherit; }
+.form-input:focus, .form-textarea:focus { border-color: #4f46e5; }
+.form-textarea { min-height: 130px; resize: vertical; }
+.field-error { color: #dc2626; font-size: 13px; margin-top: 5px; }
+
+/* ─── 버튼 ─── */
+.btn { display: inline-block; padding: 11px 20px; border-radius: 6px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; font-family: inherit; }
+.btn-primary { background-color: #4f46e5; color: white; }
+.btn-primary:hover { background-color: #4338ca; }
+.btn-outline { background: white; color: #4f46e5; border: 1px solid #4f46e5; }
+.btn-danger { background: white; color: #dc2626; border: 1px solid #dc2626; }
+.btn-approve { background-color: #16a34a; color: white; padding: 7px 14px; }
+.btn-reject { background-color: white; color: #dc2626; border: 1px solid #dc2626; padding: 7px 14px; }
+.btn:disabled { background-color: #d1d5db; color: #6b7280; border: none; cursor: not-allowed; }
+.btn-block { display: block; width: 100%; }
+
+/* ─── 알림 메시지 ─── */
+.alert { padding: 12px 16px; border-radius: 6px; font-size: 14px; margin-bottom: 16px; }
+.alert-error { background-color: #fef2f2; color: #dc2626; }
+.alert-success { background-color: #f0fdf4; color: #16a34a; }
+
+/* ─── 테이블 (신청자 관리) ─── */
+.table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.table th { background: #f9fafb; text-align: left; font-size: 13px; color: #6b7280; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; }
+.table td { padding: 13px 16px; font-size: 14px; border-bottom: 1px solid #f3f4f6; }
+.table tr:last-child td { border-bottom: none; }
+
+/* ─── 구분선/보조 텍스트 ─── */
+.divider { display: flex; align-items: center; margin: 22px 0; }
+.divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #e5e7eb; }
+.divider span { padding: 0 12px; font-size: 13px; color: #9ca3af; }
+.text-muted { color: #9ca3af; font-size: 14px; }
+.section-title { font-size: 17px; font-weight: 700; margin: 26px 0 12px; }
+
+/* ─── 소셜 로그인 버튼 ─── */
+.btn-social { width: 100%; padding: 11px; border-radius: 6px; border: 1px solid #e0e0e0; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; margin-bottom: 8px; }
+.btn-kakao { background-color: #FEE500; color: #000; border-color: #FEE500; }
+.btn-google { background-color: #fff; color: #757575; border-color: #dadce0; }
+
+/* ─── 채팅방 ─── */
+.chat-page { height: 100vh; display: flex; flex-direction: column; }
+.chat-container { flex: 1; max-width: 760px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; padding: 0 16px; overflow: hidden; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 16px 0; display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 75%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; word-wrap: break-word; }
+.msg-mine { align-self: flex-end; background-color: #4f46e5; color: white; border-bottom-right-radius: 4px; }
+.msg-other { align-self: flex-start; background-color: white; border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.msg-sender { font-size: 12px; font-weight: 700; color: #4f46e5; margin-bottom: 2px; }
+.msg-system { align-self: center; background-color: #eef2ff; color: #4f46e5; padding: 6px 16px; border-radius: 16px; font-size: 13px; }
+.chat-input-area { flex-shrink: 0; padding: 12px 0 16px; }
+.input-wrapper { display: flex; gap: 8px; background: white; padding: 8px; border-radius: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.input-wrapper input { flex: 1; border: none; outline: none; padding: 8px 12px; font-size: 14px; font-family: inherit; }
+.btn-send { padding: 8px 18px; border-radius: 18px; background-color: #4f46e5; color: white; border: none; cursor: pointer; font-weight: 600; font-family: inherit; }
+.btn-send:disabled { background-color: #d1d5db; cursor: not-allowed; }
+.status-bar { text-align: center; padding: 8px; font-size: 12px; color: #9ca3af; flex-shrink: 0; }
+.status-connected { color: #16a34a; }
+.status-disconnected { color: #dc2626; }

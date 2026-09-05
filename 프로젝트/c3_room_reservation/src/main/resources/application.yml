@@ -1,0 +1,50 @@
+# ==========================================
+# 강의실 예약 시스템 설정
+# ==========================================
+
+spring:
+  # ─── 데이터베이스: H2 (파일 모드) ───
+  # 별도 DB 설치 없이 동작. 데이터는 프로젝트 폴더의 ./data/reservation.mv.db 파일에 저장된다.
+  # MariaDB로 전환하려면 README.md의 "MariaDB로 전환하기" 참고.
+  datasource:
+    url: jdbc:h2:file:./data/reservation
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # H2 웹 콘솔 — 브라우저에서 DB 내용 확인 가능
+  # http://localhost:8080/h2-console 접속 → JDBC URL에 jdbc:h2:file:./data/reservation 입력
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # ─── JPA/Hibernate ───
+  jpa:
+    hibernate:
+      ddl-auto: create   # 서버 시작 시 테이블 DROP 후 재생성 (학습용 — 매번 깨끗한 시드 데이터로 시작)
+                          # 데이터를 유지하고 싶으면 update로 바꾸고 sql.init.mode를 never로
+
+    defer-datasource-initialization: true  # JPA 테이블 생성 후 data.sql 실행
+                                            # false면 data.sql이 먼저 실행되어 "테이블 없음" 오류 발생
+
+    properties:
+      hibernate:
+        show_sql: true     # 실행되는 SQL을 콘솔에 출력 (디버깅용)
+        format_sql: true   # SQL 포맷팅 (가독성)
+
+    open-in-view: false  # OSIV 비활성화 — Service 계층에서만 영속성 컨텍스트 유지
+
+  # ─── 초기 데이터 (data.sql) ───
+  sql:
+    init:
+      mode: always   # 서버 시작 시 data.sql 실행 (ddl-auto: create와 세트)
+
+  # ─── Thymeleaf ───
+  thymeleaf:
+    cache: false   # 개발 시 HTML 수정 즉시 반영 (운영에서는 true)
+
+  # ─── DevTools ───
+  devtools:
+    restart:
+      enabled: true

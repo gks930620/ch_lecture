@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하루한장 — 피드</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="logo" href="index.html">📷 하루한장</a>
+        <nav>
+            <span class="username-badge" id="usernameBadge"></span>
+            <a href="upload.html">업로드</a>
+            <a href="profile.html">내 프로필</a>
+            <button id="logoutBtn" class="comment-toggle-btn">로그아웃</button>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div id="feed"></div>
+
+    <!-- 무한 스크롤 감시 지점: 이 요소가 화면에 보이면 다음 페이지를 불러온다 -->
+    <div id="sentinel" class="info-text">불러오는 중...</div>
+</main>
+
+<script src="js/api.js"></script>
+<script>
+    requireLogin();
+    initTopbar();
+
+    // ===== 무한 스크롤 상태 =====
+    let page = 0;          // 다음에 요청할 페이지 번호
+    let hasNext = true;    // 서버가 알려준 다음 페이지 존재 여부
+    let loading = false;   // 중복 요청 방지 (요청 중에 또 스크롤돼도 무시)
+
+    const feedEl = document.getElementById('feed');
+    const sentinelEl = document.getElementById('sentinel');
+
+    // ===== 피드 한 페이지 로드 =====
+    async function loadNextPage() {
+        if (loading || !hasNext) return;
+        loading = true;
+
+        const response = await apiFetch('/api/photos?page=' + page);
+        if (!response.ok) {
+            sentinelEl.textContent = await extractErrorMessage(response);
+            loading = false;
+            return;
+        }
+
+        const data = await response.json();  // { content, page, size, hasNext }
+        data.content.forEach(photo => feedEl.appendChild(createCard(photo)));
+
+        hasNext = data.hasNext;
+        page++;
+        loading = false;
+
+        if (!hasNext) {
+            sentinelEl.textContent = data.content.length === 0 && page === 1
+                ? '아직 올라온 사진이 없어요. 첫 사진을 올려보세요!'
+                : '마지막 사진까지 다 봤어요 🎉';
+        }
+    }
+
+    // ===== IntersectionObserver로 무한 스크롤 =====
+    // sentinel(피드 맨 아래의 div)이 화면에 들어오면 다음 페이지를 요청한다.
+    // 스크롤 이벤트로 위치를 계산하는 방식보다 간단하고 성능도 좋다.
+    const observer = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting) {
+            loadNextPage();
+        }
+    });
+    observer.observe(sentinelEl);
+
+    // ===== 사진 카드 DOM 생성 =====
+    function createCard(photo) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.photoId = photo.id;
+        // 사용자 입력(작성자명·문구)은 escapeHtml로 이스케이프해서 넣는다 (XSS 방지)
+        card.innerHTML = `
+            <div class="card-header">
+                <span class="writer">${escapeHtml(photo.writerUsername)}${photo.mine ? ' <small>(나)</small>' : ''}</span>
+                <span class="date">${formatDate(photo.createdDate)}</span>
+            </div>
+            <img class="photo" src="${photo.imagePath}" alt="사진">
+            <div class="card-body">
+                <button class="like-btn ${photo.likedByMe ? 'liked' : ''}">
+                    ${photo.likedByMe ? '❤️' : '🤍'} 좋아요 <span class="like-count">${photo.likeCount}</span>
+                </button>
+                <button class="comment-toggle-btn">💬 댓글 <span class="comment-count">${photo.commentCount}</span></button>
+                <p class="caption">${escapeHtml(photo.caption)}</p>
+            </div>
+            <div class="comments">
+                <div class="comment-list"></div>
+                <form class="comment-form">
+                    <input type="text" placeholder="댓글 달기..." maxlength="300">
+                    <button type="submit" class="comment-toggle-btn">게시</button>
+                </form>
+            </div>`;
+
+        // 좋아요 토글
+        card.querySelector('.like-btn').addEventListener('click', () => toggleLike(photo.id, card));
+
+        // 댓글 열기/닫기 (처음 열 때 목록 로드)
+        card.querySelector('.comment-toggle-btn').addEventListener('click', async () => {
+            const commentsEl = card.querySelector('.comments');
+            commentsEl.classList.toggle('open');
+            if (commentsEl.classList.contains('open')) {
+                await loadComments(photo.id, card);
+            }
+        });
+
+        // 댓글 작성
+        card.querySelector('.comment-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const input = card.querySelector('.comment-form input');
+            const content = input.value.trim();
+            if (!content) return;
+
+            const response = await apiFetch('/api/photos/' + photo.id + '/comments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content })
+            });
+            if (response.ok) {
+                input.value = '';
+                await loadComments(photo.id, card);
+                bumpCommentCount(card, +1);
+            } else {
+                alert(await extractErrorMessage(response));
+            }
+        });
+
+        return card;
+    }
+
+    // ===== 좋아요 토글 =====
+    // 서버가 돌려주는 확정값(liked, likeCount)으로 다시 그린다.
+    // 프론트에서 +1/-1 계산하지 않는다 — 다른 사람의 좋아요와 어긋날 수 있어서.
+    async function toggleLike(photoId, card) {
+        const response = await apiFetch('/api/photos/' + photoId + '/like', { method: 'POST' });
+        if (!response.ok) {
+            alert(await extractErrorMessage(response));
+            return;
+        }
+        const result = await response.json();  // { liked, likeCount }
+        const btn = card.querySelector('.like-btn');
+        btn.classList.toggle('liked', result.liked);
+        btn.innerHTML = `${result.liked ? '❤️' : '🤍'} 좋아요 <span class="like-count">${result.likeCount}</span>`;
+    }
+
+    // ===== 댓글 목록 =====
+    async function loadComments(photoId, card) {
+        const response = await apiFetch('/api/photos/' + photoId + '/comments');
+        if (!response.ok) return;
+
+        const comments = await response.json();
+        const listEl = card.querySelector('.comment-list');
+        listEl.innerHTML = comments.length === 0
+            ? '<p class="info-text" style="padding:4px 0;">첫 댓글을 남겨보세요.</p>' : '';
+
+        comments.forEach(comment => {
+            const item = document.createElement('div');
+            item.className = 'comment-item';
+            item.innerHTML = `
+                <span class="content"><span class="writer">${escapeHtml(comment.writerUsername)}</span>${escapeHtml(comment.content)}</span>
+                ${comment.mine ? '<button class="comment-delete-btn">삭제</button>' : ''}`;
+            // 삭제 버튼은 내 댓글(mine)에만 보여주지만, 최종 검증은 서버가 한다.
+            const deleteBtn = item.querySelector('.comment-delete-btn');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', async () => {
+                    if (!confirm('댓글을 삭제할까요?')) return;
+                    const res = await apiFetch('/api/comments/' + comment.id, { method: 'DELETE' });
+                    if (res.ok) {
+                        await loadComments(photoId, card);
+                        bumpCommentCount(card, -1);
+                    } else {
+                        alert(await extractErrorMessage(res));
+                    }
+                });
+            }
+            listEl.appendChild(item);
+        });
+    }
+
+    function bumpCommentCount(card, delta) {
+        const countEl = card.querySelector('.comment-count');
+        countEl.textContent = Math.max(0, parseInt(countEl.textContent, 10) + delta);
+    }
+</script>
+</body>
+</html>

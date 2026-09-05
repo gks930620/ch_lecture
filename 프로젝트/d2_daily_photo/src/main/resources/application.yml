@@ -1,0 +1,56 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB      # 사진 한 장 최대 크기
+      max-request-size: 20MB
+
+  datasource:
+    # H2 파일 모드 — 프로젝트 루트의 ./data/photo.mv.db 파일에 저장된다. 별도 DB 설치 불필요.
+    url: jdbc:h2:file:./data/photo
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true      # http://localhost:8080/h2-console 에서 DB 내용 확인 가능
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      # 매 기동 시 스키마를 새로 만들고 data.sql 시드를 다시 넣는다(학습 재현성 — 항상 같은 상태에서 시작).
+      # 재시작 후에도 데이터를 유지하고 싶으면: ddl-auto: update 로 바꾸고 아래 sql.init.mode 를 never 로.
+      ddl-auto: create
+    defer-datasource-initialization: true  # data.sql 실행 시점 조정 (테이블 생성 후 실행)
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        default_batch_fetch_size: 100
+    open-in-view: false
+
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8   # 한글 Windows에서 시드 한글이 깨지지 않도록 명시
+
+  devtools:
+    livereload:
+      enabled: true
+    restart:
+      enabled: true
+
+jwt:
+  # 로컬 개발용 기본값이 있어 .env 없이도 실행된다. (.env 의 JWT_SECRET_KEY 로 덮어쓸 수 있음)
+  # 키는 HS256용으로 32자 이상 길이만 충분하면 된다. 실서비스라면 반드시 외부 주입(.env)으로.
+  secret: ${JWT_SECRET_KEY:d2-daily-photo-local-dev-secret-key-32chars-or-more}
+  expiration_access: 1800000     # Access Token 30분
+  expiration_refresh: 14400000   # Refresh Token 4시간
+
+# 업로드된 사진이 저장되는 폴더 (프로젝트 루트/uploads — spring_csr_final 강의와 같은 방식)
+file:
+  upload-dir: ./uploads
+
+logging:
+  level:
+    org.hibernate.SQL: debug   # 실행되는 SQL을 눈으로 확인 (피드 조회가 몇 번의 쿼리인지 세어보자)

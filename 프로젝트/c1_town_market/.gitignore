@@ -1,0 +1,23 @@
+# Gradle
+.gradle/
+build/
+
+# H2 데이터베이스 파일 (실행하면 생성됨)
+data/
+
+# 업로드된 물품 사진 (실행하면 생성됨)
+uploads/
+
+# 환경변수 (카카오 키 등 — .env.example을 복사해서 만들 것)
+.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+out/
+bin/
+
+# OS
+.DS_Store
+Thumbs.db

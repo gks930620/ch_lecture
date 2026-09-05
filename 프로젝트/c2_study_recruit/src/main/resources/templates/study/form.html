@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${mode == 'edit'} ? '모집글 수정 - 모여라 스터디' : '모집글 작성 - 모여라 스터디'">모집글 작성</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-container">
+            <div class="header-left">
+                <a href="/studies" class="header-logo">📚 모여라 스터디</a>
+                <a href="/studies" class="nav-item">모집글</a>
+                <a href="/my-studies" class="nav-item">내 스터디</a>
+            </div>
+            <div class="header-right">
+                <th:block sec:authorize="isAuthenticated()">
+                    <span class="user-info" th:text="${#authentication.principal.nickname} + '님'">닉네임</span>
+                    <form action="/logout" method="post" style="display:inline;">
+                        <button type="submit" class="btn-header">로그아웃</button>
+                    </form>
+                </th:block>
+            </div>
+        </div>
+    </header>
+
+    <main class="container container-narrow">
+        <div class="card">
+            <h1 class="page-title" th:text="${mode == 'edit'} ? '모집글 수정' : '모집글 작성'">모집글 작성</h1>
+
+            <!--
+                작성/수정이 같은 폼을 공유한다.
+                th:object + th:field: StudyForm과 입력값을 묶어주고,
+                검증 실패 시(th:errors) 필드별 에러 메시지를 보여준다.
+            -->
+            <form th:action="${mode == 'edit'} ? @{|/studies/${studyId}/edit|} : @{/studies}"
+                  th:object="${studyForm}" method="post">
+
+                <div class="form-group">
+                    <label class="form-label" for="title">스터디 주제 *</label>
+                    <input class="form-input" type="text" id="title" th:field="*{title}"
+                           placeholder="예) 자바 기초 완주 스터디">
+                    <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="description">소개 *</label>
+                    <textarea class="form-textarea" id="description" th:field="*{description}"
+                              placeholder="모임 방식, 일정, 준비물 등을 적어주세요."></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="capacity">정원 (모임장 포함 2~10명) *</label>
+                    <input class="form-input" type="number" id="capacity" th:field="*{capacity}"
+                           min="2" max="10" placeholder="예) 4">
+                    <p class="field-error" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}"></p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="deadline">모집 마감일 *</label>
+                    <input class="form-input" type="date" id="deadline" th:field="*{deadline}">
+                    <p class="field-error" th:if="${#fields.hasErrors('deadline')}" th:errors="*{deadline}"></p>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block"
+                        th:text="${mode == 'edit'} ? '수정하기' : '등록하기'">등록하기</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

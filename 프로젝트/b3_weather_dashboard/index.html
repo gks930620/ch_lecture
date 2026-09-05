@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>날씨 대시보드</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🌤️ 날씨 대시보드</h1>
+            <p>도시를 선택하면 현재 날씨를 보여줍니다</p>
+        </header>
+
+        <!-- 도시 선택 버튼: app.js가 CITIES 배열을 보고 그려 넣습니다 -->
+        <div id="cityTabs" class="city-tabs"></div>
+
+        <!-- 날씨 카드 영역: 로딩/성공/실패 3가지 상태 중 하나를 보여줍니다 -->
+        <div id="weatherCard" class="weather-card">
+            <p class="guide-message">위에서 도시를 선택해 보세요 👆</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

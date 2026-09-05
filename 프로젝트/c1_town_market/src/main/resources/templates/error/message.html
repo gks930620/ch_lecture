@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <title>오류 - 우리동네마켓</title>
+    <th:block th:replace="~{fragments/common :: styles}"></th:block>
+    <style>
+        .error-box { max-width: 480px; margin: 60px auto; text-align: center; }
+        .error-icon { font-size: 48px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+    <header th:replace="~{fragments/common :: header}"></header>
+
+    <main class="container">
+        <div class="card error-box">
+            <div class="error-icon">😢</div>
+            <h1 class="page-title" th:text="${message}">요청을 처리할 수 없습니다.</h1>
+            <a class="btn btn-primary" href="/items">목록으로 돌아가기</a>
+        </div>
+    </main>
+</body>
+</html>

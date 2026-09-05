@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하루한장 — 로그인</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="form-box">
+        <h1>📷 하루한장</h1>
+        <p style="text-align:center; color:#8e8e8e; font-size:13px;">하루에 사진 한 장, 오늘을 남기세요</p>
+
+        <form id="loginForm">
+            <label for="username">아이디</label>
+            <input type="text" id="username" autocomplete="username" required>
+
+            <label for="password">비밀번호</label>
+            <input type="password" id="password" autocomplete="current-password" required>
+
+            <button type="submit" class="btn-primary">로그인</button>
+        </form>
+
+        <p class="error-msg" id="errorMsg"></p>
+
+        <div class="form-links">
+            계정이 없나요? <a href="join.html">회원가입</a><br><br>
+            <span style="font-size:12px;">체험 계정: user1 / 1234 (또는 user2 / 1234)</span>
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+    // 이미 로그인 상태면 피드로
+    if (getAccessToken()) {
+        location.href = 'index.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorMsg = document.getElementById('errorMsg');
+        errorMsg.classList.remove('show');
+
+        // /login 은 JwtLoginFilter가 처리 — username/password를 JSON body로 보낸다
+        const response = await fetch('/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            })
+        });
+
+        if (response.ok) {
+            // 발급받은 토큰 두 개를 localStorage에 보관
+            const data = await response.json();
+            saveTokens(data.access_token, data.refresh_token);
+            location.href = 'index.html';
+        } else {
+            errorMsg.textContent = await extractErrorMessage(response);
+            errorMsg.classList.add('show');
+        }
+    });
+</script>
+</body>
+</html>

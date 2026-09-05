@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>내 투표 — 번개투표</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">⚡ 번개투표</a></h1>
+  <nav id="nav"></nav>
+</header>
+
+<div class="card">
+  <h2>내가 만든 투표</h2>
+  <p class="error-msg" id="listError"></p>
+  <div id="voteList">불러오는 중…</div>
+  <button onclick="location.href='/create.html'" style="margin-top:12px;">+ 새 투표 만들기</button>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+  renderNav(document.getElementById("nav"));
+
+  if (!isLoggedIn()) {
+    alert("로그인이 필요합니다.");
+    location.href = "/login.html";
+  }
+
+  let votes = [];
+
+  async function loadList() {
+    const res = await apiFetch("/api/my/votes");
+    if (!res.ok) {
+      if (res.status === 401) {  // 재발급까지 실패 → 다시 로그인
+        clearTokens();
+        location.href = "/login.html";
+        return;
+      }
+      document.getElementById("listError").textContent = await errorMessageOf(res);
+      return;
+    }
+    votes = await res.json();
+    render();
+  }
+
+  function render() {
+    const listEl = document.getElementById("voteList");
+    if (votes.length === 0) {
+      listEl.innerHTML = `<p class="muted">아직 만든 투표가 없습니다.</p>`;
+      return;
+    }
+    listEl.innerHTML = "";
+    votes.forEach(vote => {
+      const item = document.createElement("div");
+      item.className = "vote-list-item";
+      item.innerHTML = `
+        <div class="row">
+          <div>
+            <span class="badge ${vote.closed ? "closed" : "open"}">${vote.closed ? "마감" : "진행중"}</span>
+            <b>${escapeHtml(vote.question)}</b>
+            <div class="muted">코드 ${escapeHtml(vote.shareCode)} · ${vote.totalCount}명 참여</div>
+          </div>
+          <div class="actions"></div>
+        </div>`;
+
+      const actions = item.querySelector(".actions");
+
+      // 결과 보기
+      const viewBtn = document.createElement("button");
+      viewBtn.className = "secondary";
+      viewBtn.textContent = "결과";
+      viewBtn.addEventListener("click", () => {
+        location.href = "/vote.html?code=" + vote.shareCode;
+      });
+      actions.appendChild(viewBtn);
+
+      // 링크 복사
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "secondary";
+      copyBtn.textContent = "링크 복사";
+      copyBtn.addEventListener("click", async () => {
+        const link = location.origin + "/vote.html?code=" + vote.shareCode;
+        try {
+          await navigator.clipboard.writeText(link);
+        } catch (e) { /* http 환경 등에서는 실패할 수 있다 */ }
+        copyBtn.textContent = "복사됨!";
+        setTimeout(() => { copyBtn.textContent = "링크 복사"; }, 1500);
+      });
+      actions.appendChild(copyBtn);
+
+      // 마감 버튼 (진행중일 때만)
+      if (!vote.closed) {
+        const closeBtn = document.createElement("button");
+        closeBtn.className = "danger";
+        closeBtn.textContent = "마감";
+        closeBtn.addEventListener("click", async () => {
+          if (!confirm("정말 마감할까요? 마감하면 더 이상 투표할 수 없습니다.")) return;
+          const res = await apiFetch("/api/votes/" + vote.id + "/close", { method: "POST" });
+          if (!res.ok) {
+            document.getElementById("listError").textContent = await errorMessageOf(res);
+            return;
+          }
+          loadList();  // 목록 다시 불러서 다시 그리기
+        });
+        actions.appendChild(closeBtn);
+      }
+
+      listEl.appendChild(item);
+    });
+  }
+
+  loadList();
+</script>
+</body>
+</html>

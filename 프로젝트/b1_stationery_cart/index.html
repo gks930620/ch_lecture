@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>문구점 장바구니</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>✏️ 온라인 문구점</h1>
+            <p>마음에 드는 문구를 장바구니에 담아 보세요</p>
+        </header>
+
+        <main class="layout">
+            <!-- 상품 목록 영역 -->
+            <section class="products">
+                <h2>상품 목록</h2>
+                <!-- 상품 카드는 app.js가 PRODUCTS 배열을 보고 그려 넣습니다 -->
+                <div id="productGrid" class="product-grid"></div>
+            </section>
+
+            <!-- 장바구니 영역 -->
+            <section class="cart">
+                <h2>🛒 장바구니</h2>
+                <!-- 장바구니 목록도 app.js의 render()가 그려 넣습니다 -->
+                <div id="cartList"></div>
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>합계</span>
+                        <span id="totalPrice" class="total-price">0원</span>
+                    </div>
+                    <!-- 3만원 이상일 때만 보이는 무료배송 배지 -->
+                    <div id="freeShipping" class="free-shipping hidden">
+                        🚚 무료배송 대상입니다!
+                    </div>
+                    <div id="shippingHint" class="shipping-hint"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

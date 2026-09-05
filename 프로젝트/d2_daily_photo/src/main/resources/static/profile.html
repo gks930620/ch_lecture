@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하루한장 — 내 프로필</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="logo" href="index.html">📷 하루한장</a>
+        <nav>
+            <span class="username-badge" id="usernameBadge"></span>
+            <a href="index.html">피드</a>
+            <a href="upload.html">업로드</a>
+            <button id="logoutBtn" class="comment-toggle-btn">로그아웃</button>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div class="profile-head">
+        <div class="name" id="profileName"></div>
+        <div class="count" id="photoCount"></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <p class="info-text" id="emptyMsg" style="display:none;">
+        아직 올린 사진이 없어요. <a href="upload.html" style="color:#0095f6;">첫 사진 올리기</a>
+    </p>
+</main>
+
+<script src="js/api.js"></script>
+<script>
+    requireLogin();
+    initTopbar();
+
+    async function loadProfile() {
+        // 내 정보
+        const infoRes = await apiFetch('/api/my/info');
+        if (infoRes.ok) {
+            const info = await infoRes.json();
+            document.getElementById('profileName').textContent = info.username;
+        }
+
+        // 내가 올린 사진 모아보기
+        const response = await apiFetch('/api/my/photos');
+        if (!response.ok) return;
+
+        const photos = await response.json();
+        document.getElementById('photoCount').textContent = '사진 ' + photos.length + '장';
+
+        if (photos.length === 0) {
+            document.getElementById('emptyMsg').style.display = 'block';
+            return;
+        }
+
+        const grid = document.getElementById('grid');
+        photos.forEach(photo => {
+            const item = document.createElement('div');
+            item.className = 'grid-item';
+            item.innerHTML = `
+                <img src="${photo.imagePath}" alt="사진">
+                <div class="meta">❤️ ${photo.likeCount} · 💬 ${photo.commentCount} · ${escapeHtml(photo.caption)}</div>`;
+            grid.appendChild(item);
+        });
+    }
+
+    loadProfile();
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+# ==========================================
+# 우리동네마켓 설정 파일
+# ==========================================
+# 기본 DB는 H2(파일 모드)라서 클론 직후 바로 실행된다.
+# MariaDB로 전환하는 방법은 README.md 참고.
+
+spring:
+  # ─── 파일 업로드 크기 제한 ───
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+
+  # ─── 데이터베이스 (H2 파일 모드) ───
+  # ./data/market.mv.db 파일에 저장된다. 별도 DB 설치 불필요.
+  datasource:
+    url: jdbc:h2:file:./data/market
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  # MariaDB로 전환 시 (build.gradle의 mariadb 의존성도 주석 해제):
+  #datasource:
+  #  url: jdbc:mariadb://localhost:3306/market
+  #  driver-class-name: org.mariadb.jdbc.Driver
+  #  username: test
+  #  password: test
+
+  # ─── H2 웹 콘솔 (개발용) ───
+  # 서버 실행 후 http://localhost:8080/h2-console 접속
+  # JDBC URL에 jdbc:h2:file:./data/market 입력
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # ─── JPA/Hibernate ───
+  jpa:
+    hibernate:
+      ddl-auto: create   # 시작할 때마다 테이블 재생성 + data.sql 시드 (학습용)
+                          # 데이터를 유지하고 싶으면 update로 변경 (단, data.sql 중복 삽입 주의 → sql.init.mode: never)
+    defer-datasource-initialization: true  # JPA 테이블 생성 후에 data.sql 실행
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        default_batch_fetch_size: 100
+    open-in-view: false
+
+  # ─── 초기 데이터 (data.sql — 테스트 회원 2명 + 물품 시드) ───
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8   # data.sql의 한글이 깨지지 않게 (Windows 기본 인코딩 대비)
+
+  # ─── Thymeleaf (개발 시 캐시 끔) ───
+  thymeleaf:
+    cache: false
+
+  # ─── OAuth2 카카오 로그인 ───
+  # KAKAO_CLIENT_ID는 .env 파일에서 spring-dotenv로 주입된다 (.env.example 참고).
+  # ★ 뒤의 :kakao-client-id-placeholder 는 기본값 —
+  #   .env가 없어도 부팅이 깨지지 않고, 폼 로그인만으로 완전히 동작한다.
+  #   (기본값 상태에서 카카오 버튼은 화면에서 숨겨진다 → UserController 참고)
+  security:
+    oauth2:
+      client:
+        registration:
+          kakao:
+            client-id: ${KAKAO_CLIENT_ID:kakao-client-id-placeholder}
+            client-authentication-method: none  # 카카오는 client_secret 없이 동작
+            redirect-uri: http://localhost:8080/login/oauth2/code/kakao
+            authorization-grant-type: authorization_code
+            scope:
+              - profile_nickname
+        provider:
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: id
+
+# ─── 커스텀 설정: 업로드 파일 저장 경로 ───
+# 물품 사진이 프로젝트 루트의 uploads/ 폴더에 저장된다.
+# WebConfig가 /uploads/** URL을 이 폴더로 매핑한다.
+file:
+  upload-dir: ./uploads

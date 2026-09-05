@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>개발자 굿즈샵 — 관리자</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header" id="header"></header>
+
+<main class="container">
+    <h1 class="page-title">관리자 페이지</h1>
+
+    <section class="admin-section">
+        <h2>상품 재고 관리</h2>
+        <div id="stock-area"></div>
+    </section>
+
+    <section class="admin-section">
+        <h2>전체 주문 목록</h2>
+        <div id="orders-area"></div>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script>
+    async function loadStock() {
+        const products = await apiFetch('/api/products');
+        const area = document.getElementById('stock-area');
+
+        area.innerHTML = `
+            <table>
+                <thead>
+                <tr><th>id</th><th>상품명</th><th class="num">가격</th><th class="num">현재 재고</th><th class="num">재고 수정</th></tr>
+                </thead>
+                <tbody>
+                ${products.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.name}</td>
+                        <td class="num">${formatPrice(p.price)}</td>
+                        <td class="num">${p.stock}개</td>
+                        <td class="num">
+                            <input type="number" class="stock-input" id="stock-${p.id}" value="${p.stock}" min="0">
+                            <button class="btn btn-sm btn-primary" data-id="${p.id}">저장</button>
+                        </td>
+                    </tr>
+                `).join('')}
+                </tbody>
+            </table>
+        `;
+
+        area.querySelectorAll('button[data-id]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = Number(btn.dataset.id);
+                const stock = Number(document.getElementById('stock-' + id).value);
+                try {
+                    // 관리자 전용 API. 일반 회원이면 403 {code: FORBIDDEN}
+                    await apiFetch(`/api/admin/products/${id}/stock`, { method: 'PATCH', body: { stock } });
+                    alert('재고를 수정했습니다.');
+                    await loadStock();
+                } catch (e) {
+                    alert(e.message);
+                }
+            });
+        });
+    }
+
+    async function loadAllOrders() {
+        const orders = await apiFetch('/api/admin/orders');
+        const area = document.getElementById('orders-area');
+
+        if (orders.length === 0) {
+            area.innerHTML = '<div class="empty-message">아직 주문이 없습니다.</div>';
+            return;
+        }
+
+        area.innerHTML = `
+            <table>
+                <thead>
+                <tr><th>주문번호</th><th>주문자</th><th>주문일시</th><th>상품</th><th class="num">총액</th></tr>
+                </thead>
+                <tbody>
+                ${orders.map(order => `
+                    <tr>
+                        <td>${order.orderNumber}</td>
+                        <td>${order.username}</td>
+                        <td>${formatDate(order.orderedAt)}</td>
+                        <td>${order.items.map(i => `${i.productName} × ${i.quantity}`).join('<br>')}</td>
+                        <td class="num">${formatPrice(order.totalPrice)}</td>
+                    </tr>
+                `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    (async () => {
+        const user = await renderHeader();
+
+        // 프론트에서 미리 안내만 할 뿐, 실제 차단은 서버(hasRole)가 한다
+        if (!user) {
+            alert('로그인이 필요합니다.');
+            location.href = 'login.html';
+            return;
+        }
+        if (!user.roles.includes('ROLE_ADMIN')) {
+            alert('관리자만 접근할 수 있습니다.');
+            location.href = 'index.html';
+            return;
+        }
+
+        try {
+            await loadStock();
+            await loadAllOrders();
+        } catch (e) {
+            alert(e.message);
+        }
+    })();
+</script>
+</body>
+</html>

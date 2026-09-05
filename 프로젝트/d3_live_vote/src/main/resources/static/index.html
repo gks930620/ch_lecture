@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>번개투표 ⚡</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">⚡ 번개투표</a></h1>
+  <nav id="nav"></nav>
+</header>
+
+<div class="card">
+  <h2>실시간 투표 서비스</h2>
+  <p style="font-size:14px; line-height:1.7;">
+    질문 하나, 보기 2~5개로 투표를 만들고 링크를 공유하세요.<br>
+    링크만 있으면 <b>로그인 없이</b> 누구나 참여할 수 있고,<br>
+    결과 막대그래프는 <b>새로고침 없이 실시간</b>으로 움직입니다.
+  </p>
+  <button onclick="location.href='/create.html'">투표 만들기</button>
+  <span class="muted">(만들기는 로그인 필요, 참여는 비로그인 가능)</span>
+</div>
+
+<div class="card">
+  <h2>코드로 참여하기</h2>
+  <p class="muted">공유받은 링크가 아니라 코드(예: demo01)만 안다면 여기에 입력하세요.</p>
+  <div class="share-box">
+    <input type="text" id="codeInput" placeholder="투표 코드 입력 (예: demo01)">
+    <button id="goBtn">이동</button>
+  </div>
+  <p class="error-msg" id="codeError"></p>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+  renderNav(document.getElementById("nav"));
+
+  function goVote() {
+    const code = document.getElementById("codeInput").value.trim();
+    if (!code) {
+      document.getElementById("codeError").textContent = "코드를 입력하세요.";
+      return;
+    }
+    location.href = "/vote.html?code=" + encodeURIComponent(code);
+  }
+  document.getElementById("goBtn").addEventListener("click", goVote);
+  document.getElementById("codeInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") goVote();
+  });
+</script>
+</body>
+</html>

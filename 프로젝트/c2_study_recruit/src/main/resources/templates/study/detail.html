@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${study.title} + ' - 모여라 스터디'">모집글 상세</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-container">
+            <div class="header-left">
+                <a href="/studies" class="header-logo">📚 모여라 스터디</a>
+                <a href="/studies" class="nav-item">모집글</a>
+                <a href="/my-studies" class="nav-item">내 스터디</a>
+            </div>
+            <div class="header-right">
+                <th:block sec:authorize="isAuthenticated()">
+                    <span class="user-info" th:text="${#authentication.principal.nickname} + '님'">닉네임</span>
+                    <form action="/logout" method="post" style="display:inline;">
+                        <button type="submit" class="btn-header">로그아웃</button>
+                    </form>
+                </th:block>
+                <th:block sec:authorize="isAnonymous()">
+                    <a href="/login" class="btn-header">로그인</a>
+                </th:block>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- 서버 검증 결과 메시지 (신청 실패/성공 등) -->
+        <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <div class="card">
+            <h1 class="page-title" style="margin-bottom:10px;">
+                <span th:text="${study.title}">스터디 제목</span>
+                <span class="badge badge-closed" th:if="${study.closed}">모집마감</span>
+                <span class="badge badge-full" th:if="${!study.closed and study.full}">정원마감</span>
+                <span class="badge badge-imminent" th:if="${!study.closed and study.imminent}"
+                      th:text="${study.dday == 0} ? '마감임박 D-DAY' : '마감임박 D-' + ${study.dday}">마감임박</span>
+            </h1>
+
+            <div class="card-meta" style="margin-bottom:18px;">
+                <span th:text="'모임장 ' + ${study.ownerNickname}">모임장</span>
+                <span th:text="'인원 ' + ${study.memberCount} + '/' + ${study.capacity} + '명'">인원</span>
+                <span th:text="'마감일 ' + ${study.deadline}">마감일</span>
+            </div>
+
+            <p th:text="${study.description}" style="white-space:pre-line; line-height:1.7; margin-bottom:22px;">소개</p>
+
+            <div style="margin-bottom:22px;">
+                <div class="section-title" style="margin-top:0;">참여자 (<span th:text="${study.memberCount}">1</span>명)</div>
+                <span class="badge badge-approved" style="margin-right:6px;"
+                      th:each="name : ${study.participantNicknames}" th:text="${name}">닉네임</span>
+            </div>
+
+            <!-- ─── 상태별 버튼 영역 ───
+                 화면 분기는 어디까지나 "안내"다. 실제 규칙(모임장 신청 불가,
+                 마감/정원 초과 신청 불가, 채팅 자격)은 서버(Service/Controller)가 다시 검증한다. -->
+
+            <!-- 1) 내가 모임장인 경우: 신청자 관리 / 수정 / 삭제 / 채팅 -->
+            <div th:if="${study.owner}" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a th:href="@{|/studies/${study.id}/applicants|}" class="btn btn-primary">신청자 관리</a>
+                <a th:href="@{|/studies/${study.id}/chat|}" class="btn btn-outline">💬 스터디 채팅방</a>
+                <a th:href="@{|/studies/${study.id}/edit|}" class="btn btn-outline">수정</a>
+                <form th:action="@{|/studies/${study.id}/delete|}" method="post"
+                      onsubmit="return confirm('정말 삭제하시겠습니까? 신청 내역도 함께 삭제됩니다.');">
+                    <button type="submit" class="btn btn-danger">삭제</button>
+                </form>
+            </div>
+
+            <!-- 2) 모임장이 아닌 로그인 사용자 -->
+            <th:block th:if="${!study.owner}" sec:authorize="isAuthenticated()">
+
+                <!-- 2-1) 이미 신청한 경우: 상태 표시 (승인됨이면 채팅방 입장 가능) -->
+                <div th:if="${study.myStatus != null}" style="display:flex; gap:8px; align-items:center;">
+                    <span>내 신청 상태:</span>
+                    <span class="badge"
+                          th:classappend="${study.myStatus.name() == 'WAITING'} ? 'badge-waiting' : (${study.myStatus.name() == 'APPROVED'} ? 'badge-approved' : 'badge-rejected')"
+                          th:text="${study.myStatus.label}">대기중</span>
+                    <a th:if="${study.chatMember}" th:href="@{|/studies/${study.id}/chat|}"
+                       class="btn btn-outline">💬 스터디 채팅방</a>
+                </div>
+
+                <!-- 2-2) 아직 신청 안 한 경우: 신청 버튼
+                     정원이 찼거나 마감이 지나면 버튼 비활성화(disabled) — 서버에서도 같은 규칙으로 거부한다 -->
+                <form th:if="${study.myStatus == null}" th:action="@{|/studies/${study.id}/apply|}" method="post">
+                    <button type="submit" class="btn btn-primary"
+                            th:disabled="${study.closed or study.full}"
+                            th:text="${study.closed} ? '모집마감' : (${study.full} ? '정원마감' : '스터디 신청하기')">
+                        스터디 신청하기
+                    </button>
+                </form>
+            </th:block>
+
+            <!-- 3) 비로그인: 로그인 유도 -->
+            <th:block sec:authorize="isAnonymous()">
+                <a href="/login" class="btn btn-outline">로그인하고 신청하기</a>
+            </th:block>
+        </div>
+
+        <a href="/studies" class="text-muted" style="text-decoration:none;">← 목록으로</a>
+    </main>
+</body>
+</html>

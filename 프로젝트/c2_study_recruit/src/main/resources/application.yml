@@ -1,0 +1,81 @@
+# ==========================================
+# 모여라 스터디 — Spring Boot 설정
+# ==========================================
+
+spring:
+  # ─── 데이터베이스 (기본: H2 파일 모드) ───
+  # H2를 파일 모드로 쓰면 별도 DB 설치 없이 실행되고,
+  # 프로젝트 루트의 ./data/study.mv.db 파일에 데이터가 저장된다.
+  # MariaDB로 바꾸려면 아래 datasource를 README의 "MariaDB로 전환하기" 내용으로 교체.
+  datasource:
+    url: jdbc:h2:file:./data/study
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:            # H2 DB를 웹 브라우저에서 확인할 수 있는 기능
+      enabled: true     # http://localhost:8080/h2-console 접속
+      path: /h2-console # JDBC URL에 위 datasource.url을 그대로 입력하면 됨
+
+  # ─── JPA/Hibernate ───
+  jpa:
+    hibernate:
+      ddl-auto: create   # 서버 시작 시 테이블 DROP 후 재생성 (개발용 — 재시작하면 데이터 초기화)
+                          # data.sql이 매번 다시 실행되므로 항상 같은 초기 데이터로 시작한다
+    defer-datasource-initialization: true  # JPA가 테이블을 만든 "뒤에" data.sql 실행
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        default_batch_fetch_size: 100  # N+1 완화 — IN 쿼리로 한번에 조회
+    open-in-view: false
+
+  # ─── 초기 데이터 (data.sql) ───
+  sql:
+    init:
+      mode: always        # 서버 시작 시 classpath의 data.sql 실행 (회원 3명 + 모집글 시드)
+      encoding: UTF-8     # data.sql을 UTF-8로 읽기 (미설정 시 Windows에서 한글 시드가 깨진다)
+
+  # ─── DevTools ───
+  devtools:
+    livereload:
+      enabled: true
+    restart:
+      enabled: true
+
+  # ─── Thymeleaf ───
+  thymeleaf:
+    cache: false   # 개발 중 HTML 수정 즉시 반영 (운영에서는 true)
+
+  # ─── OAuth2 로그인 (자리만 마련 — 폼 로그인만으로 완전 동작) ───
+  # ${KAKAO_CLIENT_ID:...} 형태는 "환경변수/.env에 값이 없으면 콜론 뒤 기본값 사용"이라는 뜻.
+  # → .env가 없어도 앱은 정상 부팅되고, 카카오/구글 버튼만 동작하지 않는다.
+  # 실제 소셜 로그인을 붙이려면 .env.example을 복사해 .env를 만들고 키를 채우면 된다.
+  security:
+    oauth2:
+      client:
+        registration:
+          kakao:
+            client-id: ${KAKAO_CLIENT_ID:kakao-client-id-placeholder}  # 카카오 REST API 키
+            client-authentication-method: none  # 카카오는 client_secret 없이 client_id를 POST body로 전송
+            redirect-uri: http://localhost:8080/login/oauth2/code/kakao
+            authorization-grant-type: authorization_code
+            scope:
+              - profile_nickname
+              - account_email
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:google-client-id-placeholder}
+            client-secret: ${GOOGLE_CLIENT_SECRET:google-client-secret-placeholder}
+            scope:
+              - profile
+              - email
+            authorization-grant-type: authorization_code
+            redirect-uri: http://localhost:8080/login/oauth2/code/google
+        provider:
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: id
+          # google은 Spring Security가 provider 정보를 기본 제공하므로 설정 불필요

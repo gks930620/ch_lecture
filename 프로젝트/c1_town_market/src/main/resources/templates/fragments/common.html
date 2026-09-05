@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<!--
+    공통 조각(fragment) 모음 — 모든 페이지에서 th:replace로 가져다 쓴다.
+    styles: 공통 CSS / header: 상단 네비게이션 바
+-->
+<head>
+    <th:block th:fragment="styles">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background-color: #fafafa; color: #212121; min-height: 100vh; display: flex; flex-direction: column; }
+            a { text-decoration: none; color: inherit; }
+
+            /* 상단 바 */
+            .app-header { background-color: #ff8a3d; color: white; }
+            .header-inner { max-width: 960px; margin: 0 auto; height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 20px; }
+            .logo { font-size: 18px; font-weight: 700; }
+            .header-nav { display: flex; gap: 4px; flex: 1; }
+            .header-nav a { padding: 6px 10px; border-radius: 6px; font-size: 14px; }
+            .header-nav a:hover { background-color: rgba(255,255,255,0.15); }
+            .header-user { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+            .header-user a { padding: 6px 10px; border-radius: 6px; }
+            .header-user a:hover { background-color: rgba(255,255,255,0.15); }
+            .nickname { font-weight: 700; }
+
+            /* 본문 공통 */
+            .container { max-width: 960px; width: 100%; margin: 0 auto; padding: 24px 16px; flex: 1; }
+            .page-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+            .card { background: white; border: 1px solid #eee; border-radius: 8px; padding: 24px; }
+
+            /* 버튼 */
+            .btn { display: inline-block; padding: 10px 16px; border-radius: 6px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
+            .btn-primary { background-color: #ff8a3d; color: white; }
+            .btn-primary:hover { background-color: #f57c26; }
+            .btn-outline { background: white; color: #555; border: 1px solid #ddd; }
+            .btn-outline:hover { background: #f5f5f5; }
+
+            /* 폼 */
+            .form-group { margin-bottom: 16px; }
+            .form-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+            .form-input, .form-select, .form-textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; font-family: inherit; }
+            .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: #ff8a3d; }
+            .field-error { color: #d32f2f; font-size: 13px; margin-top: 4px; }
+            .error-msg { background-color: #ffebee; color: #c62828; padding: 12px 16px; border-radius: 6px; font-size: 14px; margin-bottom: 16px; }
+
+            /* 상태 배지 */
+            .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+            .badge-SELLING { background: #e8f5e9; color: #2e7d32; }
+            .badge-RESERVED { background: #fff3e0; color: #ef6c00; }
+            .badge-SOLD { background: #eeeeee; color: #757575; }
+        </style>
+    </th:block>
+</head>
+<body>
+    <header class="app-header" th:fragment="header">
+        <div class="header-inner">
+            <a href="/" class="logo">🥕 우리동네마켓</a>
+            <nav class="header-nav">
+                <a href="/items">물품 목록</a>
+                <a sec:authorize="isAuthenticated()" href="/items/new">판매하기</a>
+                <a sec:authorize="isAuthenticated()" href="/items/my">내 물품</a>
+                <a sec:authorize="isAuthenticated()" href="/chat/rooms">채팅</a>
+            </nav>
+            <div class="header-user">
+                <span sec:authorize="isAuthenticated()">
+                    <span class="nickname" sec:authentication="principal.nickname">닉네임</span>님
+                </span>
+                <a sec:authorize="isAuthenticated()" href="/logout">로그아웃</a>
+                <a sec:authorize="!isAuthenticated()" href="/login">로그인</a>
+                <a sec:authorize="!isAuthenticated()" href="/signup">회원가입</a>
+            </div>
+        </div>
+    </header>
+</body>
+</html>

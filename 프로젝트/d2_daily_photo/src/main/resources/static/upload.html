@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하루한장 — 업로드</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="logo" href="index.html">📷 하루한장</a>
+        <nav>
+            <span class="username-badge" id="usernameBadge"></span>
+            <a href="index.html">피드</a>
+            <a href="profile.html">내 프로필</a>
+            <button id="logoutBtn" class="comment-toggle-btn">로그아웃</button>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div class="form-box" style="margin-top:16px;">
+        <h1>오늘의 한 장</h1>
+        <p style="text-align:center; color:#8e8e8e; font-size:13px;">하루에 사진 한 장만 올릴 수 있어요</p>
+
+        <form id="uploadForm">
+            <label for="image">사진</label>
+            <input type="file" id="image" accept="image/*" required>
+            <img id="preview" alt="미리보기">
+
+            <label for="caption">한 줄 문구 (100자 이내)</label>
+            <input type="text" id="caption" maxlength="100" placeholder="오늘 하루를 한 줄로" required>
+
+            <button type="submit" class="btn-primary" id="submitBtn">올리기</button>
+        </form>
+
+        <p class="error-msg" id="errorMsg"></p>
+    </div>
+</main>
+
+<script src="js/api.js"></script>
+<script>
+    requireLogin();
+    initTopbar();
+
+    // 파일 선택 시 미리보기
+    document.getElementById('image').addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        const preview = document.getElementById('preview');
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+        } else {
+            preview.style.display = 'none';
+        }
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorMsg = document.getElementById('errorMsg');
+        const submitBtn = document.getElementById('submitBtn');
+        errorMsg.classList.remove('show');
+        submitBtn.disabled = true;  // 연타 방지
+
+        // 파일 업로드는 JSON이 아니라 FormData(multipart/form-data)로 보낸다.
+        // Content-Type 헤더는 직접 넣지 않는다 — 브라우저가 boundary와 함께 자동 설정.
+        const formData = new FormData();
+        formData.append('image', document.getElementById('image').files[0]);
+        formData.append('caption', document.getElementById('caption').value);
+
+        const response = await apiFetch('/api/photos', { method: 'POST', body: formData });
+
+        if (response.ok) {
+            alert('오늘의 한 장이 올라갔어요!');
+            location.href = 'index.html';
+        } else {
+            // 오늘 이미 올렸으면 서버가 400 + "내일 다시 올릴 수 있어요"를 준다
+            errorMsg.textContent = await extractErrorMessage(response);
+            errorMsg.classList.add('show');
+            submitBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

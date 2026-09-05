@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'신청자 관리 - ' + ${study.title}">신청자 관리</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-container">
+            <div class="header-left">
+                <a href="/studies" class="header-logo">📚 모여라 스터디</a>
+                <a href="/studies" class="nav-item">모집글</a>
+                <a href="/my-studies" class="nav-item">내 스터디</a>
+            </div>
+            <div class="header-right">
+                <th:block sec:authorize="isAuthenticated()">
+                    <span class="user-info" th:text="${#authentication.principal.nickname} + '님'">닉네임</span>
+                    <form action="/logout" method="post" style="display:inline;">
+                        <button type="submit" class="btn-header">로그아웃</button>
+                    </form>
+                </th:block>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <h1 class="page-title">
+            신청자 관리 <span class="text-muted" style="font-size:15px;" th:text="'— ' + ${study.title}"></span>
+        </h1>
+        <p class="text-muted" style="margin-bottom:16px;"
+           th:text="'현재 인원 ' + ${study.memberCount} + '/' + ${study.capacity} + '명 (모임장 포함)'">현재 인원</p>
+
+        <p class="text-muted" th:if="${#lists.isEmpty(applicants)}">아직 신청자가 없습니다.</p>
+
+        <table class="table" th:if="${!#lists.isEmpty(applicants)}">
+            <thead>
+                <tr>
+                    <th>신청자</th>
+                    <th>신청 일시</th>
+                    <th>상태</th>
+                    <th>처리</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="a : ${applicants}">
+                    <td th:text="${a.applicantNickname}">닉네임</td>
+                    <td th:text="${#temporals.format(a.appliedAt, 'yyyy-MM-dd HH:mm')}">신청 일시</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${a.status.name() == 'WAITING'} ? 'badge-waiting' : (${a.status.name() == 'APPROVED'} ? 'badge-approved' : 'badge-rejected')"
+                              th:text="${a.status.label}">상태</span>
+                    </td>
+                    <td>
+                        <!-- 대기중인 신청만 승인/거절 가능. 승인은 서버에서 정원을 다시 확인한다 -->
+                        <div th:if="${a.status.name() == 'WAITING'}" style="display:flex; gap:6px;">
+                            <form th:action="@{|/applications/${a.applicationId}/approve|}" method="post">
+                                <button type="submit" class="btn btn-approve">승인</button>
+                            </form>
+                            <form th:action="@{|/applications/${a.applicationId}/reject|}" method="post">
+                                <button type="submit" class="btn btn-reject">거절</button>
+                            </form>
+                        </div>
+                        <span class="text-muted" th:if="${a.status.name() != 'WAITING'}">처리 완료</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p style="margin-top:16px;">
+            <a th:href="@{|/studies/${study.id}|}" class="text-muted" style="text-decoration:none;">← 모집글로 돌아가기</a>
+        </p>
+    </main>
+</body>
+</html>

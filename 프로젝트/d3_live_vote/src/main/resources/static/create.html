@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>투표 만들기 — 번개투표</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">⚡ 번개투표</a></h1>
+  <nav id="nav"></nav>
+</header>
+
+<div class="card" id="formCard">
+  <h2>투표 만들기</h2>
+  <input type="text" id="question" placeholder="질문 (예: 회식 장소는 어디로?)">
+
+  <div id="optionsBox">
+    <!-- 보기 입력칸이 여기에 동적으로 추가된다 (최소 2, 최대 5) -->
+  </div>
+  <button id="addOptionBtn" class="secondary" type="button">+ 보기 추가</button>
+
+  <p class="error-msg" id="createError"></p>
+  <button id="createBtn">만들기</button>
+</div>
+
+<!-- 만들기 성공 후: 공유 링크 표시 -->
+<div class="card" id="doneCard" hidden>
+  <h2>투표가 만들어졌습니다 🎉</h2>
+  <p style="font-size:14px;">아래 링크를 공유하세요. <b>로그인하지 않은 사람도</b> 링크만 있으면 참여할 수 있습니다.</p>
+  <div class="share-box">
+    <input type="text" id="shareLink" readonly>
+    <button id="copyBtn" type="button">복사</button>
+  </div>
+  <p class="info-msg" id="copyInfo"></p>
+  <button onclick="location.href=document.getElementById('shareLink').value">투표 화면으로 이동</button>
+  <button class="secondary" onclick="location.href='/my.html'">내 투표 목록</button>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+  renderNav(document.getElementById("nav"));
+
+  // 만들기는 로그인 필요
+  if (!isLoggedIn()) {
+    alert("투표 만들기는 로그인이 필요합니다.");
+    location.href = "/login.html";
+  }
+
+  const MIN_OPTIONS = 2, MAX_OPTIONS = 5;  // 스펙: 보기 2~5개
+  const optionsBox = document.getElementById("optionsBox");
+  const addOptionBtn = document.getElementById("addOptionBtn");
+
+  function addOptionInput() {
+    const count = optionsBox.querySelectorAll("input").length;
+    if (count >= MAX_OPTIONS) return;
+
+    const wrap = document.createElement("div");
+    wrap.style.display = "flex";
+    wrap.style.gap = "8px";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "보기 " + (count + 1);
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "danger";
+    removeBtn.textContent = "삭제";
+    removeBtn.addEventListener("click", () => {
+      // 최소 2개는 남겨야 한다
+      if (optionsBox.querySelectorAll("input").length <= MIN_OPTIONS) {
+        alert("보기는 최소 " + MIN_OPTIONS + "개 필요합니다.");
+        return;
+      }
+      wrap.remove();
+      refreshButtons();
+    });
+
+    wrap.appendChild(input);
+    wrap.appendChild(removeBtn);
+    optionsBox.appendChild(wrap);
+    refreshButtons();
+  }
+
+  function refreshButtons() {
+    const count = optionsBox.querySelectorAll("input").length;
+    addOptionBtn.disabled = count >= MAX_OPTIONS;
+    // placeholder 번호 다시 매기기
+    optionsBox.querySelectorAll("input").forEach((input, i) => {
+      input.placeholder = "보기 " + (i + 1);
+    });
+  }
+
+  // 시작은 보기 2개
+  addOptionInput();
+  addOptionInput();
+  addOptionBtn.addEventListener("click", addOptionInput);
+
+  // 만들기 → POST /api/votes (Access Token 필요, 만료 시 apiFetch가 재발급 후 재시도)
+  document.getElementById("createBtn").addEventListener("click", async () => {
+    const errorEl = document.getElementById("createError");
+    errorEl.textContent = "";
+
+    const question = document.getElementById("question").value.trim();
+    const options = [...optionsBox.querySelectorAll("input")]
+      .map(input => input.value.trim())
+      .filter(v => v !== "");  // 빈 칸은 뺀다 (2개 미만이면 서버 Validation이 거절)
+
+    const res = await apiFetch("/api/votes", {
+      method: "POST",
+      body: JSON.stringify({ question, options }),
+    });
+    if (!res.ok) {
+      errorEl.textContent = await errorMessageOf(res);
+      return;
+    }
+    const vote = await res.json();
+
+    // 공유 링크 = 현재 서버 주소 + 짧은 코드
+    const link = location.origin + "/vote.html?code=" + vote.shareCode;
+    document.getElementById("shareLink").value = link;
+    document.getElementById("formCard").hidden = true;
+    document.getElementById("doneCard").hidden = false;
+  });
+
+  // 링크 복사 버튼
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const link = document.getElementById("shareLink").value;
+    try {
+      await navigator.clipboard.writeText(link);  // https/localhost에서 동작
+    } catch (e) {
+      // http 배포 환경 등 clipboard API를 못 쓰면 선택만 해 준다
+      const input = document.getElementById("shareLink");
+      input.select();
+      document.execCommand("copy");
+    }
+    document.getElementById("copyInfo").textContent = "복사되었습니다!";
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>개발자 굿즈샵 — 회원가입</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header" id="header"></header>
+
+<main class="container">
+    <form class="form-box" id="join-form">
+        <h1>회원가입</h1>
+        <label for="username">아이디 (3~20자)</label>
+        <input type="text" id="username" autocomplete="username" required>
+        <label for="password">비밀번호 (4~30자)</label>
+        <input type="password" id="password" autocomplete="new-password" required>
+        <label for="password2">비밀번호 확인</label>
+        <input type="password" id="password2" autocomplete="new-password" required>
+        <button type="submit" class="btn btn-primary">가입하기</button>
+        <a class="form-link" href="login.html">이미 회원이신가요? 로그인</a>
+    </form>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script>
+    document.getElementById('join-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const password2 = document.getElementById('password2').value;
+
+        if (password !== password2) {
+            alert('비밀번호가 서로 다릅니다.');
+            return;
+        }
+
+        try {
+            await apiFetch('/api/users', { method: 'POST', body: { username, password } });
+            alert('회원가입이 완료되었습니다. 로그인해 주세요.');
+            location.href = 'login.html';
+        } catch (err) {
+            // 중복 아이디(DUPLICATE_USERNAME), 검증 실패(VALIDATION_ERROR) 모두 같은 형식
+            alert(err.message);
+        }
+    });
+
+    renderHeader();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+spring:
+  datasource:
+    # H2 파일 모드: 프로젝트 폴더 아래 ./data/shop.mv.db 파일에 저장된다. (별도 DB 설치 불필요)
+    url: jdbc:h2:file:./data/shop
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  # --- MariaDB로 전환할 때 (README "MariaDB로 전환하기" 참고) ---
+  # datasource:
+  #   url: jdbc:mariadb://localhost:3306/goods_shop
+  #   driver-class-name: org.mariadb.jdbc.Driver
+  #   username: root
+  #   password: 비밀번호
+
+  jpa:
+    hibernate:
+      ddl-auto: create   # 실행할 때마다 테이블을 새로 만들고 data.sql로 시드 데이터를 넣는다 (강의/실습용)
+    defer-datasource-initialization: true  # 테이블 생성(DDL) 후에 data.sql 실행
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        default_batch_fetch_size: 100
+    open-in-view: false
+
+  sql:
+    init:
+      mode: always       # data.sql 항상 실행
+      encoding: utf-8    # data.sql은 UTF-8. 지정 안 하면 OS 기본 인코딩(한글 Windows는 MS949)으로 읽어 한글이 깨진다
+
+  h2:
+    console:
+      enabled: true   # http://localhost:8080/h2-console (JDBC URL: jdbc:h2:file:./data/shop)
+
+  devtools:
+    livereload:
+      enabled: true
+    restart:
+      enabled: true
+
+jwt:
+  # 키는 길이(32자 이상)만 충분하고 외부에 노출되지만 않으면 된다.
+  # .env 파일에 JWT_SECRET_KEY를 넣으면 그 값을 쓰고, 없으면 뒤의 기본값(강의 데모용)을 쓴다.
+  secret: ${JWT_SECRET_KEY:d1-goods-shop-demo-secret-key-do-not-use-in-production-1234567890}
+  expiration_access: 1800000    # Access Token 30분.  재발급 흐름을 눈으로 보려면 30000(30초)으로 줄여서 실행해 보자.
+  expiration_refresh: 14400000  # Refresh Token 4시간
+
+# 쿠키 보안 설정 (로컬은 HTTP이므로 false. HTTPS로 배포하면 true)
+app:
+  cookie:
+    secure: false
+
+logging:
+  level:
+    org.hibernate.SQL: debug

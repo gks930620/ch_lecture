@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로그인 — 번개투표</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">⚡ 번개투표</a></h1>
+  <nav id="nav"></nav>
+</header>
+
+<div class="card">
+  <h2>로그인</h2>
+  <input type="text" id="loginUsername" placeholder="아이디 (시드 계정: user1)">
+  <input type="password" id="loginPassword" placeholder="비밀번호 (시드 계정: 1234)">
+  <p class="error-msg" id="loginError"></p>
+  <button id="loginBtn">로그인</button>
+</div>
+
+<div class="card">
+  <h2>회원가입</h2>
+  <input type="text" id="joinUsername" placeholder="아이디">
+  <input type="password" id="joinPassword" placeholder="비밀번호">
+  <p class="error-msg" id="joinError"></p>
+  <p class="info-msg" id="joinInfo"></p>
+  <button id="joinBtn" class="secondary">회원가입</button>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+  renderNav(document.getElementById("nav"));
+
+  // 로그인 → JwtLoginFilter(/login)가 access/refresh 토큰을 JSON으로 준다
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const errorEl = document.getElementById("loginError");
+    errorEl.textContent = "";
+
+    const res = await fetch("/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    if (!res.ok) {
+      errorEl.textContent = await errorMessageOf(res);
+      return;
+    }
+    const data = await res.json();
+    saveTokens(data.access_token, data.refresh_token);
+    location.href = "/my.html";
+  });
+
+  // 회원가입
+  document.getElementById("joinBtn").addEventListener("click", async () => {
+    const username = document.getElementById("joinUsername").value.trim();
+    const password = document.getElementById("joinPassword").value;
+    const errorEl = document.getElementById("joinError");
+    const infoEl = document.getElementById("joinInfo");
+    errorEl.textContent = "";
+    infoEl.textContent = "";
+
+    const res = await fetch("/api/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    if (!res.ok) {  // 중복 아이디(409), 검증 실패(400) 모두 {code, message}
+      errorEl.textContent = await errorMessageOf(res);
+      return;
+    }
+    infoEl.textContent = "회원가입 완료! 위에서 로그인하세요.";
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+/* 개발자 굿즈샵 — 심플 공통 스타일 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background-color: #f5f6f8;
+    color: #222;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* 헤더 */
+.header {
+    background-color: #24292f;
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header .logo {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.header nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+}
+
+.header nav a:hover {
+    text-decoration: underline;
+}
+
+.header .username {
+    color: #9be49b;
+}
+
+/* 본문 컨테이너 */
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+}
+
+h1.page-title {
+    font-size: 22px;
+    margin-bottom: 18px;
+}
+
+/* 상품 카드 그리드 */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.product-card {
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product-card .name {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.product-card .price {
+    font-size: 15px;
+    color: #0969da;
+    font-weight: bold;
+}
+
+.product-card .stock {
+    font-size: 13px;
+    color: #57606a;
+}
+
+.product-card .stock.soldout {
+    color: #cf222e;
+    font-weight: bold;
+}
+
+/* 버튼 */
+.btn {
+    display: inline-block;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    background-color: #e1e4e8;
+    color: #222;
+}
+
+.btn:hover {
+    filter: brightness(0.95);
+}
+
+.btn-primary {
+    background-color: #1f883d;
+    color: #fff;
+}
+
+.btn-danger {
+    background-color: #cf222e;
+    color: #fff;
+}
+
+.btn-sm {
+    padding: 4px 9px;
+    font-size: 13px;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 표 (장바구니, 주문내역, 관리자) */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e1e4e8;
+    text-align: left;
+}
+
+th {
+    background-color: #f6f8fa;
+}
+
+td.num, th.num {
+    text-align: right;
+}
+
+/* 폼 (로그인/회원가입) */
+.form-box {
+    max-width: 360px;
+    margin: 40px auto;
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    padding: 26px;
+}
+
+.form-box h1 {
+    font-size: 20px;
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+.form-box label {
+    display: block;
+    font-size: 13px;
+    margin: 12px 0 4px;
+    color: #57606a;
+}
+
+.form-box input {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 14px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+}
+
+.form-box .btn {
+    width: 100%;
+    margin-top: 18px;
+}
+
+.form-box .form-link {
+    display: block;
+    text-align: center;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #0969da;
+}
+
+/* 안내 문구 / 요약 박스 */
+.empty-message {
+    background: #fff;
+    border: 1px dashed #d0d7de;
+    border-radius: 8px;
+    padding: 40px;
+    text-align: center;
+    color: #57606a;
+}
+
+.summary-box {
+    margin-top: 16px;
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.summary-box .total {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* 상품 상세 */
+.detail-box {
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    padding: 26px;
+    max-width: 520px;
+}
+
+.detail-box .name {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.detail-box .price {
+    font-size: 18px;
+    color: #0969da;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.detail-box .desc {
+    font-size: 14px;
+    color: #57606a;
+    margin-bottom: 14px;
+    line-height: 1.6;
+}
+
+.detail-box .qty-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.detail-box input[type="number"] {
+    width: 70px;
+    padding: 7px;
+    font-size: 14px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+}
+
+/* 주문 카드 */
+.order-card {
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.order-card .order-head {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.order-card .order-number {
+    font-weight: bold;
+}
+
+.order-card .order-date {
+    color: #57606a;
+}
+
+/* 관리자 섹션 */
+.admin-section {
+    margin-bottom: 34px;
+}
+
+.admin-section h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+input.stock-input {
+    width: 70px;
+    padding: 5px;
+    font-size: 13px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    text-align: right;
+}
