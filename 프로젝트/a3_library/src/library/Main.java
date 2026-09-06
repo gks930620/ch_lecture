@@ -1,5 +1,6 @@
 package library;
 
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 /**
@@ -15,6 +16,12 @@ public class Main {
         System.out.println("(회원: 1 김철수, 2 이영희, 3 박민수)");
         while (true) {
             printMenu();
+            // 입력 스트림이 끝나면(EOF) 더 읽을 게 없으므로 조용히 종료한다
+            if (!scanner.hasNextLine()) {
+                System.out.println();
+                System.out.println("입력이 끝나 프로그램을 종료합니다.");
+                return;
+            }
             String choice = scanner.nextLine().trim();
 
             // 어떤 입력이 와도 프로그램이 죽지 않도록, 한 바퀴 전체를 try로 감싼다
@@ -47,6 +54,11 @@ public class Main {
                 System.out.println("[오류] 숫자만 입력할 수 있습니다.");
             } catch (IllegalArgumentException | IllegalStateException e) {
                 System.out.println("[오류] " + e.getMessage());
+            } catch (NoSuchElementException e) {
+                // 번호를 물어보는 도중 입력이 끝난(EOF) 경우도 죽지 않고 종료한다
+                System.out.println();
+                System.out.println("입력이 끝나 프로그램을 종료합니다.");
+                return;
             }
         }
     }

@@ -58,6 +58,11 @@ public class Store {
 
     /** 3) 입고 */
     public void restock(int productNo, int quantity) {
+        // 입고 상한을 두는 이유: 수십억 개처럼 비현실적인 수량을 받아 주면
+        // 판매 합계(int) 계산이 넘쳐서 음수 영수증이 나올 수 있다.
+        if (quantity < 1 || quantity > 1000) {
+            throw new IllegalArgumentException("입고 수량은 1~1,000개 사이여야 합니다.");
+        }
         Product product = findProduct(productNo);
         product.addStock(quantity);
         System.out.printf("%s %d개 입고 완료. (현재 재고: %d개)%n",

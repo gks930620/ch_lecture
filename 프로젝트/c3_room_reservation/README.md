@@ -61,6 +61,12 @@ gradlew.bat bootRun
 관리자 화면은 **URL 보호**(SecurityConfig의 `/admin/**` → `hasRole("ADMIN")`)와
 **메서드 보호**(AdminController의 `@PreAuthorize("hasRole('ADMIN')")`) 두 겹으로 막습니다.
 
+## 스펙에서 벗어난 부분
+
+- **소셜 로그인 미구현**: 구간 C 공통 조건은 "소셜 로그인 1개 이상"이지만, C-3은 의도적으로 뺐습니다.
+  이 주제의 핵심인 ROLE 기반 인가와 서버 사이드 검증에 집중하기 위해 폼 로그인만 사용합니다.
+  소셜 로그인(OAuth2)이 필요하면 C-1(카카오) / C-2(카카오+구글) 참고 구현을 보세요.
+
 ## MariaDB로 전환하기
 
 수업에서 쓰던 MariaDB로 바꾸려면 두 곳만 수정하면 됩니다.

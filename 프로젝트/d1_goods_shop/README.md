@@ -40,7 +40,7 @@ gradlew.bat bootRun
 |---|---|---|---|
 | GET | `/api/products` | 공개 | 상품 목록 |
 | GET | `/api/products/{id}` | 공개 | 상품 상세 |
-| POST | `/api/users` | 공개 | 회원가입 `{username, password}` |
+| POST | `/api/users` | 공개 | 회원가입 `{username, password}` — 아이디는 영문/숫자 3~20자만 허용 |
 | POST | `/login` | 공개 | 로그인 (JwtLoginFilter). 성공 시 토큰을 httpOnly 쿠키로 발급 |
 | POST | `/api/tokens/refresh` | 공개* | Refresh 쿠키로 Access/Refresh 재발급 (Rotation) |
 | POST | `/api/logout` | 공개* | Refresh 토큰 DB 폐기 + 쿠키 삭제 |
@@ -73,7 +73,8 @@ gradlew.bat bootRun
 | 재고 부족 | 409 | `OUT_OF_STOCK` |
 | 중복 아이디 | 409 | `DUPLICATE_USERNAME` |
 | 빈 장바구니로 주문 | 400 | `CART_EMPTY` |
-| 입력값 검증 실패 | 400 | `VALIDATION_ERROR` |
+| 입력값 검증 실패 (아이디에 영문/숫자 외 문자 포함 등) | 400 | `VALIDATION_ERROR` |
+| 지원하지 않는 HTTP 메서드 | 405 | `METHOD_NOT_ALLOWED` |
 
 비즈니스 예외는 `ShopException` 하나로 던지고 `GlobalExceptionHandler`(@RestControllerAdvice)가 받아 통일 형식으로 응답합니다.
 Security 구간(401/403)은 필터 체인에서 발생하므로 `SecurityConfig`의 entryPoint/accessDeniedHandler가 같은 형식으로 응답합니다.

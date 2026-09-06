@@ -26,7 +26,7 @@
         // "상태를 바꾸고, 화면은 상태로 다시 그린다" — B-1에서 발명했던 렌더 함수 패턴
         grid.innerHTML = products.map(p => `
             <div class="product-card">
-                <div class="name"><a href="product.html?id=${p.id}">${p.name}</a></div>
+                <div class="name"><a href="product.html?id=${p.id}">${escapeHtml(p.name)}</a></div>
                 <div class="price">${formatPrice(p.price)}</div>
                 <div class="stock ${p.stock === 0 ? 'soldout' : ''}">
                     ${p.stock === 0 ? '품절' : '재고 ' + p.stock + '개'}

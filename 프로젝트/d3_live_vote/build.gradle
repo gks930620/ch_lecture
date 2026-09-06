@@ -30,6 +30,9 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-validation'  // 투표 생성 DTO 검증(@NotBlank, @Size)
 	implementation 'org.springframework.boot:spring-boot-starter-websocket'   // STOMP 브로드캐스트
 
+	// .env 파일 읽기용 (없어도 기본값으로 동작한다 — d1_goods_shop과 동일)
+	implementation 'me.paulschwarz:spring-dotenv:4.0.0'
+
 	// JWT (spring_csr_jwt_access_refresh 강의와 동일한 라이브러리·버전)
 	implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
 	implementation 'io.jsonwebtoken:jjwt-impl:0.12.3'

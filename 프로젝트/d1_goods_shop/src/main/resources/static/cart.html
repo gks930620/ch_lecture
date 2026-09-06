@@ -54,7 +54,7 @@
                 <tbody>
                 ${items.map(item => `
                     <tr>
-                        <td>${item.productName}</td>
+                        <td>${escapeHtml(item.productName)}</td>
                         <td class="num">${formatPrice(item.price)}</td>
                         <td class="num">
                             <button class="btn btn-sm" data-minus="${item.id}" data-qty="${item.quantity}">−</button>

@@ -39,7 +39,7 @@
                 ${products.map(p => `
                     <tr>
                         <td>${p.id}</td>
-                        <td>${p.name}</td>
+                        <td>${escapeHtml(p.name)}</td>
                         <td class="num">${formatPrice(p.price)}</td>
                         <td class="num">${p.stock}개</td>
                         <td class="num">
@@ -86,9 +86,9 @@
                 ${orders.map(order => `
                     <tr>
                         <td>${order.orderNumber}</td>
-                        <td>${order.username}</td>
+                        <td>${escapeHtml(order.username)}</td>  <!-- 회원이 지은 아이디 → 반드시 이스케이프 -->
                         <td>${formatDate(order.orderedAt)}</td>
-                        <td>${order.items.map(i => `${i.productName} × ${i.quantity}`).join('<br>')}</td>
+                        <td>${order.items.map(i => `${escapeHtml(i.productName)} × ${i.quantity}`).join('<br>')}</td>
                         <td class="num">${formatPrice(order.totalPrice)}</td>
                     </tr>
                 `).join('')}

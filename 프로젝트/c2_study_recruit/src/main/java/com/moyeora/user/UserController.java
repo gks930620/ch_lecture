@@ -1,8 +1,11 @@
 package com.moyeora.user;
 
+import com.moyeora.user.dto.SignupForm;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -28,20 +31,26 @@ public class UserController {
 
     /** 회원가입 폼 */
     @GetMapping("/signup")
-    public String signupForm() {
+    public String signupForm(Model model) {
+        model.addAttribute("form", new SignupForm());
         return "signup";
     }
 
-    /** 회원가입 처리 */
+    /**
+     * 회원가입 처리
+     * @Valid: SignupForm의 @NotBlank, @Size를 서버에서 검증 (실패 내용은 BindingResult에 담김)
+     */
     @PostMapping("/signup")
-    public String signup(@RequestParam String username,
-                         @RequestParam String password,
-                         @RequestParam String nickname,
-                         @RequestParam(required = false) String email,
-                         Model model) {
+    public String signup(@Valid SignupForm form, BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("form", form);
+            model.addAttribute("error", bindingResult.getFieldErrors().get(0).getDefaultMessage());
+            return "signup";
+        }
         try {
-            userService.signup(username, password, email, nickname);
+            userService.signup(form);
         } catch (IllegalArgumentException e) {
+            model.addAttribute("form", form);
             model.addAttribute("error", e.getMessage());
             return "signup";
         }

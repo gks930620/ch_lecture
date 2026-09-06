@@ -4,6 +4,7 @@ import com.daily.photo.common.dto.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -22,6 +23,13 @@ public class GlobalExceptionHandler {
         log.warn("BusinessException: {} - {}", e.getCode(), e.getMessage());
         return ResponseEntity.status(e.getStatus())
             .body(ErrorResponse.of(e.getCode(), e.getMessage()));
+    }
+
+    // body가 JSON이 아니거나 형식이 깨졌을 때
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleNotReadable(HttpMessageNotReadableException e) {
+        return ResponseEntity.badRequest()
+            .body(ErrorResponse.of("INVALID_JSON", "요청 본문(JSON) 형식이 올바르지 않습니다."));
     }
 
     // 업로드 파일이 multipart 최대 크기(application.yml)를 넘었을 때

@@ -39,6 +39,7 @@ public class SecurityConfig {
         // ── URL별 접근 권한 (위에서부터 순서대로 매칭) ──
         http.authorizeHttpRequests((auth) -> auth
                 .requestMatchers("/", "/login", "/signup", "/h2-console/**").permitAll() // 비로그인도 그리드 구경은 가능
+                .requestMatchers("/error").permitAll()           // 에러 페이지 forward 경로 — 막으면 에러 대신 로그인으로 튕긴다
                 .requestMatchers("/admin/**").hasRole("ADMIN")   // hasRole("ADMIN") = "ROLE_ADMIN" 권한 필요 (ROLE_ 접두사 자동)
                 .anyRequest().authenticated()                    // 나머지(예약 생성, 내 예약 등)는 로그인 필수
         );

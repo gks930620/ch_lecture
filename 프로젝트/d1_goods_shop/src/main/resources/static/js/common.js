@@ -13,6 +13,15 @@ function formatDate(isoString) {
     return isoString.replace('T', ' ').substring(0, 16);
 }
 
+// ===== XSS 방지 이스케이프 =====
+// 아이디·상품명처럼 서버에서 받아온 문자열을 innerHTML에 그대로 넣으면
+// 누군가 이름에 심어 둔 <script>가 실행될 수 있다(저장형 XSS). 넣기 전에 항상 이 함수를 거친다.
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text == null ? '' : String(text);
+    return div.innerHTML;
+}
+
 /**
  * 현재 로그인 사용자 조회. 비로그인이면 null.
  * (토큰이 httpOnly 쿠키라 JS로 읽을 수 없으므로, 로그인 여부는 서버에 물어봐서 판단한다)
@@ -37,7 +46,7 @@ async function renderHeader() {
             ${adminLink}
             <a href="cart.html">장바구니</a>
             <a href="orders.html">주문내역</a>
-            <span class="username">${user.username}님</span>
+            <span class="username">${escapeHtml(user.username)}님</span>
             <a href="#" id="logout-link">로그아웃</a>
         `;
     } else {

@@ -43,6 +43,7 @@ public class SecurityConfig {
         //    "/studies/*"(상세 permitAll)보다 먼저 선언해야 로그인 요구가 적용된다.
         http.authorizeHttpRequests((auth) -> auth
                 .requestMatchers("/", "/login", "/signup").permitAll()
+                .requestMatchers("/error").permitAll()   // 에러 페이지 forward 경로 — 막으면 에러 대신 로그인으로 튕긴다
                 .requestMatchers("/css/**", "/h2-console/**").permitAll()
                 .requestMatchers("/ws-stomp/**").permitAll()   // SockJS 핸드셰이크 URL
                 .requestMatchers("/studies/new").authenticated()

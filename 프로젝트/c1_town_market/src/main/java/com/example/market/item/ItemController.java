@@ -99,9 +99,14 @@ public class ItemController {
     public String changeStatus(@PathVariable Long itemId,
                                @RequestParam ItemStatus status,
                                @AuthenticationPrincipal CustomUserAccount user,
-                               @RequestParam(defaultValue = "/items/my") String redirectUrl) {
+                               @RequestParam(defaultValue = "false") boolean fromDetail) {
         itemService.changeStatus(itemId, status, user.getId());
-        return "redirect:" + redirectUrl;
+        // 사용자 입력(URL 문자열)을 그대로 redirect에 쓰면 안 된다 — 외부 피싱 사이트로 보내는 오픈 리다이렉트가 된다
+        // 그래서 boolean으로 "상세에서 왔는지"만 받고, 이동할 URL은 서버가 정한다
+        if (fromDetail) {
+            return "redirect:/items/" + itemId;
+        }
+        return "redirect:/items/my";
     }
 
     /** 수정 폼 — 기존 값 채워서 등록 폼 재사용 */

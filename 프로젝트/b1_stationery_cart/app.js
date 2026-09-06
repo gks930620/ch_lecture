@@ -85,9 +85,16 @@ function saveCart() {
 }
 
 function loadCart() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-        cart = JSON.parse(saved);
+    // 저장된 데이터는 항상 깨져 있을 수 있다(사용자가 지웠거나, 다른 형식으로 저장됐거나).
+    // 못 읽으면 빈 장바구니로 시작하는 게 화면이 아예 안 뜨는 것보다 낫다.
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved)) {
+            // PRODUCTS에 없는 상품 id가 섞여 있으면 걸러낸다
+            cart = saved.filter(item => item && PRODUCTS.some(p => p.id === item.id));
+        }
+    } catch (e) {
+        cart = [];
     }
 }
 

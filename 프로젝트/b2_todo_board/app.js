@@ -73,9 +73,15 @@ function saveTodos() {
 }
 
 function loadTodos() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-        todos = JSON.parse(saved);
+    // 저장된 데이터는 항상 깨져 있을 수 있다(사용자가 지웠거나, 다른 형식으로 저장됐거나).
+    // 못 읽으면 빈 목록으로 시작하는 게 화면이 아예 안 뜨는 것보다 낫다.
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved)) {
+            todos = saved;
+        }
+    } catch (e) {
+        todos = [];
     }
 }
 
@@ -126,6 +132,8 @@ addBtn.addEventListener('click', addTodo);
 
 // 규칙: Enter 키로도 추가
 todoInput.addEventListener('keydown', (e) => {
+    // 한글 입력 조합 중(IME)에 누른 Enter는 무시한다 — 안 그러면 같은 할 일이 두 번 추가된다
+    if (e.isComposing) return;
     if (e.key === 'Enter') {
         addTodo();
     }

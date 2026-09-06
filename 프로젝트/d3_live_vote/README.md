@@ -83,6 +83,12 @@ IP 기준도 공용 와이파이(같은 IP 다수)와 통신사 IP 변경 때문
 비로그인 상태에서 "사람"을 확실히 식별할 방법은 없고, 엄격하게 막으려면 결국 로그인(회원 id 기준)이 필요합니다.
 이 서비스는 "가볍게 공유하는 투표"라서 **브라우저당 1회 수준의 방지**를 선택한 것입니다.
 
+## 소셜 로그인 붙이기 (자리만 마련해 둠)
+
+구간 D 공통 조건의 "소셜 로그인 1개 이상"은 이 참고 구현에는 **코드가 들어 있지 않고**, `.env.example`에 키 자리만 있습니다.
+`spring_csr_jwt_oauth2` / `spring_csr_final` 강의의 카카오 로그인 코드를 그대로 얹으면 됩니다
+(`build.gradle`에 `spring-boot-starter-oauth2-client` 추가 + `application.yml`에 registration 설정).
+
 ## 배포 시 wss 주의점
 
 - 배포된 사이트는 보통 https인데, https 페이지에서는 보안 정책상 `ws://`(비암호화 WebSocket) 연결이 차단됩니다.

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오류 - 모여라 스터디</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .error-box { max-width: 480px; margin: 60px auto; text-align: center; }
+        .error-icon { font-size: 48px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-container">
+            <div class="header-left">
+                <a href="/studies" class="header-logo">📚 모여라 스터디</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="card error-box">
+            <div class="error-icon">😢</div>
+            <h1 class="page-title" th:text="${message}">요청을 처리할 수 없습니다.</h1>
+            <a class="btn btn-primary" href="/studies">목록으로 돌아가기</a>
+        </div>
+    </main>
+</body>
+</html>

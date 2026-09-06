@@ -1,5 +1,6 @@
 package com.example.market.user;
 
+import com.example.market.user.dto.SignupForm;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,15 +20,15 @@ public class UserService {
      * @throws IllegalArgumentException 아이디 중복 시
      */
     @Transactional
-    public void signup(String username, String password, String email, String nickname) {
-        if (userRepository.findByUsername(username).isPresent()) {
+    public void signup(SignupForm form) {
+        if (userRepository.findByUsername(form.getUsername()).isPresent()) {
             throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
         }
         userRepository.save(UserEntity.builder()
-                .username(username)
-                .password(passwordEncoder.encode(password))
-                .email(email)
-                .nickname(nickname)
+                .username(form.getUsername())
+                .password(passwordEncoder.encode(form.getPassword()))
+                .email(form.getEmail())
+                .nickname(form.getNickname())
                 .build());
     }
 }

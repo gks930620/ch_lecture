@@ -13,14 +13,17 @@ public class Bank {
 
     /** 계좌 개설: 타입(1=보통예금, 2=적금)과 예금주 이름으로 새 계좌를 만든다 */
     public Account open(int typeChoice, String owner) {
+        // 타입 검증을 채번(nextNumber++)보다 먼저 한다.
+        // 채번을 먼저 하면 개설 실패 시 그 계좌번호가 결번이 된다.
+        if (typeChoice != 1 && typeChoice != 2) {
+            throw new IllegalArgumentException("계좌 타입은 1(보통예금) 또는 2(적금)만 가능합니다.");
+        }
         String accountNumber = String.format("110-%04d", nextNumber++);
         Account account;
         if (typeChoice == 1) {
             account = new CheckingAccount(accountNumber, owner);
-        } else if (typeChoice == 2) {
-            account = new SavingsAccount(accountNumber, owner);
         } else {
-            throw new IllegalArgumentException("계좌 타입은 1(보통예금) 또는 2(적금)만 가능합니다.");
+            account = new SavingsAccount(accountNumber, owner);
         }
         accounts.put(accountNumber, account);
         return account;

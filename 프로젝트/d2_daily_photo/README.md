@@ -56,6 +56,7 @@ gradlew.bat bootRun        # Windows
 | GET | `/api/my/photos` | 내가 올린 사진 모아보기 | O |
 
 인증이 필요한 API는 `Authorization: Bearer {access_token}` 헤더를 붙입니다.
+로그아웃의 `RefreshToken` 헤더는 `Bearer` 접두어 없이 토큰 값만 보냅니다 — 예: `RefreshToken: eyJhbGciOi...`
 에러 응답은 전부 `{"code": "...", "message": "..."}` 형식입니다.
 
 ## 이 코드에서 볼 것

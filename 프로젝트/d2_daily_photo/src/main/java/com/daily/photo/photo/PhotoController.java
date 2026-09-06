@@ -27,7 +27,8 @@ public class PhotoController {
     public ResponseEntity<PageResponse<PhotoDTO>> getFeed(
         @RequestParam(defaultValue = "0") int page,
         @AuthenticationPrincipal CustomUserAccount me) {
-        return ResponseEntity.ok(photoService.getFeed(page, me.getId()));
+        // page가 음수면 0으로 보정 — PageRequest.of는 음수를 받으면 예외(500)를 던진다
+        return ResponseEntity.ok(photoService.getFeed(Math.max(page, 0), me.getId()));
     }
 
     // 사진 업로드 — multipart/form-data (image 파일 + caption 텍스트)

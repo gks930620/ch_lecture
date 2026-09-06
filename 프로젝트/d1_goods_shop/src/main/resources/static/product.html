@@ -26,14 +26,14 @@
         try {
             p = await apiFetch('/api/products/' + productId);  // 공개 API
         } catch (e) {
-            box.innerHTML = `<p>${e.message}</p><p style="margin-top:12px"><a href="index.html" class="btn">목록으로</a></p>`;
+            box.innerHTML = `<p>${escapeHtml(e.message)}</p><p style="margin-top:12px"><a href="index.html" class="btn">목록으로</a></p>`;
             return;
         }
 
         box.innerHTML = `
-            <div class="name">${p.name}</div>
+            <div class="name">${escapeHtml(p.name)}</div>
             <div class="price">${formatPrice(p.price)}</div>
-            <div class="desc">${p.description ?? ''}</div>
+            <div class="desc">${escapeHtml(p.description ?? '')}</div>
             <div class="stock ${p.stock === 0 ? 'soldout' : ''}" style="margin-bottom:14px">
                 ${p.stock === 0 ? '품절' : '남은 재고: ' + p.stock + '개'}
             </div>

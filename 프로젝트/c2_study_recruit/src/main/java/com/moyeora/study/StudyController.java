@@ -163,11 +163,16 @@ public class StudyController {
     public String approve(@PathVariable Long applicationId,
                           @AuthenticationPrincipal CustomUserAccount user,
                           RedirectAttributes redirectAttributes) {
-        Long studyId = studyService.getStudyIdOfApplication(applicationId);
+        Long studyId = null;
         try {
+            // 사전 조회도 try 안에서 — 없는 applicationId면 여기서 예외가 나므로 500이 아니라 flash로 처리
+            studyId = studyService.getStudyIdOfApplication(applicationId);
             studyService.approve(applicationId, user.getId());
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            if (studyId == null) {   // 신청 자체를 못 찾은 경우 — 돌아갈 스터디가 없으니 내 스터디로
+                return "redirect:/my-studies";
+            }
         }
         return "redirect:/studies/" + studyId + "/applicants";
     }
@@ -177,11 +182,16 @@ public class StudyController {
     public String reject(@PathVariable Long applicationId,
                          @AuthenticationPrincipal CustomUserAccount user,
                          RedirectAttributes redirectAttributes) {
-        Long studyId = studyService.getStudyIdOfApplication(applicationId);
+        Long studyId = null;
         try {
+            // 사전 조회도 try 안에서 — 없는 applicationId면 여기서 예외가 나므로 500이 아니라 flash로 처리
+            studyId = studyService.getStudyIdOfApplication(applicationId);
             studyService.reject(applicationId, user.getId());
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            if (studyId == null) {   // 신청 자체를 못 찾은 경우 — 돌아갈 스터디가 없으니 내 스터디로
+                return "redirect:/my-studies";
+            }
         }
         return "redirect:/studies/" + studyId + "/applicants";
     }

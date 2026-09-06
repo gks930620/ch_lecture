@@ -44,6 +44,7 @@ public class JwtAccessTokenCheckAndSaveUserInfoFilter extends OncePerRequestFilt
         }
 
         if (!jwtUtil.validateToken(token)) {  // 코드에 문제가 없다면 보통 만료됐을 때
+            // ※ 단순화: 변조된(서명이 다른) 토큰도 이 경로로 와 TOKEN_EXPIRED로 응답된다 — 구분하려면 JwtException 종류별(ExpiredJwtException 등) 처리가 필요
             request.setAttribute("ERROR_CAUSE", "토큰만료");
             chain.doFilter(request, response);  // 인증 필요한 URL이면 entryPoint에서 401 응답
             return;

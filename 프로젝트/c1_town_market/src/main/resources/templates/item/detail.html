@@ -60,7 +60,7 @@
                 <div style="font-size:14px; font-weight:700; margin-bottom:10px;">내 물품 관리</div>
                 <div class="action-row">
                     <form th:action="@{/items/{id}/status(id=${item.id})}" method="post">
-                        <input type="hidden" name="redirectUrl" th:value="'/items/' + ${item.id}">
+                        <input type="hidden" name="fromDetail" value="true">
                         <select class="form-select" name="status">
                             <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}"
                                     th:selected="${s == item.status}">상태</option>

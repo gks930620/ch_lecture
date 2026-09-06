@@ -51,7 +51,7 @@
                     <tbody>
                     ${order.items.map(item => `
                         <tr>
-                            <td>${item.productName}</td>
+                            <td>${escapeHtml(item.productName)}</td>
                             <td class="num">${formatPrice(item.price)}</td>
                             <td class="num">${item.quantity}</td>
                             <td class="num">${formatPrice(item.totalPrice)}</td>

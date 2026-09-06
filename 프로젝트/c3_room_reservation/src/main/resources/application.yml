@@ -38,7 +38,8 @@ spring:
   # ─── 초기 데이터 (data.sql) ───
   sql:
     init:
-      mode: always   # 서버 시작 시 data.sql 실행 (ddl-auto: create와 세트)
+      mode: always      # 서버 시작 시 data.sql 실행 (ddl-auto: create와 세트)
+      encoding: UTF-8   # data.sql을 UTF-8로 읽기 (미설정 시 Windows에서 한글 시드가 깨진다)
 
   # ─── Thymeleaf ───
   thymeleaf:
