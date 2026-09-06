@@ -1,3 +1,8 @@
+---
+layout: default
+title: 개념_07_Session_Login
+---
+
 # 세션 로그인 (HttpSession)
 
 ---

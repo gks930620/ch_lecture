@@ -1,3 +1,8 @@
+---
+layout: default
+title: security oauth2 설명
+---
+
 # Spring Security OAuth2 로그인 (SSR, 세션 방식)
 
 > **핵심 요약**: OAuth2는 **설정(yml)**만 하면 Security가 알아서 처리한다.  

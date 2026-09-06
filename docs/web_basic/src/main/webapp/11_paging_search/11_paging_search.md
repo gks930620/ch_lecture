@@ -1,3 +1,8 @@
+---
+layout: default
+title: 11_paging_search
+---
+
 # 11 페이징 및 검색 — 상세 강의노트
 
 목차

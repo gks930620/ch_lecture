@@ -1,3 +1,8 @@
+---
+layout: default
+title: 강의노트_5장_DOM조작
+---
+
 # 5장: DOM 조작
 
 ## 📋 강의 개요

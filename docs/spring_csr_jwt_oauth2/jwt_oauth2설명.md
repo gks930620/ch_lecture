@@ -1,3 +1,8 @@
+---
+layout: default
+title: jwt_oauth2설명
+---
+
 # CSR + JWT + OAuth2 (카카오/구글 로그인) 설명
 
 > **프론트/백엔드 분리(CSR) 환경**에서 JWT(Access Token + Refresh Token) 인증 +  OAuth2(카카오/구글) 로그인  

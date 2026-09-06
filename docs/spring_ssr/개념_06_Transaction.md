@@ -1,3 +1,8 @@
+---
+layout: default
+title: 개념_06_Transaction
+---
+
 # @Transactional (트랜잭션)
 
 ---

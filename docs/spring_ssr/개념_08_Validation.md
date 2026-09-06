@@ -1,3 +1,8 @@
+---
+layout: default
+title: 개념_08_Validation
+---
+
 # Validation (@Valid)
 
 > ⚠️ 이 프로젝트의 게시글 작성/수정은 현재 `@RequestParam`으로 개별 파라미터를 받고 있음 (파일 업로드와 함께 처리하기 위해).  

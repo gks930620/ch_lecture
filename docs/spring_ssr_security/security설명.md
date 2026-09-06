@@ -1,3 +1,8 @@
+---
+layout: default
+title: security설명
+---
+
 # Spring Security — 세션 로그인 방식 정리
 
 

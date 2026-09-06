@@ -1,3 +1,8 @@
+---
+layout: default
+title: 10_mybatis_board
+---
+
 # 10 MyBatis 게시판 — 상세 강의노트
 
 목차

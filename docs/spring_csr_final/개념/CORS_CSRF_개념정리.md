@@ -1,3 +1,8 @@
+---
+layout: default
+title: CORS_CSRF_개념정리
+---
+
 # CORS & CSRF 개념 정리
 ## 🌐 CORS (Cross-Origin Resource Sharing)
 ### CORS란?

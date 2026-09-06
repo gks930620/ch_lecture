@@ -1,3 +1,8 @@
+---
+layout: default
+title: OAuth2_로그인_설명
+---
+
 # OAuth2 소셜 로그인 (카카오 / 구글) — SSR, 세션 방식
 
 > **핵심 한 줄 요약**

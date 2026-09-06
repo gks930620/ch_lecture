@@ -1,3 +1,8 @@
+---
+layout: default
+title: 06_WEB-INF
+---
+
 # 06 WEB-INF — 상세 강의노트
 
 목차

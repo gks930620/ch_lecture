@@ -1,3 +1,8 @@
+---
+layout: default
+title: 05_cookie_session
+---
+
 # 05 Cookie와 Session
 
 ## 목차

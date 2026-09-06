@@ -1,3 +1,8 @@
+---
+layout: default
+title: 04_forward_redirect
+---
+
 # 04 Forward vs Redirect — 상세 강의노트
 
 목차

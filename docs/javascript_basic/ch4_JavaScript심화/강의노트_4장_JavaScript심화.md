@@ -1,3 +1,8 @@
+---
+layout: default
+title: 강의노트_4장_JavaScript심화
+---
+
 # 4장: JavaScript 심화
 
 ## 📋 강의 개요

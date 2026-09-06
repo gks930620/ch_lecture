@@ -1,3 +1,8 @@
+---
+layout: default
+title: 03_page_directive
+---
+
 # 03 Page Directive & Include — 상세 강의노트
 
 목차

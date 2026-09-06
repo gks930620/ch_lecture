@@ -1,3 +1,8 @@
+---
+layout: default
+title: 개념_11_Filter_Interceptor
+---
+
 # Filter vs Interceptor
 
 > ⚠️ **Filter**는 이 프로젝트에 코드 없음(개념만 정리) / **Interceptor**는 `LoginCheckInterceptor`로 실제 적용되어 있음 (5장 참고)

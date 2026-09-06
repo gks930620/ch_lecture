@@ -1,3 +1,8 @@
+---
+layout: default
+title: 강의노트_8장_HTTP통신
+---
+
 # 8장: HTTP 통신 이해
 
 ## 📋 강의 개요

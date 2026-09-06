@@ -1,3 +1,8 @@
+---
+layout: default
+title: 개념_10_AOP
+---
+
 # AOP (Aspect Oriented Programming)
 
 > 📁 실습 코드: `com.aop.step1` ~ `com.aop.step4`  

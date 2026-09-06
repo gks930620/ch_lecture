@@ -1,3 +1,8 @@
+---
+layout: default
+title: 강의노트_1장_HTML
+---
+
 # 1장: HTML - 웹의 구조
 
 ## 📋 강의 개요

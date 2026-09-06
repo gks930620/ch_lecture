@@ -1,3 +1,8 @@
+---
+layout: default
+title: 공공데이터API, CORS 정리
+---
+
 # 실행 전제 (spring_ssr 프로젝트를 직접 돌려보려면)
 
 1. **JDK 17** — Gradle 툴체인 설정이 있어 `gradlew` 실행 시 자동으로 맞춰집니다.

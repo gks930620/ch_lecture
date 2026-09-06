@@ -1,3 +1,8 @@
+---
+layout: default
+title: 09_filter
+---
+
 # 09 Filter — 상세 강의노트
 
 목차

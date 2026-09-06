@@ -1,3 +1,8 @@
+---
+layout: default
+title: 개념_03_JPA_Entity
+---
+
 # JPA / Entity / Repository / QueryDSL
 
 > 이 프로젝트에서 DB 접근에 사용되는 기술들을 개념 위주로 정리  

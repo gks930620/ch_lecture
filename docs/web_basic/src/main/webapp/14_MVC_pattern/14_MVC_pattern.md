@@ -1,3 +1,8 @@
+---
+layout: default
+title: 14_MVC_pattern
+---
+
 # 14. MVC 패턴 — 우리가 이미 해본 것의 이름
 
 ## 핵심

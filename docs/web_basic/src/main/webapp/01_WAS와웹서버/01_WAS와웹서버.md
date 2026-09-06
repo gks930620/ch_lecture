@@ -1,3 +1,8 @@
+---
+layout: default
+title: 01_WAS와웹서버
+---
+
 # 01 WAS vs WS (상세 강의노트)
 
 이 문서는 WAS(Web Application Server)와 WS(Web Server)의 개념을 심층적으로 설명합니다. 수업은 이론(정의·구성요소) → 내부 동작(요청-응답 흐름) → 관련 기술(서블릿/JSP) → 운영/배포 사례 순으로 진행합니다.

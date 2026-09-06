@@ -1,3 +1,8 @@
+---
+layout: default
+title: jwt 토큰 설명
+---
+
 # JWT 토큰 인증방식 (Access Token + Refresh Token)
 
 전체코드 : [`spring_csr_jwt_access_refresh/`](https://github.com/gks930620/ch_lecture/tree/master/spring_csr_jwt_access_refresh) (이 저장소의 프로젝트 폴더)

@@ -1,3 +1,8 @@
+---
+layout: default
+title: Swagger_Actuator_사용법
+---
+
 # Swagger & Actuator 사용법
 ## 📘 Swagger (API 문서화)
 ### 접속 방법

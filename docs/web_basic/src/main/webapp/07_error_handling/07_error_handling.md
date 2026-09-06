@@ -1,3 +1,8 @@
+---
+layout: default
+title: 07_error_handling
+---
+
 # 07 에러 처리(예외와 에러 페이지) — 상세 강의노트
 
 목차

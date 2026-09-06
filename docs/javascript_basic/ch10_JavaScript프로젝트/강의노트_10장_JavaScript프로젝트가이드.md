@@ -1,3 +1,8 @@
+---
+layout: default
+title: 강의노트_10장_JavaScript프로젝트가이드
+---
+
 # 10장: JavaScript 프로젝트 가이드
 
 ## 📋 개요

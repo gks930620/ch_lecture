@@ -1,3 +1,8 @@
+---
+layout: default
+title: STOMP_채팅방_구조와_생성기능_가이드
+---
+
 # STOMP 채팅방 구조와 생성 기능 가이드
 
 ## 1) 현재 채팅이 STOMP 방식인지

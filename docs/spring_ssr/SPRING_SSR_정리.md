@@ -1,3 +1,8 @@
+---
+layout: default
+title: SPRING_SSR_정리
+---
+
 # 📚 spring_ssr 프로젝트 전체 정리
 
 > Spring Boot 3.3 + Thymeleaf SSR 방식의 커뮤니티 게시판 프로젝트  

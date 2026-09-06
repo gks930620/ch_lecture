@@ -1,3 +1,8 @@
+---
+layout: default
+title: 강의노트_7장_jQuery
+---
+
 # 7장: jQuery - JavaScript를 쉽게 사용하기
 
 ## 📋 강의 개요

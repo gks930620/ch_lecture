@@ -1,3 +1,8 @@
+---
+layout: default
+title: REST_API_REFACTOR
+---
+
 # REST API 리팩터링 정리
 
 ## 1. REST API 핵심 원칙 (먼저)

@@ -1,3 +1,8 @@
+---
+layout: default
+title: 개념_01_IoC_DI
+---
+
 # IoC / DI / Bean
 
 ---

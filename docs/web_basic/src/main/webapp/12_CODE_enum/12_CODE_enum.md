@@ -1,3 +1,8 @@
+---
+layout: default
+title: 12_CODE_enum
+---
+
 # 12. CODE 관리 — Java Enum vs DB 코드 테이블
 
 ## 핵심 질문

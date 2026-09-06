@@ -1,3 +1,8 @@
+---
+layout: default
+title: csr_프로젝트_구조_정리
+---
+
 # CSR 프로젝트 구조 정리
 
 > Spring Boot + Thymeleaf(페이지 서빙) + JavaScript(CSR) + JWT + OAuth2 + WebSocket 채팅  

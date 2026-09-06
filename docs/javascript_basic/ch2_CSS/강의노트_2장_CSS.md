@@ -1,3 +1,8 @@
+---
+layout: default
+title: 강의노트_2장_CSS
+---
+
 # 2장: CSS - 웹의 디자인
 
 ## 📋 강의 개요

@@ -1,3 +1,8 @@
+---
+layout: default
+title: 08_JSTL_EL
+---
+
 # 08 JSTL / EL — 상세 강의노트
 
 목차

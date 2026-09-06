@@ -1,3 +1,8 @@
+---
+layout: default
+title: 개념_02_MVC패턴
+---
+
 # Spring MVC 패턴 (SSR)
 
 ---

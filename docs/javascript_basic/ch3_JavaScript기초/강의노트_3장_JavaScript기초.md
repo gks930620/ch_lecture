@@ -1,3 +1,8 @@
+---
+layout: default
+title: 강의노트_3장_JavaScript기초
+---
+
 # 3장: JavaScript 기초
 
 ## 📋 강의 개요

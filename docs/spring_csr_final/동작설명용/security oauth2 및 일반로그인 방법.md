@@ -1,3 +1,8 @@
+---
+layout: default
+title: security oauth2 및 일반로그인 방법
+---
+
 ![웹과 앱의 OAuth2 로그인 흐름 비교](../images/web-vs-app-oauth2.svg)
 
 웹/앱 OAuth2 + JWT 로그인 방식

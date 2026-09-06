@@ -1,3 +1,8 @@
+---
+layout: default
+title: stomp설명
+---
+
 # Spring WebSocket + STOMP 채팅 서버 (spring_csr_chat)
 
 ## 이 글의 목적
