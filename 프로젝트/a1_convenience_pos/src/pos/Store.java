@@ -76,6 +76,9 @@ public class Store {
             return;
         }
 
+        // [문법 메모] 아래 스트림 집계(합계·그룹핑)는 Java 8부터 쓸 수 있는 문법이다.
+        // 그 이전 코드는 for문을 돌며 변수에 하나씩 누적해서 같은 결과를 만든다. 결과는 같고 표현만 다르다.
+        // 비교는 docs/java_basic/참고_옛날코드읽기.md 참고.
         int totalAmount = sales.stream()
                 .mapToInt(SaleRecord::getAmount)
                 .sum();

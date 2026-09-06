@@ -26,6 +26,10 @@ public class Main {
 
             // 어떤 입력이 와도 프로그램이 죽지 않도록, 한 바퀴 전체를 try로 감싼다
             try {
+                // [문법 메모] 아래 switch는 Java 14+에서 들어온 화살표(->) 문법이다. 이 강의는 Java 17 기준이라 이 형태로 쓴다.
+                // 예전 코드에서는 `case "1": ... break;` 형태의 전통 switch를 만나게 되는데,
+                // break를 빠뜨리면 다음 case로 그대로 흘러가는(fall-through) 실수가 자주 난다.
+                // 두 문법의 비교는 docs/java_basic/ch4_제어문과반복문.md, docs/java_basic/참고_옛날코드읽기.md 참고.
                 switch (choice) {
                     case "1" -> {
                         System.out.print("검색어 입력 (제목 일부, 빈 입력이면 전체 목록): ");

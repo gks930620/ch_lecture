@@ -116,6 +116,34 @@ Map<String, Long> freq = words.stream()
 - `joining`
 - `summarizingInt`
 
+### `toList()` 와 `collect(Collectors.toList())` 의 차이
+
+이 강의는 Java 17 기준이라 위에서처럼 짧은 `.toList()` 를 쓴다. 하지만 **회사 코드나 인터넷 예제는 대부분 아래 형태**다.
+
+```java
+// 예전 방식 (Java 8~15) — 지금도 실무 코드에서 가장 많이 보인다
+List<String> names = users.stream()
+        .map(User::getName)
+        .collect(Collectors.toList());
+
+// 요즘 방식 (Java 16+)
+List<String> names2 = users.stream()
+        .map(User::getName)
+        .toList();
+```
+
+둘은 **결과 리스트의 성격이 다르다.**
+
+| | `collect(Collectors.toList())` | `toList()` |
+|---|---|---|
+| 결과 | 수정 가능한 리스트 (보통 `ArrayList`) | **읽기 전용(불변) 리스트** |
+| 뒤에서 `add()` | 된다 | `UnsupportedOperationException` 발생 |
+
+그래서 옛날 코드를 `.toList()` 로 "짧게" 바꿨다가, 뒤에서 리스트에 값을 추가하는 코드 때문에 터지는 일이 흔하다.  
+결과를 나중에 수정해야 한다면 `collect(Collectors.toList())` 를 그대로 두거나 `new ArrayList<>(...)` 로 감싼다.
+
+> 이런 신·구 문법 차이는 [참고 — 옛날 코드 읽는 법](참고_옛날코드읽기.md) 에 모아 두었다.
+
 ---
 
 ## 7. Optional과 결합

@@ -33,6 +33,9 @@ public class Library {
 
     /** 1) 도서 검색 (제목 일부로) */
     public void search(String keyword) {
+        // [문법 메모] .toList()는 Java 16+ 문법이고, 결과가 읽기 전용(불변) 리스트라 add/remove 하면 예외가 난다.
+        // 예전 코드에서는 .collect(Collectors.toList())를 쓰는데, 그건 수정 가능한 리스트라는 점이 다르다.
+        // 자세한 비교는 docs/java_basic/참고_옛날코드읽기.md 참고.
         List<Book> found = books.stream()
                 .filter(book -> book.getTitle().contains(keyword))
                 .toList();
