@@ -984,9 +984,12 @@ transition: opacity 0.3s, transform 0.3s;  /* 여러 개 지정 */
 
 ---
 
-## 🧪 레이아웃 실습 파일
+## 🧪 실습 파일
 
 소스 폴더 `javascript_basic/ch2_CSS/`에서 직접 열어보며 실습하세요.
+- `part01_CSS기초와적용방법.html` — 2.1~2.2, 2.4 (CSS란?, 인라인·내부·외부 적용 3가지, 우선순위)
+- `part01_external.css` — 위 파일이 불러오는 실제 외부 스타일시트 (같이 열어서 비교)
+- `part02_CSS선택자.html` — 2.3~2.4 (태그·클래스·id·그룹·자손·자식·형제·속성 선택자, 우선순위 계산)
 - `part03_박스모델과display_position.html` — 2.5~2.7 (박스 모델, display, position)
 - `part04_Flexbox레이아웃.html` — 2.8 (헤더 네비, 중앙 정렬, 카드 나열)
 - `part05_Grid와transition.html` — 2.9~2.11 (카드 그리드, 호버 효과, 미디어 쿼리)
@@ -999,13 +1002,13 @@ transition: opacity 0.3s, transform 0.3s;  /* 여러 개 지정 */
 - CSS란?
 - 적용 방법 3가지
 - 기본 문법
-- **실습**: 텍스트 색상, 크기 변경
+- **실습**: `part01_CSS기초와적용방법.html` — 텍스트 색상·크기 변경, 외부 CSS 연결
 
 ### 2교시: 선택자 (1.5시간)
 - 기본 선택자
 - 복합 선택자
 - 우선순위
-- **실습**: 선택자 점수 계산 게임
+- **실습**: `part02_CSS선택자.html` — 선택자 점수 계산 게임
 
 ### 3교시: 가상 클래스/요소 (1시간)
 - :hover, :focus 등

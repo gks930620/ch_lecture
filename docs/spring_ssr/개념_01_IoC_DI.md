@@ -145,6 +145,12 @@ MemberController controller = context.getBean(MemberController.class);
 | `getter`로 조회 | `context.getBean()` |
 | 직접 관리 | Spring 컨테이너가 관리 (**싱글톤**) |
 
+Step3에서 손으로 하던 조립을 Spring 컨테이너가 서버 시작 시 어떤 순서로 대신하는지, 한 장으로 정리하면 이렇다.
+
+![DI 컨테이너와 Bean 생명주기 — Step3 Assembler가 하던 일을 Spring이 자동으로 수행하는 과정](spring_ssr_images/di-container-bean-lifecycle.svg)
+
+왼쪽 점선이 Step3의 `AppAssembler`, 오른쪽이 Spring 컨테이너가 밟는 6단계다. 아래 §2(Bean 등록 방법)와 §4(ApplicationContext)도 이 그림 안에 들어 있으니, 읽다가 막히면 이 그림으로 돌아오면 된다.
+
 ---
 
 ## 1. IoC (Inversion of Control) - 제어의 역전
@@ -208,6 +214,8 @@ public class QuerydslConfig {
 > **참고**: `@Service`, `@Repository`, `@Controller`는 모두 내부에 `@Component`가 있다.  
 > `@SpringBootApplication` 안의 `@ComponentScan`이 이 어노테이션들을 찾아서 자동 Bean 등록.
 
+앞의 **Bean 생명주기 그림**에서, 스캔으로 잡히는 `@Service`/`@Repository`/`@Controller`는 맨 위 파란 박스에, `QuerydslConfig` 같은 수동 등록(`@Configuration` + `@Bean`)은 오른쪽 노란 박스에 있다. **둘 다 결국 ① BeanDefinition 등록으로 합류**하고, 그 뒤 ②~⑥ 과정은 똑같다.
+
 ---
 
 ## 3. DI (Dependency Injection) - 의존성 주입
@@ -267,6 +275,8 @@ Spring 컨테이너 (ApplicationContext) ← Step4의 AnnotationConfigApplicatio
 - 서버 시작 시 `@ComponentScan`으로 Bean 전부 등록
 - `DemoApplication.java`의 `@SpringBootApplication` 안에 `@ComponentScan` 포함됨
 - Step3의 Assembler와 같은 역할을 **자동으로** 수행
+
+앞의 **Bean 생명주기 그림** 오른쪽 보라색 영역이 바로 이 `ApplicationContext`다. ⑤ 단계에서 만들어진 Bean을 싱글톤 풀에 담아두기 때문에, 우리가 `getBean()`을 부르거나 생성자로 주입받을 때 **매번 새로 만드는 게 아니라 이미 만들어둔 같은 객체**를 건네준다.
 
 ---
 

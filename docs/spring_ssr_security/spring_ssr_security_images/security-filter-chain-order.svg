@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 800" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#374151"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="800" fill="#ffffff"/>
+
+  <text x="30" y="34" font-size="20" font-weight="bold" fill="#111827">SecurityFilterChain — 요청이 거쳐 가는 필터 순서와 SecurityConfig의 관계</text>
+  <text x="30" y="56" font-size="12" fill="#6b7280">이 프로젝트의 SecurityConfig 기준 / 회색 점선 박스 = 비활성 필터 / 왼쪽 화살표 = 그 필터에서 응답이 끝나는 분기</text>
+
+  <!-- ===== 왼쪽: 요청 ===== -->
+  <rect x="28" y="132" width="186" height="58" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="121" y="156" font-size="13" font-weight="bold" text-anchor="middle" fill="#1d4ed8">HTTP 요청</text>
+  <text x="121" y="176" font-size="10.5" text-anchor="middle" fill="#475569">GET /mypage · POST /loginProc</text>
+  <line x1="216" y1="161" x2="244" y2="161" stroke="#374151" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- ===== 가운데: 필터 체인 ===== -->
+  <rect x="232" y="100" width="344" height="482" rx="12" fill="#f8fafc" stroke="#0ea5e9" stroke-width="2.5"/>
+  <text x="246" y="122" font-size="12.5" font-weight="bold" fill="#0369a1">SecurityFilterChain — 서블릿 Filter 영역</text>
+
+  <rect x="248" y="132" width="312" height="58" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="262" y="156" font-size="12" font-weight="bold" fill="#0369a1">① SecurityContextHolderFilter</text>
+  <text x="262" y="176" font-size="10.5" fill="#475569">세션에 저장된 로그인 정보를 꺼내 담아둔다</text>
+  <line x1="404" y1="192" x2="404" y2="200" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="248" y="202" width="312" height="58" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7,5"/>
+  <text x="262" y="226" font-size="12" font-weight="bold" fill="#94a3b8">② CsrfFilter — 비활성(disable)</text>
+  <text x="262" y="246" font-size="10.5" fill="#94a3b8">csrf().disable() 이라 검사 없이 그냥 지나간다</text>
+  <line x1="404" y1="262" x2="404" y2="270" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="248" y="272" width="312" height="58" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="262" y="296" font-size="12" font-weight="bold" fill="#b45309">③ LogoutFilter</text>
+  <text x="262" y="316" font-size="10.5" fill="#475569">POST /logout 이면 여기서 처리하고 끝낸다</text>
+  <line x1="404" y1="332" x2="404" y2="340" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="248" y="342" width="312" height="78" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="262" y="366" font-size="12" font-weight="bold" fill="#15803d">④ UsernamePasswordAuthenticationFilter</text>
+  <text x="262" y="386" font-size="10.5" fill="#475569">POST /loginProc 일 때만 동작 — 로그인 처리 담당</text>
+  <text x="262" y="405" font-size="10.5" fill="#475569">그 외 URL이면 아무것도 안 하고 통과시킨다</text>
+  <line x1="404" y1="422" x2="404" y2="430" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="248" y="432" width="312" height="58" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="262" y="456" font-size="12" font-weight="bold" fill="#6d28d9">⑤ ExceptionTranslationFilter</text>
+  <text x="262" y="476" font-size="10.5" fill="#475569">아래에서 터진 인증·인가 예외를 받아서 처리한다</text>
+  <line x1="404" y1="492" x2="404" y2="500" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="248" y="502" width="312" height="58" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+  <text x="262" y="526" font-size="12" font-weight="bold" fill="#be123c">⑥ AuthorizationFilter — 권한 판정</text>
+  <text x="262" y="546" font-size="10.5" fill="#475569">이 URL을 통과시킬지 여기서 최종 판단한다</text>
+
+  <line x1="404" y1="562" x2="404" y2="590" stroke="#374151" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- ===== 아래: Spring MVC ===== -->
+  <rect x="248" y="596" width="312" height="54" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="404" y="620" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#6d28d9">DispatcherServlet</text>
+  <text x="404" y="639" font-size="10.5" text-anchor="middle" fill="#475569">여기서부터 Spring MVC 영역</text>
+  <line x1="404" y1="652" x2="404" y2="660" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="248" y="664" width="312" height="54" rx="9" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="404" y="688" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#c2410c">Controller</text>
+  <text x="404" y="707" font-size="10.5" text-anchor="middle" fill="#475569">UserController 등 — 우리가 만든 코드</text>
+
+  <!-- ===== 왼쪽 분기: 여기서 응답이 끝난다 ===== -->
+  <line x1="246" y1="301" x2="218" y2="301" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowAmber)"/>
+  <rect x="28" y="262" width="186" height="76" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="40" y="282" font-size="10.5" font-weight="bold" fill="#b45309">POST /logout 이면</text>
+  <text x="40" y="299" font-size="10" fill="#475569">세션 무효화 후</text>
+  <text x="40" y="315" font-size="10" fill="#475569">logoutSuccessUrl("/") 로 이동</text>
+  <text x="40" y="331" font-size="10" font-weight="bold" fill="#b45309">아래 필터로 안 내려감</text>
+
+  <line x1="246" y1="381" x2="218" y2="381" stroke="#16a34a" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowGreen)"/>
+  <rect x="28" y="350" width="186" height="134" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="40" y="370" font-size="10.5" font-weight="bold" fill="#15803d">POST /loginProc 에서만</text>
+  <text x="40" y="389" font-size="10" fill="#475569">① CustomUserDetailsService</text>
+  <text x="40" y="404" font-size="10" fill="#475569">　 .loadUserByUsername()</text>
+  <text x="40" y="421" font-size="10" fill="#475569">② BCrypt 비밀번호 비교</text>
+  <text x="40" y="437" font-size="10" fill="#475569">③ 세션에 인증 정보 저장</text>
+  <text x="40" y="453" font-size="10" fill="#475569">④ defaultSuccessUrl("/") 이동</text>
+  <text x="40" y="472" font-size="10" font-weight="bold" fill="#15803d">여기서 응답 종료</text>
+
+  <!-- ===== 오른쪽: SecurityConfig DSL 말풍선 ===== -->
+  <text x="596" y="122" font-size="12.5" font-weight="bold" fill="#334155">SecurityConfig 의 어떤 DSL이 만드나</text>
+
+  <line x1="562" y1="161" x2="592" y2="161" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <rect x="596" y="132" width="254" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="608" y="152" font-size="11" font-weight="bold" fill="#334155">기본 필터 (DSL 설정 없음)</text>
+  <text x="608" y="169" font-size="10" fill="#6b7280">세션의 인증 정보를 꺼내</text>
+  <text x="608" y="184" font-size="10" fill="#6b7280">SecurityContextHolder 에 담는다</text>
+
+  <line x1="562" y1="231" x2="592" y2="231" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <rect x="596" y="202" width="254" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="608" y="222" font-size="11" font-weight="bold" fill="#334155">http.csrf(...)</text>
+  <text x="608" y="239" font-size="10" fill="#6b7280">auth -&gt; auth.disable()</text>
+  <text x="608" y="254" font-size="10" fill="#6b7280">학습용으로 꺼둔 상태 (실무는 켠다)</text>
+
+  <line x1="562" y1="301" x2="592" y2="301" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <rect x="596" y="272" width="254" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="608" y="292" font-size="11" font-weight="bold" fill="#334155">http.logout(...)</text>
+  <text x="608" y="309" font-size="10" fill="#6b7280">logoutUrl("/logout")</text>
+  <text x="608" y="324" font-size="10" fill="#6b7280">logoutSuccessUrl("/")</text>
+
+  <line x1="562" y1="381" x2="592" y2="381" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <rect x="596" y="342" width="254" height="78" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="608" y="362" font-size="11" font-weight="bold" fill="#334155">http.formLogin(...)</text>
+  <text x="608" y="379" font-size="10" fill="#6b7280">loginPage("/login") — 폼 페이지</text>
+  <text x="608" y="394" font-size="10" fill="#6b7280">loginProcessingUrl("/loginProc")</text>
+  <text x="608" y="410" font-size="10" fill="#6b7280">defaultSuccessUrl("/") · failureUrl(...)</text>
+
+  <line x1="562" y1="461" x2="592" y2="461" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <rect x="596" y="432" width="254" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="608" y="452" font-size="11" font-weight="bold" fill="#334155">DSL 없음 — 자동 등록</text>
+  <text x="608" y="469" font-size="10" fill="#6b7280">인증 안 됨 → loginPage("/login") 로</text>
+  <text x="608" y="484" font-size="10" fill="#6b7280">권한 부족 → 403 Forbidden</text>
+
+  <line x1="562" y1="531" x2="592" y2="531" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <rect x="596" y="502" width="254" height="78" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="608" y="522" font-size="11" font-weight="bold" fill="#334155">http.authorizeHttpRequests(...)</text>
+  <text x="608" y="539" font-size="10" fill="#6b7280">"/", "/login", "/signup" → permitAll()</text>
+  <text x="608" y="554" font-size="10" fill="#6b7280">"/admin" → hasAuthority("ADMIN")</text>
+  <text x="608" y="570" font-size="10" fill="#6b7280">"/mypage" → hasAnyAuthority(ADMIN, USER)</text>
+
+  <!-- 하단 설명 -->
+  <text x="30" y="748" font-size="12.5" fill="#6b7280">※ 필터의 순서는 Spring Security가 정한다. SecurityConfig의 DSL은 "어떤 필터를 어떤 설정으로 끼워 넣을지"를 고르는 것뿐이다.</text>
+  <text x="30" y="770" font-size="12.5" fill="#6b7280">※ ③·④ 는 자기 URL(POST /logout, POST /loginProc)에서만 동작하고 그 자리에서 리다이렉트로 응답을 끝낸다.</text>
+  <text x="30" y="790" font-size="12.5" fill="#6b7280">　 그래서 이 두 URL에는 Controller가 필요 없다. 반대로 GET /login(로그인 폼)은 우리가 Controller로 만들어야 한다.</text>
+</svg>

@@ -71,6 +71,12 @@ public class CommunityService {
 | `SUPPORTS` | 트랜잭션 있으면 참여, 없으면 없이 실행 |
 | `NEVER` | 트랜잭션 있으면 예외 발생 |
 
+전파 옵션이 헷갈리는 이유는 결국 **"롤백되는 경계가 어디까지인가"** 하나다. `REQUIRED`·`REQUIRES_NEW`, 그리고 뒤에 나올 자기 호출까지 경계로만 그려보면 이렇다.
+
+![트랜잭션 전파와 자기 호출 — REQUIRED / REQUIRES_NEW / this 호출의 트랜잭션 경계 비교](spring_ssr_images/transaction-propagation-selfcall.svg)
+
+A는 경계가 하나라서 B의 예외에 A까지 통째로 롤백되고, B는 안쪽에 별도 경계가 생겨 그 안만 롤백된다. C는 다음 절에서 이어 본다.
+
 ```java
 // 실무 예시: 로그 저장은 실패해도 메인 로직에 영향 없게
 @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -109,6 +115,8 @@ public class CommunityService {
 > "`REQUIRES_NEW`로 **별도 트랜잭션을 새로 분리**"하는 부분이다.
 > 즉 별도 트랜잭션으로 떨어지길 기대했지만 바깥 트랜잭션에 묶여버린다.
 > (바깥 메서드에 `@Transactional`이 아예 없다면 그때는 정말 트랜잭션 없이 실행된다.)
+
+앞 그림의 **C 패널**이 정확히 이 상황이다. `Controller → 프록시 → createCommunity()` 는 실선(프록시 경유)이라 경계가 열리지만, `this.sendNotification()` 은 빨강 점선으로 프록시를 건너뛰기 때문에 **새 경계가 그어지지 않고** 바깥 경계 안에서 실행된다.
 
 **해결:** 별도 Service 클래스로 분리 후 주입받아 호출.
 

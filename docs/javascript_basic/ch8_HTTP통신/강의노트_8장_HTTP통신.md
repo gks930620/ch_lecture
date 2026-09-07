@@ -874,6 +874,13 @@ app.use((req, res, next) => {
 
 ---
 
+## 🧪 실습 파일
+
+소스 폴더 `javascript_basic/ch8_HTTP통신/`에서 직접 열어보며 실습하세요.
+- `part01_HTTP실습_Storage와FetchAPI.html` — 8.5~8.8, 8.10~8.12 (LocalStorage·SessionStorage·쿠키, Fetch로 GET/POST/PUT/DELETE, 상태 코드 확인, 저장소 비교)
+
+---
+
 ## 🎯 강의 진행 팁
 
 ### 1-2교시: HTTP 기초 (2시간)

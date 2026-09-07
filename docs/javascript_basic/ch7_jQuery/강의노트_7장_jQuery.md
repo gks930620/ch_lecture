@@ -9,7 +9,7 @@ title: 강의노트_7장_jQuery
 - **소요 시간**: 약 6-8시간
 - **난이도**: ⭐⭐ 초급~중급
 - **선수 지식**: HTML, CSS, JavaScript 기초
-- **학습 목표**: jQuery를 사용하여 DOM 조작과 이벤트 처리를 쉽게 구현할 수 있다.
+- **학습 목표**: jQuery로 DOM 조작·이벤트 처리·간단한 AJAX 통신을 구현할 수 있다.
 
 ---
 
@@ -594,8 +594,8 @@ $('.box').removeClass();  // 모든 클래스 제거
 // 있으면 제거, 없으면 추가
 $('.box').toggleClass('active');
 
-// 클릭할 때마다 토글
-$('.btn').click(function() {
+// 클릭할 때마다 토글 (이벤트는 7.9에서 자세히)
+$('.btn').on('click', function() {
     $(this).toggleClass('active');
 });
 ```
@@ -606,6 +606,317 @@ if ($('.box').hasClass('active')) {
     console.log('active 클래스가 있습니다');
 }
 ```
+
+---
+
+## 📚 7.9 이벤트 핸들링
+
+### 강의 포인트
+- 이벤트 등록은 **`.on()` 하나로 통일**한다 (요즘 방식)
+- `.click()`, `.change()` 같은 shorthand는 **jQuery 3.3부터 deprecated** — 새로 쓰진 않지만 옛 코드에서 읽을 줄은 알아야 함
+- `$(this)`는 "이벤트가 발생한 그 요소"
+- **이벤트 위임**은 나중에 추가된 요소까지 처리하는 방법 (5장 5.10의 jQuery 버전)
+
+### 1. on() - 기본 사용법
+
+```javascript
+// 형태: $(선택자).on('이벤트이름', 실행할 함수)
+$('#saveBtn').on('click', function () {
+    console.log('저장 버튼 클릭!');
+});
+
+// 이벤트 객체(e)를 받을 수 있다
+$('#demo-form').on('submit', function (e) {
+    e.preventDefault();              // 폼 기본 제출(새로고침) 막기
+    console.log($('#username').val());
+});
+
+// $(this) - 이벤트가 발생한 요소
+$('.demo-item').on('click', function () {
+    $(this).toggleClass('active');
+});
+
+// 여러 이벤트를 한 번에
+$('input').on('focus blur', function (e) {
+    console.log(e.type);             // "focus" 또는 "blur"
+});
+```
+
+### 2. off() - 이벤트 제거
+
+```javascript
+function testClick() {
+    console.log('테스트 버튼 클릭됨!');
+}
+
+$('#test-btn').on('click', testClick);     // 연결
+$('#test-btn').off('click', testClick);    // 이 핸들러만 제거
+$('#test-btn').off('click');               // click 이벤트 전부 제거
+$('#test-btn').off();                      // 모든 이벤트 제거
+```
+
+> 💡 특정 핸들러만 떼어내려면 **익명 함수가 아니라 이름 있는 함수**로 등록해야 합니다.
+
+### 3. 옛날 방식 - shorthand 메소드 (읽을 줄만 알면 됨)
+
+jQuery는 이벤트마다 전용 메소드를 따로 제공했습니다. 하지만 **jQuery 3.3부터 deprecated**(사용 자제)로 표시되었습니다.
+실습 파일과 인터넷의 옛 코드에는 아직 이 형태가 많으니 **읽을 수는 있어야 합니다.**
+
+| 옛날 방식 (deprecated) | 요즘 방식 |
+|---|---|
+| `$('.btn').click(fn)` | `$('.btn').on('click', fn)` |
+| `$('.item').dblclick(fn)` | `$('.item').on('dblclick', fn)` |
+| `$('input').focus(fn)` | `$('input').on('focus', fn)` |
+| `$('input').blur(fn)` | `$('input').on('blur', fn)` |
+| `$('input').keyup(fn)` | `$('input').on('keyup', fn)` |
+| `$('select').change(fn)` | `$('select').on('change', fn)` |
+| `$('form').submit(fn)` | `$('form').on('submit', fn)` |
+
+```javascript
+// 옛날 코드에서는 이렇게 보인다
+$('#country').change(function () {
+    console.log($(this).val());
+});
+
+// 지금 새로 쓴다면 이렇게
+$('#country').on('change', function () {
+    console.log($(this).val());
+});
+```
+
+`.hover()`는 마우스 진입/이탈 두 개를 한 번에 다는 단축 메소드로, 옛 코드에 특히 자주 보입니다.
+
+```javascript
+// 옛날 코드
+$('#hover-demo').hover(
+    function () { $(this).addClass('highlight'); },    // 마우스 올릴 때
+    function () { $(this).removeClass('highlight'); }  // 마우스 벗어날 때
+);
+
+// on()으로 쓰면
+$('#hover-demo').on('mouseenter', function () {
+    $(this).addClass('highlight');
+});
+$('#hover-demo').on('mouseleave', function () {
+    $(this).removeClass('highlight');
+});
+```
+
+> 더 옛날 코드에서는 `.bind()` / `.delegate()`도 보입니다. jQuery 3.0에서 deprecated 되었고,
+> 지금은 전부 `.on()` 하나로 대체됩니다.
+
+### 4. 이벤트 위임 (Event Delegation) ⭐
+
+**문제 상황**: 이벤트를 등록하는 시점에 화면에 없던 요소에는 이벤트가 걸리지 않습니다.
+
+```javascript
+// ❌ 지금 존재하는 li에만 이벤트가 걸린다
+$('#todoList li').on('click', function () {
+    $(this).toggleClass('done');
+});
+
+// 나중에 추가한 항목은 클릭해도 아무 반응이 없다
+$('#todoList').append('<li>새 할 일</li>');
+```
+
+**해결**: 계속 존재하는 **부모**에 이벤트를 걸고, 실제 대상은 **자식 선택자**로 지정합니다.
+
+```javascript
+// ✅ $(부모).on('이벤트', '자식선택자', 함수)
+$('#todoList').on('click', 'li', function () {
+    $(this).toggleClass('done');     // $(this)는 클릭된 li
+});
+
+// 이제 나중에 추가해도 잘 동작한다
+$('#todoList').append('<li>새 할 일</li>');
+```
+
+**왜 되나?** 클릭은 `li` → `ul` → `body` 순서로 **버블링**(5장 5.9)되므로, 부모인 `#todoList`에서
+"방금 클릭된 게 `li`였나?"를 확인할 수 있기 때문입니다. 5장에서 배운 순수 JS 이벤트 위임(5.10)과 원리가 같습니다.
+
+```javascript
+// Vanilla JS (5.10) - e.target을 직접 확인해야 한다
+document.getElementById('todoList').addEventListener('click', function (e) {
+    if (e.target.tagName === 'LI') {
+        e.target.classList.toggle('done');
+    }
+});
+
+// jQuery - 자식 선택자를 인자로 넘기면 그 확인을 대신 해 준다
+$('#todoList').on('click', 'li', function () {
+    $(this).toggleClass('done');
+});
+```
+
+삭제 버튼처럼 클릭한 요소와 처리할 요소가 다를 때는 `closest()`로 올라가면 됩니다.
+
+```javascript
+$('#todoList').on('click', '.delete-btn', function () {
+    $(this).closest('li').remove();   // 버튼이 속한 li를 통째로 삭제
+});
+```
+
+**이벤트 위임의 장점**
+1. 동적으로 추가된 요소에도 자동으로 적용된다
+2. 항목이 100개여도 이벤트 핸들러는 **1개** (메모리 절약)
+
+---
+
+## 📚 7.10 효과와 애니메이션
+
+### 강의 포인트
+- jQuery는 애니메이션을 메소드 한 줄로 제공한다
+- 속도 인자: `'slow'`(600ms) / `'fast'`(200ms) / 숫자(밀리초)
+- 콜백은 "애니메이션이 끝난 뒤" 실행된다
+- 단순한 효과라면 CSS transition이 더 낫다
+
+### 1. show / hide / toggle
+
+```javascript
+$('#demo-box').hide();          // 즉시 숨김 (display: none)
+$('#demo-box').show('slow');    // 600ms 동안 서서히 나타남
+$('#demo-box').toggle(400);     // 숨겨져 있으면 보이고, 보이면 숨김
+```
+
+### 2. fadeIn / fadeOut - 투명도
+
+```javascript
+$('#msg').fadeIn(300);          // 서서히 나타남
+$('#msg').fadeOut('fast');      // 서서히 사라짐
+$('#msg').fadeToggle();         // 토글
+$('#msg').fadeTo(300, 0.5);     // 투명도 0.5까지만 (자리는 유지)
+```
+
+### 3. slideUp / slideDown - 높이
+
+```javascript
+$('#menu').slideDown(300);      // 위에서 아래로 펼쳐짐
+$('#menu').slideUp();           // 접힘
+$('#menu').slideToggle('slow'); // 아코디언 메뉴에 자주 사용
+```
+
+### 4. animate() - CSS 값을 직접 애니메이션
+
+```javascript
+$('#demo-box').animate({
+    width: '300px',
+    opacity: 0.5,
+    marginLeft: '50px'          // CSS 속성명은 camelCase로 (margin-left ❌)
+}, 500);
+```
+
+> ⚠️ `animate()`는 **숫자로 표현되는 값**만 다룰 수 있습니다. `background-color` 같은 색상은
+> 기본 jQuery로는 애니메이션되지 않습니다 (CSS transition이나 별도 플러그인이 필요).
+
+### 5. 콜백과 체이닝
+
+```javascript
+// 콜백 - 애니메이션이 끝난 뒤 실행된다
+$('#demo-box').fadeOut(300, function () {
+    $(this).text('내용을 교체했습니다').fadeIn(300);
+});
+
+// 체이닝 - 효과는 큐에 쌓여 순서대로 실행된다
+$('#demo-box')
+    .slideUp(300)
+    .slideDown(300)
+    .fadeTo(200, 0.5);
+
+// stop() - 진행 중인 애니메이션 중단 (호버를 빠르게 반복할 때 밀리는 현상 방지)
+$('#demo-box').stop().fadeIn(200);
+```
+
+> 💡 **CSS transition과 어떻게 고르나?** 호버 시 색·크기 변화처럼 단순한 상태 전환은 **CSS transition**(2장 2.10)이
+> 성능도 코드도 유리하고, 순서대로 이어지는 동작이나 "끝난 뒤 무언가 하기"(콜백)가 필요하면 jQuery 효과가 편합니다.
+
+---
+
+## 📚 7.11 AJAX - 서버와 데이터 주고받기
+
+> ⚠️ **먼저 알아둘 것**
+> 이 절에서는 **"페이지를 새로고침하지 않고 서버에 요청해서 데이터를 받아온다"** 정도로만 이해하면 됩니다.
+> HTTP 메서드(GET/POST), 상태 코드(200/404), CORS 같은 내용은 **바로 다음 장인
+> [8장 HTTP 통신](../ch8_HTTP통신/강의노트_8장_HTTP통신.md)**에서 제대로 배웁니다. 지금은 문법에만 집중하세요.
+
+### 강의 포인트
+- AJAX = 화면 전체를 다시 그리지 않고 필요한 데이터만 받아오는 방식
+- `$.ajax()`가 원형이고, `$.get()` / `$.post()`는 자주 쓰는 형태의 단축 버전
+- 응답 처리는 `success`/`error` 옵션 또는 `.done()`/`.fail()` 체이닝
+- 새로 짜는 코드는 `fetch`(6장), jQuery AJAX는 옛 코드를 읽기 위해
+
+### 1. $.ajax() - 원형
+
+```javascript
+$.ajax({
+    url: 'https://jsonplaceholder.typicode.com/posts/1',
+    method: 'GET',              // 'POST', 'PUT', 'DELETE'도 가능
+    dataType: 'json',           // 응답을 JSON으로 파싱해서 넘겨줌
+    success: function (data) {  // 요청이 성공했을 때
+        console.log('제목:', data.title);
+    },
+    error: function (xhr, status, error) {   // 실패했을 때
+        console.log('에러:', error);
+    }
+});
+```
+
+### 2. $.get() / $.post() - 단축 버전
+
+```javascript
+// GET - 데이터 가져오기
+$.get('https://jsonplaceholder.typicode.com/posts/1', function (data) {
+    console.log(data.title);
+});
+
+// POST - 데이터 보내기 (두 번째 인자가 보낼 데이터)
+$.post('https://jsonplaceholder.typicode.com/posts', {
+    title: '새 게시글',
+    body: '게시글 내용입니다.',
+    userId: 1
+}, function (response) {
+    console.log('생성된 id:', response.id);
+});
+```
+
+### 3. done() / fail() / always() - 체이닝 방식
+
+`$.ajax()`, `$.get()`, `$.post()`는 모두 요청 객체를 **반환**하므로, 콜백을 옵션으로 넣는 대신
+Promise(6장 6.4)처럼 이어 붙일 수 있습니다.
+
+```javascript
+$.get('https://jsonplaceholder.typicode.com/posts/1')
+    .done(function (data) {           // 성공했을 때
+        $('#ajax-result').text(data.title);
+    })
+    .fail(function () {               // 실패했을 때
+        $('#ajax-result').text('불러오기에 실패했습니다.');
+    })
+    .always(function () {             // 성공이든 실패든 마지막에
+        $('#loading').hide();
+    });
+```
+
+| 방식 | 언제 쓰나 |
+|---|---|
+| `success` / `error` 옵션 | 옛 코드에서 가장 많이 보이는 형태 |
+| `.done()` / `.fail()` / `.always()` | 콜백이 여러 개거나 요청을 함수로 분리할 때 읽기 좋음 |
+
+### 4. fetch와 비교 (6장에서 배운 것)
+
+```javascript
+// 요즘 방식 - fetch (6장 6.9). 브라우저 기본 기능이라 라이브러리가 필요 없다
+fetch('https://jsonplaceholder.typicode.com/posts/1')
+    .then(function (response) { return response.json(); })
+    .then(function (data) { console.log(data.title); });
+
+// 옛 코드 - jQuery AJAX. JSON 파싱까지 알아서 해 준다
+$.get('https://jsonplaceholder.typicode.com/posts/1', function (data) {
+    console.log(data.title);
+});
+```
+
+> **정리**: 새로 만드는 프로젝트는 `fetch`(또는 axios)를 쓰고, `$.ajax`는 **기존 코드를 읽고 고치기 위해** 배웁니다.
+> 이미 jQuery가 들어가 있는 프로젝트라면 `$.ajax`를 그대로 쓰는 것도 괜찮습니다.
 
 ---
 
@@ -645,7 +956,7 @@ document.querySelector('.btn').addEventListener('click', function() {
 });
 
 // jQuery
-$('.btn').click(function() {
+$('.btn').on('click', function() {
     alert('클릭!');
 });
 ```
@@ -768,30 +1079,42 @@ if ($('#box').length) {
 - CDN 설정
 - $ 기호
 - $(document).ready()
+- **실습**: `part01_jQuery소개와기본사용법.html`
 
 ### 2교시: 선택자 (1.5시간)
 - 기본 선택자
 - 필터 선택자
-- **실습**: 선택자 테스트
+- **실습**: `part02_선택자와DOM조작.html` — 선택자 테스트
 
 ### 3교시: DOM 조작 (2시간)
 - text(), html(), val()
 - append(), remove()
 - attr(), addClass()
-- **실습**: 할 일 목록 만들기
+- **실습**: `part02_선택자와DOM조작.html` — 할 일 목록 만들기
 
-### 4교시: 종합 실습 (1.5시간)
-- 실전 프로젝트
+### 4교시: 이벤트와 효과 (1.5시간)
+- on() / off(), $(this), preventDefault()
+- 옛날 shorthand 읽기 (click, change, hover)
+- 이벤트 위임 (동적 요소)
+- show/hide, fade, slide, animate
+- **실습**: `part03_이벤트와AJAX.html` — 이벤트·폼 이벤트 데모
+
+### 5교시: AJAX와 종합 실습 (1.5시간)
+- $.ajax / $.get / $.post, .done().fail()
+- fetch와의 차이 (6장 복습)
+- **실습**: `part03_이벤트와AJAX.html` — 공개 API 호출
 - 디버깅 연습
 
 ---
 
-## 🎓 이벤트와 AJAX (실습: part03_이벤트와AJAX.html)
+## 🧪 실습 파일
 
-이 강의노트는 선택자·DOM 조작까지 다룹니다. 아래 주제는 **실습 파일 `part03_이벤트와AJAX.html`에서 직접 코드로 다룹니다.**
-1. **이벤트 핸들링** (click, hover, on/off, 폼 이벤트)
-2. **효과와 애니메이션** (fadeIn, slideDown)
-3. **AJAX** ($.ajax, $.get, $.post)
+소스 폴더 `javascript_basic/ch7_jQuery/`에서 직접 열어보며 실습하세요.
+- `part01_jQuery소개와기본사용법.html` — 7.1~7.5 (CDN 로드, `$` 기호, ready, 기본 선택자, hide/show/toggle 맛보기)
+- `part02_선택자와DOM조작.html` — 7.5~7.8 (선택자 총정리, 계층 선택자, text/html/val, 요소 추가·삭제, 속성 조작)
+- `part03_이벤트와AJAX.html` — 7.9~7.11 (이벤트, on/off, 폼 이벤트, $.ajax/$.get/$.post로 공개 API 호출)
+
+> 💡 실습 파일은 학습 편의를 위해 옛날 shorthand(`.click()`, `.change()` 등)로 쓰인 부분이 있습니다.
+> 7.9에서 배운 대로 **읽을 때는 그대로 이해하고, 새로 쓸 때는 `.on()`으로** 바꿔 써 보세요.
 
 **7장 jQuery를 완료했습니다! 💎**
-

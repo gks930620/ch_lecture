@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 750" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#374151"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#dc2626"/>
+    </marker>
+    <pattern id="hatchRed" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#fef2f2"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#fca5a5" stroke-width="3"/>
+    </pattern>
+  </defs>
+
+  <rect width="880" height="750" fill="#ffffff"/>
+
+  <text x="30" y="34" font-size="20" font-weight="bold" fill="#111827">트랜잭션 전파와 자기 호출 — 경계가 어디에 그어지는가</text>
+  <text x="30" y="56" font-size="12" fill="#6b7280">보라 점선 = 트랜잭션 경계 / 빨강 빗금 = 롤백되는 범위 / 빨강 점선 화살표 = 프록시를 거치지 않는 호출</text>
+
+  <!-- ===== A. REQUIRED ===== -->
+  <rect x="28" y="70" width="822" height="170" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="44" y="94" font-size="14.5" font-weight="bold" fill="#334155">A. REQUIRED (기본값) — A와 B가 하나의 트랜잭션으로 묶인다</text>
+
+  <rect x="56" y="106" width="520" height="118" rx="10" fill="url(#hatchRed)" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="9,6"/>
+  <text x="70" y="128" font-size="12" font-weight="bold" fill="#b91c1c">트랜잭션 경계 1개 — 통째로 롤백</text>
+
+  <rect x="76" y="140" width="216" height="68" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="184" y="164" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#1d4ed8">Service A</text>
+  <text x="184" y="183" font-size="11.5" text-anchor="middle" fill="#475569">createCommunity()</text>
+  <text x="184" y="200" font-size="11" text-anchor="middle" fill="#475569">게시글 INSERT</text>
+
+  <rect x="340" y="140" width="216" height="68" rx="8" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+  <text x="448" y="164" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#b91c1c">Service B</text>
+  <text x="448" y="183" font-size="11.5" text-anchor="middle" fill="#475569">saveLog()  @Transactional</text>
+  <text x="448" y="200" font-size="11" font-weight="bold" text-anchor="middle" fill="#b91c1c">예외 발생</text>
+
+  <line x1="292" y1="174" x2="334" y2="174" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="313" y="166" font-size="10.5" text-anchor="middle" fill="#111827">호출</text>
+
+  <rect x="596" y="106" width="254" height="118" rx="9" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="612" y="130" font-size="13" font-weight="bold" fill="#b91c1c">결과 — 전체 롤백</text>
+  <text x="612" y="152" font-size="11.5" fill="#475569">B의 예외가 A까지 전파되어</text>
+  <text x="612" y="170" font-size="11.5" fill="#475569">A가 저장한 게시글도 취소된다.</text>
+  <text x="612" y="196" font-size="11.5" fill="#6b7280">B는 새 트랜잭션을 만들지 않고</text>
+  <text x="612" y="213" font-size="11.5" fill="#6b7280">A의 트랜잭션에 참여만 한다.</text>
+
+  <!-- ===== B. REQUIRES_NEW ===== -->
+  <rect x="28" y="254" width="822" height="196" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="44" y="278" font-size="14.5" font-weight="bold" fill="#334155">B. REQUIRES_NEW — B만 별도 트랜잭션으로 떨어져 나간다</text>
+
+  <rect x="56" y="290" width="520" height="142" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="9,6"/>
+  <text x="70" y="312" font-size="12" font-weight="bold" fill="#6d28d9">바깥 트랜잭션 (A) — B 실행 동안 일시 중단(suspend)</text>
+
+  <rect x="76" y="324" width="196" height="94" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="174" y="352" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#1d4ed8">Service A</text>
+  <text x="174" y="371" font-size="11.5" text-anchor="middle" fill="#475569">createCommunity()</text>
+  <text x="174" y="390" font-size="11" text-anchor="middle" fill="#475569">게시글 INSERT</text>
+  <text x="174" y="409" font-size="11" font-weight="bold" text-anchor="middle" fill="#047857">→ 정상 커밋</text>
+
+  <rect x="300" y="310" width="258" height="112" rx="9" fill="url(#hatchRed)" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="9,6"/>
+  <text x="312" y="330" font-size="11.5" font-weight="bold" fill="#b91c1c">새 트랜잭션 (독립) — 이쪽만 롤백</text>
+
+  <rect x="312" y="340" width="234" height="70" rx="8" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+  <text x="429" y="364" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#b91c1c">Service B</text>
+  <text x="429" y="383" font-size="11.5" text-anchor="middle" fill="#475569">saveLog()  REQUIRES_NEW</text>
+  <text x="429" y="401" font-size="11" font-weight="bold" text-anchor="middle" fill="#b91c1c">예외 발생</text>
+
+  <line x1="274" y1="371" x2="306" y2="371" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="596" y="290" width="254" height="142" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="612" y="314" font-size="13" font-weight="bold" fill="#6d28d9">결과 — 안쪽만 롤백</text>
+  <text x="612" y="336" font-size="11.5" fill="#475569">B의 로그 저장만 취소되고</text>
+  <text x="612" y="354" font-size="11.5" fill="#475569">A의 게시글은 그대로 커밋된다.</text>
+  <text x="612" y="380" font-size="11.5" fill="#b91c1c">단, 호출한 A가 B의 예외를</text>
+  <text x="612" y="397" font-size="11.5" fill="#b91c1c">try-catch로 잡아야 한다.</text>
+  <text x="612" y="418" font-size="11" fill="#6b7280">안 잡으면 A까지 롤백된다.</text>
+
+  <!-- ===== C. 자기 호출 ===== -->
+  <rect x="28" y="464" width="822" height="216" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="44" y="488" font-size="14.5" font-weight="bold" fill="#334155">C. 자기 호출 — this.메서드() 는 프록시를 건너뛴다 (새 경계가 안 생긴다)</text>
+
+  <rect x="56" y="550" width="104" height="58" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="108" y="576" font-size="12" font-weight="bold" text-anchor="middle" fill="#1d4ed8">Controller</text>
+  <text x="108" y="594" font-size="10.5" text-anchor="middle" fill="#475569">호출</text>
+
+  <line x1="160" y1="579" x2="190" y2="579" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="194" y="530" width="150" height="100" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="269" y="554" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#6d28d9">프록시</text>
+  <text x="269" y="574" font-size="11" text-anchor="middle" fill="#475569">@Transactional 보고</text>
+  <text x="269" y="592" font-size="11" text-anchor="middle" fill="#475569">트랜잭션 시작</text>
+  <text x="269" y="612" font-size="10.5" text-anchor="middle" fill="#6d28d9">→ 커밋 / 롤백</text>
+
+  <line x1="344" y1="580" x2="414" y2="580" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="396" y="504" width="280" height="160" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="536" y="526" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#c2410c">실제 객체 CommunityService</text>
+
+  <rect x="408" y="534" width="240" height="118" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="418" y="552" font-size="10.5" font-weight="bold" fill="#6d28d9">바깥 트랜잭션 경계 (하나뿐)</text>
+
+  <rect x="418" y="560" width="220" height="40" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.6"/>
+  <text x="528" y="576" font-size="11" text-anchor="middle" fill="#7c2d12">@Transactional</text>
+  <text x="528" y="592" font-size="11" text-anchor="middle" fill="#7c2d12">createCommunity()</text>
+
+  <rect x="418" y="608" width="220" height="40" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.6"/>
+  <text x="528" y="624" font-size="11" text-anchor="middle" fill="#7c2d12">@Transactional(REQUIRES_NEW)</text>
+  <text x="528" y="640" font-size="11" text-anchor="middle" fill="#7c2d12">sendNotification()</text>
+
+  <polyline points="638,584 660,584 660,628 642,628" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="7,5" marker-end="url(#arrowRed)"/>
+
+  <text x="690" y="546" font-size="11.5" font-weight="bold" fill="#dc2626">this.sendNotification()</text>
+  <text x="690" y="566" font-size="10.5" fill="#dc2626">= 프록시 우회 (건너뜀)</text>
+  <text x="690" y="592" font-size="10.5" font-weight="bold" fill="#b91c1c">→ REQUIRES_NEW 무시</text>
+  <text x="690" y="610" font-size="10.5" fill="#6b7280">새 경계가 생기지 않고</text>
+  <text x="690" y="627" font-size="10.5" fill="#6b7280">바깥 경계 안에서 실행된다</text>
+
+  <!-- 하단 설명 -->
+  <text x="30" y="706" font-size="12.5" fill="#6b7280">※ C — 트랜잭션이 아예 없는 게 아니다. sendNotification() 의 코드는 바깥 트랜잭션 안에서 그대로 실행된다.</text>
+  <text x="30" y="728" font-size="12.5" fill="#6b7280">　 무시되는 건 'REQUIRES_NEW 로 새 경계를 만드는' 부분뿐이다. 해결책 — 별도 Service 클래스로 분리해 주입받아 호출한다.</text>
+</svg>

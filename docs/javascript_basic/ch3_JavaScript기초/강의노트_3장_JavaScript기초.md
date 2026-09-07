@@ -1096,6 +1096,17 @@ console.log(loaded.theme);  // "dark"
 
 ---
 
+## 🧪 실습 파일
+
+소스 폴더 `javascript_basic/ch3_JavaScript기초/`에서 직접 열어보며 실습하세요.
+- `part01_JavaScript소개와변수.html` — 3.1~3.2 (스크립트 작성 위치, let·const·var, 명명 규칙)
+- `part02_자료형과연산자.html` — 3.3~3.6 (자료형과 형변환, 산술·비교·논리 연산자)
+- `part03_조건문과반복문.html` — 3.7~3.8 (if·switch, for·while, for...in/of, break·continue)
+- `part04_함수.html` — 3.9~3.10 (선언문·표현식·화살표 함수, 콜백, 고차 함수, IIFE, 계산기 실습)
+- `part05_배열과객체와JSON.html` — 3.11~3.14 (배열 메소드, map·filter·reduce, 객체, JSON, 성적 관리 실습)
+
+---
+
 ## 🎯 강의 진행 팁 (수정)
 
 ### 1교시: JavaScript 소개와 변수 (1.5시간)

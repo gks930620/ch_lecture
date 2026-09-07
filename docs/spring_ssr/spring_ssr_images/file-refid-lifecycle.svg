@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 600" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#374151"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 z" fill="#ca8a04"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="600" fill="#ffffff"/>
+
+  <text x="20" y="30" font-size="19" font-weight="bold" fill="#111827">파일 1건의 refId 라이프사이클 — 업로드부터 스케줄러 정리까지</text>
+  <text x="20" y="50" font-size="11.5" fill="#6b7280">refId = 이 파일이 어느 글에 붙어 있는지. refId=0 이면 "아직(또는 이제) 아무 글에도 안 붙은 상태" = 고아 파일이다.</text>
+
+  <!-- +24h 기준선 -->
+  <line x1="658" y1="90" x2="658" y2="474" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="6,5"/>
+
+  <!-- ===== 레인 밴드 ===== -->
+  <rect x="20" y="96" width="840" height="66" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="20" y="166" width="840" height="66" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="20" y="236" width="840" height="64" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="20" y="304" width="840" height="152" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <text x="32" y="126" font-size="12" font-weight="bold" fill="#334155">브라우저</text>
+  <text x="32" y="143" font-size="9.5" fill="#94a3b8">사용자 화면</text>
+  <text x="32" y="196" font-size="12" font-weight="bold" fill="#334155">서버</text>
+  <text x="32" y="213" font-size="9.5" fill="#94a3b8">Controller · Service</text>
+  <text x="32" y="266" font-size="12" font-weight="bold" fill="#334155">디스크</text>
+  <text x="32" y="283" font-size="9.5" fill="#94a3b8">uploads/ 폴더</text>
+  <text x="32" y="334" font-size="12" font-weight="bold" fill="#334155">DB</text>
+  <text x="32" y="351" font-size="9.5" fill="#94a3b8">file 테이블</text>
+  <text x="32" y="372" font-size="9.5" fill="#94a3b8">refId 값만</text>
+  <text x="32" y="387" font-size="9.5" fill="#94a3b8">바뀐다</text>
+
+  <!-- ===== 브라우저 레인 ===== -->
+  <rect x="136" y="106" width="132" height="48" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="202" y="126" font-size="10" text-anchor="middle" fill="#1d4ed8">에디터에 이미지</text>
+  <text x="202" y="142" font-size="10" text-anchor="middle" fill="#1d4ed8">삽입 (붙여넣기)</text>
+
+  <polyline points="270,130 330,130 330,168" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="300" y="124" font-size="9" text-anchor="middle" fill="#6b7280">업로드 요청</text>
+
+  <rect x="450" y="106" width="156" height="48" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="528" y="126" font-size="10" text-anchor="middle" fill="#1d4ed8">글 등록 / 그냥 이탈 /</text>
+  <text x="528" y="142" font-size="10" text-anchor="middle" fill="#1d4ed8">글 수정 · 삭제</text>
+  <line x1="528" y1="156" x2="528" y2="170" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <text x="716" y="134" font-size="9.5" fill="#94a3b8">사용자 관여 없음</text>
+
+  <!-- ===== 서버 레인 ===== -->
+  <rect x="278" y="172" width="142" height="56" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="288" y="190" font-size="9" fill="#6d28d9">POST /api/files/upload</text>
+  <text x="288" y="205" font-size="9" fill="#475569">UUID 파일명 생성</text>
+  <text x="288" y="220" font-size="9" fill="#475569">→ fileId · url 응답</text>
+
+  <rect x="450" y="172" width="156" height="56" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="460" y="190" font-size="9" fill="#6d28d9">CommunityController</text>
+  <text x="460" y="205" font-size="9" fill="#475569">associate / sync / detach</text>
+  <text x="460" y="220" font-size="9" fill="#475569">→ FileService 가 refId 변경</text>
+
+  <rect x="710" y="172" width="144" height="56" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="720" y="190" font-size="9" fill="#6d28d9">FileCleanupScheduler</text>
+  <text x="720" y="205" font-size="9" fill="#475569">cron = "0 0 4 * * *"</text>
+  <text x="720" y="220" font-size="9" fill="#475569">deleteOrphanFiles()</text>
+
+  <line x1="349" y1="230" x2="349" y2="244" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="782" y1="230" x2="782" y2="244" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- ===== 디스크 레인 ===== -->
+  <rect x="278" y="246" width="142" height="44" rx="7" fill="#fff7ed" stroke="#f97316" stroke-width="1.8"/>
+  <text x="349" y="264" font-size="9.5" text-anchor="middle" fill="#c2410c">uploads/uuid.png 저장</text>
+  <text x="349" y="280" font-size="9.5" text-anchor="middle" fill="#475569">물리 파일 생성</text>
+
+  <text x="452" y="272" font-size="9.5" fill="#94a3b8">디스크 파일은 그대로 있다</text>
+
+  <rect x="710" y="246" width="144" height="44" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="782" y="264" font-size="9.5" text-anchor="middle" fill="#b91c1c">Files.deleteIfExists()</text>
+  <text x="782" y="280" font-size="9.5" text-anchor="middle" fill="#475569">물리 파일 삭제</text>
+
+  <line x1="349" y1="292" x2="349" y2="354" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="782" y1="292" x2="782" y2="386" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- ===== DB 레인 ===== -->
+  <rect x="278" y="356" width="142" height="48" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+  <text x="349" y="376" font-size="9.5" text-anchor="middle" fill="#334155">INSERT file</text>
+  <text x="349" y="393" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#334155">refId = 0 (임시)</text>
+
+  <line x1="422" y1="378" x2="446" y2="336" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+  <line x1="422" y1="380" x2="446" y2="381" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <line x1="422" y1="382" x2="446" y2="426" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+
+  <rect x="450" y="314" width="156" height="42" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="460" y="330" font-size="9.5" font-weight="bold" fill="#15803d">A. 글 등록 → 연결됨</text>
+  <text x="460" y="344" font-size="9.5" fill="#475569">UPDATE refId = 글ID</text>
+
+  <rect x="450" y="360" width="156" height="42" rx="7" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.8"/>
+  <text x="460" y="376" font-size="9.5" font-weight="bold" fill="#a16207">B. 그냥 이탈</text>
+  <text x="460" y="390" font-size="9.5" fill="#475569">refId = 0 유지 → 고아</text>
+
+  <rect x="450" y="406" width="156" height="44" rx="7" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.8"/>
+  <text x="460" y="422" font-size="9.5" font-weight="bold" fill="#a16207">C. 수정 시 제외 / 글 삭제</text>
+  <text x="460" y="436" font-size="9.5" fill="#475569">다시 refId = 0 (고아)</text>
+
+  <text x="614" y="331" font-size="9.5" fill="#94a3b8">정리 대상 아님</text>
+  <text x="614" y="345" font-size="9.5" fill="#94a3b8">(글에 붙어 있음)</text>
+
+  <polyline points="608,381 690,381 690,402 706,402" fill="none" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <polyline points="608,428 690,428 690,414 706,414" fill="none" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <text x="614" y="374" font-size="9" fill="#a16207">updatedAt 이 24시간 전보다 과거</text>
+
+  <rect x="710" y="386" width="144" height="44" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="782" y="404" font-size="9.5" text-anchor="middle" fill="#b91c1c">deleteAll(orphans)</text>
+  <text x="782" y="420" font-size="9.5" text-anchor="middle" fill="#475569">DB 행까지 완전 삭제</text>
+
+  <!-- ===== 시간축 ===== -->
+  <line x1="136" y1="480" x2="862" y2="480" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="202" y1="474" x2="202" y2="486" stroke="#374151" stroke-width="2"/>
+  <line x1="349" y1="474" x2="349" y2="486" stroke="#374151" stroke-width="2"/>
+  <line x1="518" y1="474" x2="518" y2="486" stroke="#374151" stroke-width="2"/>
+  <line x1="658" y1="474" x2="658" y2="486" stroke="#374151" stroke-width="2"/>
+  <line x1="782" y1="474" x2="782" y2="486" stroke="#374151" stroke-width="2"/>
+  <text x="202" y="502" font-size="10" text-anchor="middle" fill="#334155">① 이미지 선택</text>
+  <text x="349" y="502" font-size="10" text-anchor="middle" fill="#334155">② 업로드 — 즉시 저장</text>
+  <text x="518" y="502" font-size="10" text-anchor="middle" fill="#334155">③ 글 저장 / 이탈</text>
+  <text x="658" y="502" font-size="10" font-weight="bold" text-anchor="middle" fill="#334155">④ +24h 경과</text>
+  <text x="782" y="502" font-size="10" font-weight="bold" text-anchor="middle" fill="#334155">⑤ 매일 04:00</text>
+  <text x="872" y="476" font-size="10" text-anchor="end" fill="#94a3b8">시간</text>
+
+  <!-- 하단 설명 -->
+  <text x="20" y="534" font-size="11.5" fill="#6b7280">※ 업로드는 글 등록과 무관하게 "즉시" 일어난다. 그래서 글을 등록하지 않고 나가면 파일만 남는다(고아).</text>
+  <text x="20" y="556" font-size="11.5" fill="#6b7280">※ 24시간 유예를 두는 이유 — 지금 에디터에서 작성 중인 글의 이미지를 스케줄러가 지워버리면 안 되기 때문.</text>
+  <text x="20" y="578" font-size="11.5" fill="#6b7280">※ A(초록)만 살아남고 B·C(노랑)는 24시간 뒤 04:00 배치에서 디스크 파일과 DB 행이 함께 삭제된다.</text>
+</svg>

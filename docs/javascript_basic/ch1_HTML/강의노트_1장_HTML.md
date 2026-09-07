@@ -331,6 +331,22 @@ JavaScript에서 `element.dataset.userId`로 접근
 
 ---
 
+## 🧪 실습 파일
+
+소스 폴더 `javascript_basic/ch1_HTML/`에서 직접 열어보며 실습하세요.
+- `part01_HTML기본구조.html` — 1.1~1.2 (DOCTYPE, html·head·body 뼈대, 첫 문서 만들기)
+- `part02_텍스트태그.html` — 1.3 (h1~h6, p, strong·em 강조 비교)
+- `part03_목록태그.html` — 1.4 (ul·ol·li, 중첩 목록, type·start 속성)
+- `part04_링크태그.html` — 1.5 (상대·절대 경로, 새 창 열기, 페이지 내 앵커 이동)
+- `part05_이미지태그.html` — 1.6 (src·alt, 이미지가 깨졌을 때, 이미지 형식 선택)
+- `part06_테이블태그.html` — 1.7 (thead·tbody·tfoot, colspan·rowspan 병합)
+- `part07_폼과input.html` — 1.8~1.9 (회원가입 폼: input 타입, label, select, textarea)
+- `part08_시맨틱태그.html` — 1.10 (header·nav·main·article·section·aside·footer)
+- `part09_div_span과속성.html` — 1.11~1.12 (블록 vs 인라인, id vs class, data-* 속성)
+- `part10_종합실습_블로그레이아웃.html` — 종합 실습 (배운 태그로 블로그 한 페이지 만들기)
+
+---
+
 ## 🎯 강의 진행 팁
 
 ### 1시간차: HTML 소개와 기본 구조

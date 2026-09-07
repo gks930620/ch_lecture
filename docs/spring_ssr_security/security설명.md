@@ -63,6 +63,12 @@ public class SecurityConfig {
 | `logoutUrl("/logout")` | 로그아웃 URL → **Controller 없음**, Security가 자동 처리 |
 | `permitAll()` | 로그인 페이지 자체는 비로그인 상태에서도 접근 가능 |
 
+이 설정들이 실제로 하는 일은 **필터를 끼워 넣는 것**이다. 요청 하나가 들어오면 아래 순서로 필터를 통과하고, 각 필터를 만들어내는 DSL이 오른쪽에 붙어 있다.
+
+![SecurityFilterChain 필터 순서와 SecurityConfig DSL의 대응]({{ '/spring_ssr_security/spring_ssr_security_images/security-filter-chain-order.svg' | relative_url }})
+
+필터 순서 자체는 Spring Security가 정해 놓은 것이고, 우리가 쓴 `formLogin` / `logout` / `authorizeHttpRequests` 는 "그 자리에 어떤 설정으로 들어갈지"를 정할 뿐이다.
+
 > **CSRF가 무엇이고 왜 필요한지**는 spring_ssr 강의의
 > [공공데이터API, CORS 정리.md](../spring_ssr/공공데이터API,%20CORS%20정리.md#csrf) 문서에 정리되어 있습니다.
 > (학습 편의를 위해 여기서는 `disable()` 해 두었지만, 실제 서비스에서는 켜 두는 것이 기본입니다.)
@@ -124,6 +130,10 @@ public class UserController {
 `/loginProc`로 요청이 가고 **Security가 자동으로 로그인 과정을 진행**한다.
 
 > Security 세션 방식에서 이 과정을 이해하는 것이 핵심이다.
+
+이 과정은 §1 필터 순서 그림의 **④ UsernamePasswordAuthenticationFilter** 한 칸에서 벌어지는 일이다.
+`POST /loginProc` 일 때만 이 필터가 반응하고, 그 자리에서 `CustomUserDetailsService` 를 호출해 인증을 끝낸 뒤
+리다이렉트로 응답까지 마무리한다 — 그래서 `/loginProc` 에는 Controller가 없다.
 
 ![로그인 과정 흐름도 1]({{ '/spring_ssr_security/spring_ssr_security_images/security2.png' | relative_url }})
 
