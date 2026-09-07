@@ -180,10 +180,16 @@ kakao:
 | `client_secret_post` | POST body | - |
 | `none` | client_id만 **POST body**로 전송 (secret 없음) | **카카오** |
 
-> client-secret이 설정돼 있으면 지금도 기본 인증 방식은 `client_secret_basic`이다(구글이 이 경우).
-> 카카오 토큰 엔드포인트는 secret이 없어서 Authorization 헤더 인증을 지원하지 않는다.
-> 만약 `client_secret_basic`이 적용되면 카카오가 **401 에러**를 낸다.
-> Spring Boot 3.4+ 에서는 secret이 없으면 자동으로 `none`이 잡히기도 하지만, 버전과 무관하게 안전하도록 **명시**하는 것을 권장한다.
+> client-secret이 설정돼 있으면 기본 인증 방식은 `client_secret_basic`이다(구글이 이 경우).
+> 카카오 토큰 엔드포인트는 Authorization 헤더 인증을 지원하지 않아, `client_secret_basic`이 적용되면 **401 에러**를 낸다.
+> 다만 "안 적으면 401"은 아니다 — client-secret이 없으면 Spring Security가 알아서 `none`으로 잡아준다
+> (Spring Security 6.3·6.4에서 확인). `none` 명시는 "왜 이렇게 되는지"를 눈에 보이게 하려는 것이다.
+
+> ※ **강의마다 이 값이 다른 이유** — 카카오 콘솔(**카카오 로그인 > 보안**)에서 **Client Secret 사용 여부**를 켜고 끌 수 있기 때문이다.
+> - **사용 안 함**(기본): secret 없음 → `none` — 이 프로젝트가 이 경우.
+> - **사용함**: secret을 같이 보내야 함 → **`client_secret_post`** — `spring_csr_final`이 이 경우.
+>   카카오는 Basic 헤더 인증을 지원하지 않으므로 이때 `client_secret_basic`을 쓰면 401이 난다.
+> - `spring_csr_jwt_oauth2`처럼 **아무것도 안 적은** 경우: secret이 없으니 자동으로 `none`이 되어 정상 동작한다.
 
 구글은 인가코드 → access_token 과정에서 `client-secret`이 **필요**하며, provider 정보(authorization/token/user-info URI)는 Security가 기본 제공하므로 yml에 따로 적지 않아도 된다.
 
@@ -244,4 +250,4 @@ http.oauth2Login(oauth2 -> oauth2
 2. 개발자는 **`CustomOAuth2UserService.loadUser()`** 에서 받은 유저정보를 `UserEntity`로 바꾸고, 없으면 DB에 저장한 뒤 세션에 담는다.
 3. Provider마다 유저정보 구조가 다르니 **`OAuthProvider` Enum**으로 변환을 분리한다.
 4. 폼 로그인과 OAuth2 로그인을 **`CustomUserAccount` 하나로 통합**해 이후 처리를 단순화한다.
-5. 카카오는 `client-authentication-method: none`, 구글은 `client-secret` 필요 — 이 차이만 주의하면 된다.
+5. 카카오는 (Client Secret을 안 쓰면) `client-authentication-method: none`, 구글은 `client-secret` 필요 — 이 차이만 주의하면 된다.

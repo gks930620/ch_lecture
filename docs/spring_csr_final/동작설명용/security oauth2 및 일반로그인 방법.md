@@ -10,9 +10,10 @@ title: security oauth2 및 일반로그인 방법
   (`/oauth2/authorization/*` 기본 URL 대신 커스텀 URL을 사용해 흐름을 명확히 제어)
 - 웹 OAuth2 성공 후 `OAuth2LoginSuccessHandler`에서 쿠키를 발급하고 `/`로 리다이렉트한다.
 - 앱은 WebView OAuth2 시작 URL을 타지 않고, 네이티브 SDK 로그인 후 서버 API로 JWT를 발급받는다.
-  (`/api/oauth2/providers/{provider}/tokens`)
+  (`/api/oauth2/providers/{provider}/tokens` — 앱이 보내는 건 **카카오/구글이 발급한 access token**이고,
+   서버가 그 토큰으로 제공자에게 직접 신원을 확인한 뒤 우리 JWT를 발급한다)
 - 이후 인증 방식은 OAuth2/일반 로그인 구분 없이 동일하다.
-  (클라이언트가 보낸 토큰을 서버가 검증)
+  (클라이언트가 보낸 **우리 서버의 JWT**를 매 요청마다 서버가 검증)
 
 일반 JWT 로그인
 -  일반 로그인 시도은 /api/login POST방식 으로 올 때 username,password가 body에 딸려서 오고
@@ -62,21 +63,29 @@ OAuth2 Request Repository 주의사항 (State 유지)
 
 ### 앱 OAuth2 (Native SDK 방식)
 - 앱은 카카오/구글 모두 네이티브 SDK 방식으로 로그인한다.
-- 네이티브 로그인 후 사용자 정보를 서버
-  `/api/oauth2/providers/{provider}/tokens`로 전송한다.
-- 서버의 `AppOAuth2Controller`가 사용자 생성/조회 후 JWT 토큰을 발급한다.
+- 네이티브 로그인으로 받은 **제공자 access token**을 서버
+  `/api/oauth2/providers/{provider}/tokens`로 전송한다. (`{"accessToken": "..."}`)
+- 서버의 `AppOAuth2Controller`가 그 access token 으로 제공자에게 사용자 정보를 조회하고
+  (카카오 `https://kapi.kakao.com/v2/user/me`, 구글 `https://www.googleapis.com/oauth2/v3/userinfo`),
+  **응답에 들어 있는 id 로만** 사용자 생성/조회 후 JWT 토큰을 발급한다.
+
+> ⚠️ **id 를 body 로 받아서 그대로 믿으면 안 된다.**
+> 이 URL은 로그인 전이라 `SecurityConfig`에서 `permitAll`이다. body 는 클라이언트가 아무 값이나 적어 보낼 수 있으므로
+> `{"id": "남의 카카오 회원번호"}` 하나로 그 사람 계정의 JWT를 받아갈 수 있게 된다(인증 우회).
+> 신원을 증명하는 건 제공자가 발급한 access token 뿐이고, **그 토큰으로 서버가 직접 조회한 결과만** 신뢰해야 한다.
 
 ### 정리
 | Provider | 앱 로그인 방식 | 설명 |
 |----------|--------------|------|
-| 카카오 | Native SDK | `kakao_flutter_sdk` 패키지 사용 후 서버에 토큰 전송 |
-| Google | Native SDK | WebView 금지, `google_sign_in` 패키지 사용 후 서버에 토큰 전송 |
+| 카카오 | Native SDK | `kakao_flutter_sdk` 패키지로 로그인 → 받은 access token 을 서버로 전송 |
+| Google | Native SDK | WebView 금지, `google_sign_in` 패키지로 로그인 → 받은 access token 을 서버로 전송 |
 
 ### 결론
 - **카카오, Google 모두 네이티브 SDK 방식으로 통일**
-- 앱에서 네이티브 로그인 후 사용자 정보를 서버
+- 앱에서 네이티브 로그인 후 **제공자 access token**을 서버
   `/api/oauth2/providers/{provider}/tokens`로 전송
-- 서버의 `AppOAuth2Controller`에서 JWT 발급
+- 서버의 `AppOAuth2Controller`가 제공자에게 토큰을 검증한 뒤 JWT 발급
+  (토큰이 가짜거나 만료면 401 `Invalid {provider} access token`)
 
 
 

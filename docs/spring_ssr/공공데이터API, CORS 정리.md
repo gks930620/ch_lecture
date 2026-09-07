@@ -82,6 +82,10 @@ CORS (Cross-Origin Resource Sharing) : 브라우저가 다른 오리진으로의
 ![CORS 차단 원리와 프록시 우회](spring_ssr_images/cors-preflight-proxy.svg)
 
 ## CORS 동작원리 =  브라우저가 javascript ajax 요청을 막는 과정
+> ※ 아래 1~4단계는 **preflight(예비 요청)가 붙는 경우**의 흐름입니다.
+> 모든 요청에 preflight가 붙는 건 아니고, 조건을 만족하면 예비 요청 없이 본 요청이 바로 갑니다(Simple Request).
+> 그 경우의 흐름은 아래 "참고2"와 "Spring 설정별 CORS 동작 비교" 표를 보세요.
+
 1. 브라우저의 javascript ajax가  공공API 서버로 요청을 시도합니다.
 2.  브라우저는 먼저 공공API 서버에 물어봅니다(첫 번째 요청).
      "나는 a 오리진인데, 당신에게 요청해도 되나요?"  (preflight 요청)
@@ -92,7 +96,11 @@ CORS (Cross-Origin Resource Sharing) : 브라우저가 다른 오리진으로의
  3번에서 공공API 서버가  "a 오리진을 허용한다"고 응답하면 
  4번에서 브라우저는  a 오리진이 허용되었다고 판단해  javascript  ajax 요청을 진행합니다. (두 번째 요청)
 참고 : 몇몇 공공API는 모든 오리진을 허용하기 때문에,  브라우저의 javascript ajax에서 직접 요청해도 CORS  문제가 발생하지 않을 수 있습니다.
-참고2 : preflight 요청 없이 바로 요청하는 Simple Request도 있습니다.  이 때는 2번 과정 없이 바로 3번으로 넘어갑니다.
+참고2 : preflight 요청 없이 바로 요청하는 Simple Request도 있습니다.
+ 이 때는 2~3번(물어보고 답 받는 과정)이 없고, **본 요청이 서버로 그냥 갑니다. 즉 서버 컨트롤러가 실제로 실행됩니다.**
+ 브라우저는 그 응답에 허용 헤더가 없는 걸 보고 **응답만 javascript에게 안 넘겨줍니다.**
+ 화면에는 똑같이 CORS 에러로 보이지만 서버에서는 이미 처리가 끝난 뒤라는 점이 preflight와 결정적으로 다릅니다.
+ (자세한 건 아래 "Spring 설정별 CORS 동작 비교" 표 참고)
 
 ##  공공API 요청 시 CORS 해결 방법
 - 가장 정석적인 방법은 프록시 서버(내 스프링 서버)를 이용하는 것입니다.

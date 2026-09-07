@@ -93,6 +93,24 @@ https://my-app.com     →→→     https://api.my-app.com
          │     (프론트 콘솔에 빨간 에러)       │
 ```
 
+### ⚠️ "허용 안 하면 요청이 아예 안 간다"는 항상 맞는 말이 아니다 (Simple Request)
+
+위 그림은 **preflight(OPTIONS)가 붙는 요청** 기준이다. 그런데 브라우저는 아래 조건을 **전부** 만족하는
+요청에는 preflight를 보내지 않고 **본 요청을 바로 보낸다**. 이런 요청을 **Simple Request**라고 한다.
+
+- 메서드가 `GET`, `POST`, `HEAD` 중 하나
+- 브라우저가 기본으로 붙이는 헤더만 사용 (커스텀 헤더 없음 — `Authorization`도 커스텀에 해당)
+- `Content-Type`이 `application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain` 중 하나
+
+이 경우 **서버 컨트롤러는 실제로 실행된다.** CORS 설정이 없어도 요청은 들어가서 DB가 바뀔 수 있고,
+브라우저는 그 **응답만 JS에게 안 넘겨준다.** 프론트 화면에는 똑같이 "CORS 에러"로 보이지만,
+서버 입장에서는 이미 처리가 끝난 뒤다.
+
+> 그래서 **CORS는 서버를 지키는 보안장치가 아니다.** 서버를 지키는 건 인증(JWT/세션)과 CSRF 방어다.
+> 자세한 비교표(설정별 · Simple/Preflight별 컨트롤러 실행 여부)는
+> [⑤ Spring 기본 — `공공데이터API, CORS 정리.md`](../../spring_ssr/공공데이터API,%20CORS%20정리.md)의
+> "Spring 설정별 CORS 동작 비교" 절에 있다.
+
 ### 🎯 누가 뭘 하나?
 
 | 질문 | 답변 |

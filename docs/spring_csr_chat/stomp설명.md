@@ -27,8 +27,12 @@ Spring Security와 JWT를 이용해 인증 후
 | **.env** | 프로젝트 루트 `spring_csr_chat/`의 `.env.example`을 `.env`로 복사하고 `JWT_SECRET_KEY`(32자 이상)를 채운다. `.env`는 `.gitignore` 대상이라 저장소에 없다. 안 채우면 `Could not resolve placeholder 'JWT_SECRET_KEY'`로 기동 실패. |
 | **DB** | H2 인메모리(`jdbc:h2:mem:security`) — 설치할 DB 없음. `ddl-auto: create`라 재기동하면 초기화되고 초기 사용자·방은 Initializer가 다시 만든다. |
 | **포트** | 8080. 사용 중이면 `application.yml`에 `server.port`를 추가해 변경. |
+| **테스트 계정** | 회원가입 화면·API가 없다. `DataInitializer`가 만드는 **`user1`/`pass1`, `user2`/`pass2`, `user3`/`pass3`** 세 계정으로만 로그인한다. |
 
 실행: `./gradlew bootRun` (Windows: `.\gradlew.bat bootRun`) → `http://localhost:8080/loginPage`
+
+채팅은 혼자서는 확인이 어렵다. 브라우저 두 개(또는 일반 창 + 시크릿 창)를 띄워
+한쪽은 `user1`, 다른 쪽은 `user2`로 로그인한 뒤 같은 방에 들어가면 주고받는 게 보인다.
 
 ---
 

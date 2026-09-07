@@ -25,6 +25,16 @@ title: spring_csr_chat
 
 4. **실행** — `./gradlew bootRun` (Windows: `.\gradlew.bat bootRun`) 후 `http://localhost:8080/loginPage`
 
+5. **테스트 계정** — 회원가입 화면·API가 없습니다. `DataInitializer`가 만드는 아래 세 계정으로만 로그인합니다.
+
+   | username | password |
+   |---|---|
+   | `user1` | `pass1` |
+   | `user2` | `pass2` |
+   | `user3` | `pass3` |
+
+   채팅은 브라우저 두 개(일반 창 + 시크릿 창)를 띄워 각각 `user1`, `user2`로 로그인하면 주고받는 걸 볼 수 있습니다.
+
 > 같은 내용이 프로젝트 루트의 `설정.txt`에도 있습니다.
 
 ## 문서 목록

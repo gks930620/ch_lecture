@@ -27,8 +27,6 @@ spring:
         default_batch_fetch_size: 100
         # MySQL 8.x dialect
         dialect: org.hibernate.dialect.MySQLDialect
-        # 스키마 생성 전 FK 체크 비활성화
-        "[javax.persistence.schema-generation.scripts.action]": drop-and-create
     open-in-view: false
     database-platform: org.hibernate.dialect.MySQLDialect
 
@@ -79,7 +77,7 @@ logging:
     root: INFO
     org.hibernate.SQL: WARN
     org.hibernate.type: WARN
-    com.example: INFO
+    com.test.test: INFO
 
 jwt:
   secret: ${JWT_SECRET_KEY}

@@ -56,6 +56,17 @@ title: spring_csr_final
 
 4. **실행** — `./gradlew bootRun` (Windows: `.\gradlew.bat bootRun`) 후 `http://localhost:8080`
 
+5. **테스트 계정** — `data-users.sql` 시드가 자동으로 들어갑니다(로컬 프로파일 `spring.sql.init.mode: always`).
+
+   | username | password | 비고 |
+   |---|---|---|
+   | `gks930620` | `1234` | 통합테스트도 이 계정을 씁니다 |
+   | `user4` ~ `user12` | `1234` | 채팅 상대역 등 두 계정으로 실습할 때 사용 |
+
+   > `user13` 이후 계정은 비밀번호 해시가 달라 평문을 알 수 없습니다. 위 계정만 로그인됩니다.
+   > 소셜 계정(`kakao...`, `google...`)은 비밀번호 로그인이 되지 않습니다(OAuth2 전용).
+   > 직접 만들고 싶으면 회원가입(`/signup`)이나 `POST /api/users`를 쓰면 됩니다.
+
 ---
 
 ## 문서 목록

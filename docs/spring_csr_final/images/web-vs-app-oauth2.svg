@@ -45,7 +45,7 @@
   <!-- ================= 앱 레인 ================= -->
   <rect x="20" y="225" width="840" height="195" rx="10" fill="#f2f8f5" stroke="#b6d8c6"/>
   <text x="40" y="251" font-size="17" font-weight="700" fill="#1b5e3f">앱 (Flutter) — 네이티브 SDK 방식</text>
-  <text x="40" y="271" font-size="12" fill="#41705a">앱이 SDK로 직접 로그인하고, 결과를 서버 API에 보내 JWT를 JSON으로 받는다 (WebView 사용 안 함)</text>
+  <text x="40" y="271" font-size="12" fill="#41705a">앱이 SDK로 직접 로그인하고, 받은 access token 을 서버 API에 보내 JWT를 JSON으로 받는다 (WebView 사용 안 함)</text>
 
   <rect x="40" y="287" width="118" height="56" rx="8" fill="#ffffff" stroke="#4f9d78" stroke-width="1.5"/>
   <text x="99" y="310" text-anchor="middle" font-size="12.5" fill="#333">앱</text>
@@ -57,7 +57,7 @@
 
   <rect x="362" y="287" width="112" height="56" rx="8" fill="#ffffff" stroke="#4f9d78" stroke-width="1.5"/>
   <text x="418" y="310" text-anchor="middle" font-size="12.5" fill="#333">앱으로 복귀</text>
-  <text x="418" y="328" text-anchor="middle" font-size="10.5" fill="#777">사용자 정보 획득</text>
+  <text x="418" y="328" text-anchor="middle" font-size="10.5" fill="#777">access token 획득</text>
 
   <rect x="512" y="287" width="128" height="56" rx="8" fill="#ffffff" stroke="#4f9d78" stroke-width="1.5"/>
   <text x="576" y="306" text-anchor="middle" font-size="12.5" fill="#333">POST 토큰 교환</text>

@@ -1,13 +1,10 @@
 package com.test.test.integration;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MvcResult;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -83,27 +80,23 @@ class AuthApiIntegrationTest extends ApiIntegrationTestSupport {
                 .andExpect(jsonPath("$.message").value("Logged out successfully"));
     }
 
+    /**
+     * 앱 OAuth2 로그인은 "제공자가 발급한 access token"이 있어야만 우리 JWT를 발급한다.
+     * body 에 id 만 적어 보내는 예전 방식 요청은 거부돼야 한다 — 남의 계정 사칭을 막는 지점.
+     * (성공 케이스는 실제 카카오/구글 토큰이 필요해서 통합테스트로 자동화하지 않는다)
+     */
     @Test
-    void oauth2_provider_tokens_api_returns_tokens() throws Exception {
-        String socialId = "it-social-" + UUID.randomUUID();
-
-        MvcResult result = mockMvc.perform(post("/api/oauth2/providers/google/tokens")
+    void oauth2_provider_tokens_api_rejects_request_without_provider_access_token() throws Exception {
+        mockMvc.perform(post("/api/oauth2/providers/google/tokens")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "id": "%s",
+                                  "id": "it-social-1234",
                                   "email": "it-social@example.com",
                                   "displayName": "Integration Social"
                                 }
-                                """.formatted(socialId)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.access_token").isNotEmpty())
-                .andExpect(jsonPath("$.data.refresh_token").isNotEmpty())
-                .andReturn();
-
-        JsonNode root = objectMapper.readTree(result.getResponse().getContentAsString());
-        assertThat(root.path("data").path("access_token").asText()).isNotBlank();
-        assertThat(root.path("data").path("refresh_token").asText()).isNotBlank();
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
     }
 }

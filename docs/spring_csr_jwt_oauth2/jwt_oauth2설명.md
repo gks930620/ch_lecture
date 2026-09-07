@@ -232,6 +232,13 @@ ID/PW를 입력하면 카카오서버가 인가코드를 발급한다.
 OAuth2AuthorizationRequest 검사(같은 클라이언트인지 확인) 후:  
 **인가코드로 토큰요청 → 카카오 access token 획득 → UserRequest → 유저정보 획득 → CustomOAuth2UserService → DB저장**
 
+> ※ **`client-authentication-method`가 왜 이 프로젝트 `application.yml`에는 없나** —
+> 다른 강의(`spring_ssr_security_oauth2`)는 카카오에 `none`을, `spring_csr_final`은 `client_secret_post`를 명시한다.
+> 갈리는 기준은 **카카오 콘솔(카카오 로그인 > 보안)에서 Client Secret을 켰는지**다.
+> 껐으면(기본) secret이 없어 `none`, 켰으면 secret을 함께 보내야 해서 `client_secret_post`가 필요하다
+> (카카오는 Basic 헤더 인증을 지원하지 않아 `client_secret_basic`은 401).
+> 이 프로젝트는 secret을 쓰지 않고 아무것도 적지 않았는데, **client-secret이 없으면 Spring Security가 자동으로 `none`으로 잡아주기 때문에** 그대로 동작한다.
+
 > 여기서 "access token"은 **카카오 인증서버가 발급한 카카오 access token**이다.  
 > 이후 섹션 3에서 설명하는 "Access Token"은 **우리 서버가 JWT로 발급한 access token**으로 다른 것이다.
 

@@ -336,7 +336,9 @@ anyRequest()    → permitAll() (개발 편의, 운영 시 변경 고려)
 ### 설계 원칙
 - 파일 업로드는 **별도 API**로 분리 (게시판 API + 파일 API)
 - 파일 공통 관리 → `RefType` Enum으로 용도 구분
-- 트랜잭션 불일치(파일만 업로드됨) → 배치로 해결
+- 트랜잭션 불일치(파일만 업로드되고 글 등록은 취소된 경우) → **이 프로젝트는 아직 처리하지 않는다.**
+  그런 파일은 `refId`가 없는 고아 파일로 DB에 남는다. 실무에서는 스케줄러(@Scheduled) 배치로 주기적으로
+  정리하는 방식을 쓴다 → "추가 고려사항(선택)" 표의 **스케줄러** 항목 참고
 
 ### 환경별 저장 전략 (Strategy Pattern)
 | 환경 | 저장소 | 설정 |
@@ -433,6 +435,13 @@ JWT_SECRET_KEY
 SUPABASE_URL, SUPABASE_ANON_KEY (운영 시)
 SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD, APP_BASE_URL (운영 시)
 ```
+
+> ※ **`KAKAO_CLIENT_SECRET`이 왜 여기만 있나** — 카카오 콘솔(**카카오 로그인 > 보안**)에서
+> Client Secret을 **[사용함]으로 켠** 계정 기준이라서다. 그래서 `application.yml`에
+> `client-authentication-method: client_secret_post`가 함께 붙어 있다
+> (카카오 토큰 엔드포인트는 Basic 헤더 인증을 지원하지 않아 `client_secret_basic`이면 401).
+> 앞선 강의(`spring_ssr_security_oauth2`, `spring_csr_jwt_oauth2`)는 Client Secret을 끈 상태라
+> secret 없이 `none`으로 동작한다. **콘솔 설정에 따라 달라지는 값**이지 프로젝트마다 정답이 다른 게 아니다.
 
 ---
 

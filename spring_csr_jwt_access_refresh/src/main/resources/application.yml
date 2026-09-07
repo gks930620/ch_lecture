@@ -4,6 +4,10 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password:
+  h2:
+    console: # H2 DB를 웹에서 관리할 수 있는 기능
+      enabled: true           # 이게 없으면 SecurityConfig에서 /h2-console/** 을 열어둬도 404다
+      path: /h2-console       # H2 Console 접속 주소
   jpa:
     hibernate:
       ddl-auto: create
