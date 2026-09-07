@@ -156,6 +156,12 @@ const boxArray2 = [...boxes];  // 스프레드 연산자
 
 ### HTMLCollection vs NodeList 비교
 
+둘 다 요소 여러 개를 담고 있지만, **DOM이 바뀔 때 반응하는지**가 갈립니다.
+
+![HTMLCollection(Live) vs NodeList(Static) — 요소를 추가했을 때의 length 변화]({{ '/javascript_basic/javascript_basic_images/ch5/live-vs-static-collection.svg' | relative_url }})
+
+그림의 두 줄기를 코드로 확인해 보면 이렇습니다.
+
 ```javascript
 // HTMLCollection (Live) - getElementsBy~
 const liveBoxes = document.getElementsByClassName('box');
@@ -931,11 +937,12 @@ form.addEventListener('submit', (e) => {            // 폼 제출
 
 ### 기타 이벤트
 ```javascript
-window.addEventListener('load', () => {});          // 페이지 로드 완료
-window.addEventListener('DOMContentLoaded', () => {}); // DOM 준비 완료
+window.addEventListener('load', () => {});          // 페이지 로드 완료 (이미지까지)
+document.addEventListener('DOMContentLoaded', () => {}); // DOM 준비 완료
 window.addEventListener('resize', () => {});        // 창 크기 변경
 window.addEventListener('scroll', () => {});        // 스크롤
 ```
+> `DOMContentLoaded`는 `document`에서 발생해 `window`까지 버블링되므로 둘 다 동작하지만, **`document`에 다는 것이 관례**입니다.
 
 ---
 

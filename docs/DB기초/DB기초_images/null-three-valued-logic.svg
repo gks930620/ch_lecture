@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="756" viewBox="0 0 880 756" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <defs>
+    <marker id="arw" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#334155"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#fffbeb"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#fbbf24" stroke-width="1.8"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="880" height="756" fill="#ffffff"/>
+
+  <text x="40" y="34" font-size="19" font-weight="bold" fill="#0f172a">NULL 3값 논리 — WHERE 는 '참'인 행만 통과시킨다</text>
+  <text x="40" y="56" font-size="12.5" fill="#64748b">비교 결과는 참·거짓 둘이 아니라 셋이다. NULL 과 비교하면 무조건 '알 수 없음'이 되고, 알 수 없음은 통과하지 못한다.</text>
+
+  <rect x="40" y="72" width="170" height="38" rx="19" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="125" y="97" font-size="13.5" font-weight="bold" fill="#14532d" text-anchor="middle">참 (TRUE)</text>
+  <rect x="224" y="72" width="170" height="38" rx="19" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="309" y="97" font-size="13.5" font-weight="bold" fill="#475569" text-anchor="middle">거짓 (FALSE)</text>
+  <rect x="408" y="72" width="280" height="38" rx="19" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="548" y="97" font-size="13.5" font-weight="bold" fill="#92400e" text-anchor="middle">알 수 없음 (UNKNOWN)</text>
+  <text x="702" y="97" font-size="11.5" fill="#92400e">← NULL 이 끼면 여기</text>
+
+  <!-- 게이트 열 라벨 + 범례 -->
+  <text x="340" y="133" font-size="12.5" font-weight="bold" fill="#0f172a">WHERE 는 '참'인 행만 통과시킨다</text>
+  <rect x="612" y="123" width="12" height="12" rx="2" fill="#dcfce7" stroke="#15803d"/>
+  <text x="629" y="133" font-size="10.5" fill="#15803d">통과</text>
+  <rect x="668" y="123" width="12" height="12" rx="2" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="685" y="133" font-size="10.5" fill="#64748b">거짓</text>
+  <rect x="730" y="123" width="12" height="12" rx="2" fill="url(#hatch)" stroke="#d97706"/>
+  <text x="747" y="133" font-size="10.5" fill="#92400e">알 수 없음</text>
+
+  <!-- ================= BONUS 컬럼 ================= -->
+  <rect x="40" y="146" width="250" height="420" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="56" y="172" font-size="14.5" font-weight="bold" fill="#0f172a">EMP.BONUS — 12행</text>
+  <text x="56" y="190" font-size="11" fill="#64748b">값 7행 + NULL 5행</text>
+  <line x1="52" y1="198" x2="278" y2="198" stroke="#e2e8f0"/>
+
+  <rect x="52" y="206" width="226" height="24" rx="5" fill="url(#hatch)" stroke="#d97706"/>
+  <text x="64" y="222" font-size="11.5" fill="#78350f">김철수</text>
+  <text x="266" y="222" font-size="11.5" fill="#78350f" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+
+  <rect x="52" y="233" width="226" height="24" rx="5" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="64" y="249" font-size="11.5" fill="#0c4a6e">이영희</text>
+  <text x="266" y="249" font-size="11.5" fill="#0c4a6e" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">500</text>
+
+  <rect x="52" y="260" width="226" height="24" rx="5" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="64" y="276" font-size="11.5" fill="#0c4a6e">박민수</text>
+  <text x="266" y="276" font-size="11.5" fill="#0c4a6e" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">300</text>
+
+  <rect x="52" y="287" width="226" height="24" rx="5" fill="url(#hatch)" stroke="#d97706"/>
+  <text x="64" y="303" font-size="11.5" fill="#78350f">최지은</text>
+  <text x="266" y="303" font-size="11.5" fill="#78350f" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+
+  <rect x="52" y="314" width="226" height="24" rx="5" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="64" y="330" font-size="11.5" fill="#0c4a6e">정우성</text>
+  <text x="266" y="330" font-size="11.5" fill="#0c4a6e" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">200</text>
+
+  <rect x="52" y="341" width="226" height="24" rx="5" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="64" y="357" font-size="11.5" fill="#0c4a6e">한가인</text>
+  <text x="266" y="357" font-size="11.5" fill="#0c4a6e" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">400</text>
+
+  <rect x="52" y="368" width="226" height="24" rx="5" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="64" y="384" font-size="11.5" fill="#0c4a6e">송강호</text>
+  <text x="266" y="384" font-size="11.5" fill="#0c4a6e" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">1000</text>
+
+  <rect x="52" y="395" width="226" height="24" rx="5" fill="url(#hatch)" stroke="#d97706"/>
+  <text x="64" y="411" font-size="11.5" fill="#78350f">임수정</text>
+  <text x="266" y="411" font-size="11.5" fill="#78350f" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+
+  <rect x="52" y="422" width="226" height="24" rx="5" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="64" y="438" font-size="11.5" font-weight="bold" fill="#0c4a6e">오달수</text>
+  <text x="266" y="438" font-size="11.5" font-weight="bold" fill="#0c4a6e" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">100</text>
+
+  <rect x="52" y="449" width="226" height="24" rx="5" fill="url(#hatch)" stroke="#d97706"/>
+  <text x="64" y="465" font-size="11.5" fill="#78350f">유재석</text>
+  <text x="266" y="465" font-size="11.5" fill="#78350f" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+
+  <rect x="52" y="476" width="226" height="24" rx="5" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="64" y="492" font-size="11.5" fill="#0c4a6e">강호동</text>
+  <text x="266" y="492" font-size="11.5" fill="#0c4a6e" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">250</text>
+
+  <rect x="52" y="503" width="226" height="24" rx="5" fill="url(#hatch)" stroke="#d97706"/>
+  <text x="64" y="519" font-size="11.5" fill="#78350f">신동엽</text>
+  <text x="266" y="519" font-size="11.5" fill="#78350f" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+
+  <text x="56" y="550" font-size="10.5" fill="#64748b">빗금 = NULL (값이 없음). 파란 칸 = 값이 있음.</text>
+
+  <!-- 연결 화살표 -->
+  <line x1="292" y1="212" x2="332" y2="212" stroke="#334155" stroke-width="2.5" marker-end="url(#arw)"/>
+  <line x1="292" y1="358" x2="332" y2="358" stroke="#334155" stroke-width="2.5" marker-end="url(#arw)"/>
+  <line x1="292" y1="504" x2="332" y2="504" stroke="#334155" stroke-width="2.5" marker-end="url(#arw)"/>
+
+  <!-- ================= 게이트 1 : BONUS = 100 ================= -->
+  <rect x="340" y="146" width="500" height="132" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="358" y="164" width="200" height="32" rx="6" fill="#0f172a"/>
+  <text x="372" y="185" font-size="12.5" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">BONUS = 100</text>
+  <rect x="578" y="164" width="120" height="32" rx="16" fill="#15803d"/>
+  <text x="638" y="185" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">통과 1행</text>
+  <text x="714" y="185" font-size="11" fill="#64748b">12행 중</text>
+  <rect x="358" y="208" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <rect x="378" y="208" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="398" y="208" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="418" y="208" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <rect x="438" y="208" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="458" y="208" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="478" y="208" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="498" y="208" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <rect x="518" y="208" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="538" y="208" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <rect x="558" y="208" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="578" y="208" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <text x="606" y="226" font-size="11" fill="#475569">값 7행 중 1행만 참 (오달수)</text>
+  <text x="358" y="260" font-size="11.5" fill="#475569">NULL 5행은 '100 과 같은지' 판단 자체가 불가 → 알 수 없음 → 막힘</text>
+
+  <!-- ================= 게이트 2 : BONUS &lt;&gt; 100 ================= -->
+  <rect x="340" y="292" width="500" height="132" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="358" y="310" width="200" height="32" rx="6" fill="#0f172a"/>
+  <text x="372" y="331" font-size="12.5" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">BONUS &lt;&gt; 100</text>
+  <rect x="578" y="310" width="120" height="32" rx="16" fill="#15803d"/>
+  <text x="638" y="331" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">통과 6행</text>
+  <text x="714" y="331" font-size="11" fill="#64748b">12행 중</text>
+  <rect x="358" y="354" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <rect x="378" y="354" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="398" y="354" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="418" y="354" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <rect x="438" y="354" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="458" y="354" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="478" y="354" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="498" y="354" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <rect x="518" y="354" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="538" y="354" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <rect x="558" y="354" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="578" y="354" width="16" height="26" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <text x="606" y="372" font-size="11" fill="#475569">값 7행 중 6행이 참</text>
+  <text x="358" y="406" font-size="11.5" fill="#475569">= 로도 &lt;&gt; 로도 NULL 은 절대 안 걸린다. NULL 5행은 여기서도 막힘</text>
+
+  <!-- ================= 게이트 3 : BONUS IS NULL ================= -->
+  <rect x="340" y="438" width="500" height="132" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="358" y="456" width="200" height="32" rx="6" fill="#0f172a"/>
+  <text x="372" y="477" font-size="12.5" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">BONUS IS NULL</text>
+  <rect x="578" y="456" width="120" height="32" rx="16" fill="#15803d"/>
+  <text x="638" y="477" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">통과 5행</text>
+  <text x="714" y="477" font-size="11" fill="#64748b">12행 중</text>
+  <rect x="358" y="500" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="378" y="500" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="398" y="500" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="418" y="500" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="438" y="500" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="458" y="500" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="478" y="500" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="498" y="500" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="518" y="500" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="538" y="500" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="558" y="500" width="16" height="26" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="578" y="500" width="16" height="26" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="606" y="518" font-size="11" fill="#475569">NULL 5행이 참</text>
+  <text x="358" y="552" font-size="11.5" fill="#475569">IS NULL 만이 '알 수 없음' 상태를 참으로 판정한다 — 그래서 NULL 은 이걸로만 찾는다</text>
+
+  <!-- ================= 계산 띠 ================= -->
+  <rect x="40" y="590" width="800" height="120" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="64" y="616" font-size="13" font-weight="bold" fill="#0f172a">계산에서도 같다 — NULL 이 하나라도 끼면 결과는 NULL</text>
+
+  <rect x="64" y="630" width="210" height="28" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="76" y="649" font-size="12" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">SALARY + BONUS</text>
+  <line x1="280" y1="644" x2="300" y2="644" stroke="#334155" stroke-width="2.5" marker-end="url(#arw)"/>
+  <rect x="306" y="630" width="150" height="28" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="318" y="649" font-size="12" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">9000 + NULL</text>
+  <line x1="462" y1="644" x2="482" y2="644" stroke="#334155" stroke-width="2.5" marker-end="url(#arw)"/>
+  <rect x="488" y="630" width="100" height="28" rx="14" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="538" y="649" font-size="12.5" font-weight="bold" fill="#991b1b" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+  <text x="602" y="649" font-size="11" fill="#991b1b">김철수의 합계가 통째로 사라진다</text>
+
+  <rect x="64" y="668" width="210" height="28" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="76" y="687" font-size="11.5" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">SALARY + NVL(BONUS,0)</text>
+  <line x1="280" y1="682" x2="300" y2="682" stroke="#334155" stroke-width="2.5" marker-end="url(#arw)"/>
+  <rect x="306" y="668" width="150" height="28" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="318" y="687" font-size="12" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">9000 + 0</text>
+  <line x1="462" y1="682" x2="482" y2="682" stroke="#334155" stroke-width="2.5" marker-end="url(#arw)"/>
+  <rect x="488" y="668" width="100" height="28" rx="14" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="538" y="687" font-size="12.5" font-weight="bold" fill="#14532d" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">9000</text>
+  <text x="602" y="687" font-size="11" fill="#166534">NVL 로 NULL 을 0 으로 바꿔 뚫는다</text>
+
+  <text x="40" y="736" font-size="12" fill="#64748b">※ 이 3값 논리는 WHERE 뿐 아니라 HAVING · 조인 조건 · NOT IN 서브쿼리까지 SQL 전체에 똑같이 적용된다.</text>
+</svg>

@@ -31,7 +31,8 @@ description: PK/FK/UNIQUE/CHECK/NOT NULL 제약조건, ALTER TABLE, 데이터 �
 
 한 번에 다 걸어 보면:
 
-> ch2 실습에서 만든 MEMBER 테이블이 남아 있으면 `ORA-00955: name is already used by an existing object` 가 난다. 먼저 `DROP TABLE MEMBER;` 로 지우고 실행하자.
+> ch2 실습에서 만든 MEMBER 테이블이 남아 있으면 `ORA-00955: name is already used by an existing object` 가 난다. 먼저 `DROP TABLE MEMBER;` 로 지우고 실행하자.  
+> ch2 §3 의 BOARD 테이블을 만들어 봤다면 이 챕터 **문제 1**에서 같은 오류가 나므로 `DROP TABLE BOARD;` 도 미리 해 두자.
 
 ```sql
 CREATE TABLE MEMBER (
@@ -85,7 +86,9 @@ EMP (부모) 1 ────── N ORDERS (자식)      : ORDERS.EMP_ID → EMP
 
 ![실습테이블 ERD — 외래키 3개와 EMP 셀프참조](DB기초_images/practice-tables-erd.svg)
 
-FK 컬럼(파란 FK 표시)이 부모 테이블의 PK(노란 PK 표시)를 가리킨다. EMP.MGR_ID 처럼 **자기 테이블의 PK 를 가리키는 FK** 도 있다(셀프참조).
+FK 컬럼(파란 FK 표시)이 부모 테이블의 PK(노란 PK 표시)를 가리킨다. EMP.MGR_ID 처럼 **자기 테이블의 PK 를 가리키는 관계**도 있는데, 이것을 셀프참조라고 한다.
+
+> 다만 실습테이블의 `MGR_ID` 에는 FK 제약을 **걸지 않았다**(걸어 두면 상사인 사원을 지울 때마다 부하 사원부터 정리해야 해서 삭제 실습이 번거로워진다). 그림의 점선이 뜻하는 것은 "개념상 이런 관계다"이고, 실제로 EMP 에 걸려 있는 외래키는 `FK_EMP_DEPT` 하나뿐이다. 문제 4에서 `USER_CONSTRAINTS` 를 조회할 때 이 점을 확인해 보자.
 
 FK 가 막아주는 것 두 가지:
 
@@ -144,6 +147,8 @@ ALTER TABLE MEMBER DROP CONSTRAINT UQ_MEMBER_NAME;
 -- 테이블 이름 변경
 RENAME MEMBER TO MEMBERS;
 ```
+
+> 마지막 `RENAME` 까지 실행했다면 내 계정에는 `MEMBERS` 라는 테이블이 남는다. 실습이 끝나면 `DROP TABLE MEMBERS;` 로 정리하자. (이름만 되돌리려면 `RENAME MEMBERS TO MEMBER;`)
 
 이미 들어있는 데이터가 새 제약을 위반하면 제약 추가가 실패한다.  
 (예: 중복 이메일이 이미 있는데 UNIQUE 를 걸면 → 데이터 정리부터 해야 한다)

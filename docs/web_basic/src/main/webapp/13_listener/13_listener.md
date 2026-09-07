@@ -32,14 +32,14 @@ public class AppInitListener implements ServletContextListener {
     public void contextInitialized(ServletContextEvent sce) {
         // 웹앱 시작 시 1회 실행
         // DB 커넥션 풀 초기화, 설정 로드 등
-        System.out.println("[AppInit] 웹앱 시작됨");
+        System.out.println("[AppInitListener] ===== 웹앱 시작됨 =====");
     }
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         // 웹앱 종료 시 1회 실행
         // 자원 정리
-        System.out.println("[AppInit] 웹앱 종료됨");
+        System.out.println("[AppInitListener] ===== 웹앱 종료됨 =====");
     }
 }
 ```
@@ -108,10 +108,10 @@ public class RequestTimingListener implements ServletRequestListener {
 - `13_listener_demo.jsp` — 세션 수 확인
 
 ### 실습 포인트
-1. 서버 시작 시 콘솔에서 `[AppInit] 웹앱 시작됨` 확인
-2. 브라우저로 접속하면 세션 생성 로그 확인
+1. 서버 시작 시 콘솔에서 `[AppInitListener] ===== 웹앱 시작됨 =====` 확인
+2. 브라우저로 접속하면 세션 생성 로그(`[SessionCount] 세션 생성 (ID: ...) 현재 세션 수: 1`) 확인
 3. 다른 브라우저로 접속하면 세션 수가 증가하는지 확인
-4. 서버 종료 시 `[AppInit] 웹앱 종료됨` + 세션 소멸 로그 확인
+4. 서버 종료 시 `[AppInitListener] ===== 웹앱 종료됨 =====` + 세션 소멸 로그 확인
 
 ---
 

@@ -153,6 +153,8 @@ ROLLBACK;                        -- 취소!
 SELECT COUNT(*) FROM ORDERS;     -- 10건. 다 살아났다
 ```
 
+(`COUNT(*)` 는 행 수를 세는 그룹 함수다. 여기서는 건수 확인용으로 미리 썼고, ch6 에서 제대로 배운다)
+
 - COMMIT 하기 전이라면 ROLLBACK 으로 되돌릴 수 있다.
 - **COMMIT 한 뒤에는 되돌릴 수 없다.**
 - DDL(CREATE/DROP/TRUNCATE 등)은 실행하는 순간 자동 COMMIT 된다. 그래서 DROP 은 ROLLBACK 이 안 됐던 것.
@@ -166,6 +168,12 @@ SELECT COUNT(*) FROM ORDERS;     -- 10건. 다 살아났다
 
 "분명 INSERT 했는데 프로그램에서 조회가 안 돼요"의 원인 대부분이 COMMIT 누락이다.  
 **DML 을 실행했으면 COMMIT(또는 ROLLBACK)으로 마무리한다** — 지금은 이것만 기억하자. 트랜잭션의 전체 그림은 ch12 에서 다룬다.
+
+같은 순간에 두 접속이 무엇을 보는지 시간 순서로 따라가 보면 분명해진다.
+
+![COMMIT 전 가시성 — 내 세션에는 보이지만 다른 접속에는 안 보인다](DB기초_images/commit-visibility-timeline.svg)
+
+COMMIT 을 하면 그 순간 모두에게 보이고, ROLLBACK 을 하면 내 쪽에서도 없던 일이 된다.
 
 > SQL Developer 툴바에도 COMMIT/ROLLBACK 버튼이 있다. 창을 닫을 때 미커밋 변경이 있으면 물어본다.
 

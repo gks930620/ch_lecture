@@ -41,6 +41,8 @@ CREATE TABLE MEMO (
 DESC MEMO;          -- DESCRIBE 의 줄임. 컬럼명/NULL허용/자료형이 보인다
 ```
 
+`DESC` 는 SQL 문장이 아니라 SQL*Plus / SQL Developer 가 제공하는 **클라이언트 명령**이다. 그래서 Java 코드(JDBC)에서는 실행되지 않는다.
+
 ### 1.1 이름 규칙
 
 - 테이블명/컬럼명은 문자로 시작, 30바이트 이내(12.2 버전부터 128바이트), 영문·숫자·`_` 사용.
@@ -60,7 +62,7 @@ DESC MEMO;          -- DESCRIBE 의 줄임. 컬럼명/NULL허용/자료형이 �
 | **핵심** | `VARCHAR2(n)` | 가변 길이 문자열 (최대 n 바이트) | 이름, 이메일, 제목 |
 | **핵심** | `NUMBER(p, s)` | 숫자 (전체 p자리, 소수점 이하 s자리) | 금액, 수량, 비율 |
 | **핵심** | `DATE` | 날짜 + 시각 (년월일시분초) | 입사일, 주문일 |
-| **핵심** | `CLOB` | 아주 긴 문자열 (4GB) | 게시글 본문 |
+| **핵심** | `CLOB` | 아주 긴 문자열 (최대 수 TB — 사실상 무제한) | 게시글 본문 |
 | 참고 | `CHAR(n)` | 고정 길이 문자열 (항상 n 바이트) | 'Y'/'N' 플래그 정도 |
 | 참고 | `TIMESTAMP` | DATE + 소수점 초 | 로그 기록 시각 |
 | 참고 | `BLOB` | 이진 데이터 | 이미지, 파일 |
@@ -117,8 +119,13 @@ CREATE TABLE BOARD (
 
 ```sql
 DROP TABLE BOARD;       -- 테이블 구조 + 데이터 전부 삭제
+```
+
+```sql
 TRUNCATE TABLE BOARD;   -- 구조는 남기고 데이터만 전부 삭제
 ```
+
+두 문장은 **비교용이라 이어서 실행하면 안 된다.** DROP 으로 테이블이 이미 사라진 뒤라 TRUNCATE 는 `ORA-00942: table or view does not exist` 가 난다. 하나를 시험해 봤으면 CREATE TABLE 로 다시 만든 뒤 다른 하나를 시험하자.
 
 | | DROP | TRUNCATE | (비교) DELETE |
 |---|------|----------|---------------|

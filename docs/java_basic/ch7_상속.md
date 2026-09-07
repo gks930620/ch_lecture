@@ -1,7 +1,7 @@
 ﻿---
 layout: default
 title: ch7_상속
-description: 상속, 오버라이딩, 다형성, 업캐스팅과 다운캐스팅
+description: 상속, Object 클래스, 오버라이딩, 다형성, 업캐스팅과 다운캐스팅
 ---
 
 # ch7_상속
@@ -14,6 +14,7 @@ description: 상속, 오버라이딩, 다형성, 업캐스팅과 다운캐스팅
 ## 학습 목표
 - 상속이 필요한 상황과 피해야 할 상황을 구분할 수 있다.
 - 오버라이딩 규칙과 동적 바인딩을 이해해 다형성 코드를 설계할 수 있다.
+- 모든 클래스의 부모인 `Object`가 무엇을 제공하는지 알고, 재정의의 의미를 설명할 수 있다.
 - 추상 클래스/조합(composition)의 선택 기준을 설명할 수 있다.
 
 ---
@@ -79,7 +80,50 @@ class Dog extends Animal {
 
 ---
 
-## 4. 다형성과 동적 바인딩
+## 4. 모든 클래스의 부모 — `Object`
+
+`extends`를 쓰지 않은 클래스도 사실은 부모가 있다. 자바의 **모든 클래스는 자동으로 `java.lang.Object`를 상속**한다.
+
+```java
+class User { }   // 실제로는 class User extends Object 와 같다
+```
+
+그래서 어떤 객체든 `Object` 타입 변수에 담을 수 있고(업캐스팅), 아래 메소드들을 **처음부터 가지고 있다**.
+
+| 메소드 | Object가 주는 기본 동작 |
+|------|----------------------|
+| `toString()` | `클래스이름@해시값` 문자열 (예: `User@1b6d3586`) |
+| `equals(Object o)` | 참조 비교 — `==`와 똑같이 "같은 객체인가" |
+| `hashCode()` | 객체마다 다른 정수값 |
+| `getClass()` | 실제 타입 정보 |
+
+ch6 §8에서 `equals`/`hashCode`에 `@Override`를 붙였던 이유가 여기 있다.  
+없던 메소드를 새로 만드는 게 아니라 **Object가 이미 준 메소드를 내 클래스에 맞게 다시 정의**하는 것이라서 "재정의(overriding)"라고 부른다.
+
+```java
+class User {
+    private String name;
+    User(String name) { this.name = name; }
+
+    @Override
+    public String toString() {   // Object.toString()을 재정의
+        return "User(" + name + ")";
+    }
+}
+
+User u = new User("한창희");
+System.out.println(u);   // User(한창희)  ← 재정의하지 않았다면 User@1b6d3586
+Object o = u;            // 모든 클래스는 Object로 업캐스팅된다
+```
+
+`System.out.println(객체)`는 내부에서 `toString()`을 부르기 때문에, toString 재정의는 디버깅에 특히 유용하다.
+
+주의: `equals`를 재정의하면 `hashCode`도 반드시 함께 재정의한다(ch6 §8).  
+두 메소드는 "값이 같으면 해시값도 같다"는 약속으로 묶여 있어서, 하나만 고치면 `HashSet`/`HashMap`에서 같은 값의 객체가 중복 저장되는 버그가 난다.
+
+---
+
+## 5. 다형성과 동적 바인딩
 
 ```java
 Animal a = new Dog();
@@ -101,7 +145,7 @@ a.sound(); // Dog.sound()
 
 ---
 
-## 5. 업캐스팅/다운캐스팅
+## 6. 업캐스팅/다운캐스팅
 
 ### 5.1 업캐스팅
 
@@ -148,7 +192,7 @@ if (a instanceof Dog d) {
 
 ---
 
-## 6. `super`의 역할
+## 7. `super`의 역할
 
 `super`는 부모 멤버/생성자 접근에 사용한다.
 
@@ -162,9 +206,16 @@ class Dog extends Animal {
 
 부모 생성자 호출은 자식 생성자 첫 줄에서 수행되어야 한다.
 
+`super(name)`가 실행되는 동안 객체 안에서 무슨 일이 벌어지는지 그림으로 보면 순서가 분명해진다.
+
+![자식 객체 생성 시 생성자 실행 순서]({{ '/java_basic/java_basic_images/ch7/constructor-super-order.svg' | relative_url }})
+
+만들어지는 객체는 하나뿐이고, 그 안의 필드가 부모 부분 → 자식 부분 순서로 채워진다.  
+그래서 자식 생성자에서 `super(...)`를 생략하면 컴파일러가 부모의 기본 생성자 `super()`를 첫 줄에 넣어 준다(부모에 기본 생성자가 없으면 컴파일 오류).
+
 ---
 
-## 7. 추상 클래스(Abstract Class)
+## 8. 추상 클래스(Abstract Class)
 
 추상 클래스는 공통 구현 + 강제 규약을 함께 제공할 수 있다.
 
@@ -181,7 +232,7 @@ abstract class Shape {
 
 ---
 
-## 8. 상속 vs 조합(Composition)
+## 9. 상속 vs 조합(Composition)
 
 조합은 "다른 객체를 필드로 포함"해 기능을 조립하는 방식이다.
 
@@ -199,7 +250,7 @@ class Car {
 
 ---
 
-## 9. 다형성 설계 패턴 예시
+## 10. 다형성 설계 패턴 예시
 
 1. 결제 수단별 처리
 2. 알림 채널(Email/SMS/Push)
@@ -210,7 +261,7 @@ class Car {
 
 ---
 
-## 10. 실무에서 자주 하는 실수
+## 11. 실무에서 자주 하는 실수
 
 1. 상속 계층이 너무 깊어짐
 2. 부모 클래스에 과도한 책임 집중
@@ -220,10 +271,11 @@ class Car {
 
 ---
 
-## 11. 정리
+## 12. 정리
 
 - 상속은 강력하지만 결합이 큰 도구다.
 - 다형성은 확장성을 높이는 핵심 메커니즘이다.
+- 모든 클래스는 `Object`를 상속하므로 `toString/equals/hashCode`는 "만드는" 것이 아니라 "재정의"하는 것이다.
 - "상속이 기본, 조합이 예외"가 아니라 상황에 따라 신중히 선택해야 한다.
 
 ---
@@ -231,7 +283,7 @@ class Car {
 
 # 문제
 
-`ch7` 범위(상속/오버라이딩/다형성/추상클래스) 문제입니다.
+`ch7` 범위(상속/Object/오버라이딩/다형성/추상클래스) 문제입니다.
 
 > 정답 예시: [ch7 문제 답안](문제답안/ch7_문제답안.md)
 

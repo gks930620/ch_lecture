@@ -136,6 +136,14 @@ public User(String name, int age) {
 }
 ```
 
+이 생성자가 `new User("Kim", 25)`로 호출될 때, 메모리에서는 네 단계가 순서대로 일어난다.
+
+![new User("Kim", 25) 실행 4단계]({{ '/java_basic/java_basic_images/ch6/object-creation-steps.svg' | relative_url }})
+
+여기서 놓치기 쉬운 것이 마지막 단계다.
+`u`라는 변수 칸에 담기는 것은 객체 자체가 아니라 힙에 있는 객체의 주소다(ch2 참조형).
+그리고 ③에서 보듯 생성자 안의 `this`는 "지금 만들어지고 있는 그 객체"를 가리킨다 — 바로 다음 절의 주제다.
+
 ---
 
 ## 6. `this`와 객체 자기 참조
@@ -177,6 +185,8 @@ public User rename(String name) {
 기본 `==`는 참조 동일성 비교다.  
 도메인에서 "같은 사용자" 같은 의미 비교가 필요하면 `equals/hashCode` 재정의가 필요하다.
 
+> 여기서 "재정의"라고 부르는 이유는, 모든 클래스가 상속하는 `Object`가 `equals`/`hashCode`를 이미 제공하기 때문이다. 자세한 내용은 ch7 §4를 참고한다.
+
 `Objects.equals`/`Objects.hash`를 사용한 완성 예제:
 
 ```java
@@ -189,8 +199,7 @@ class User {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof User)) return false;
-        User user = (User) o;
+        if (!(o instanceof User user)) return false;   // 검사 + 캐스팅을 한 번에 (Java 16+)
         return age == user.age && Objects.equals(name, user.name);
     }
 
@@ -199,6 +208,17 @@ class User {
         return Objects.hash(name, age);
     }
 }
+```
+
+`o instanceof User user`는 ch2 §6.4에서 본 instanceof 패턴 매칭이다. "타입이 맞으면 그 타입 변수 `user`에 담아준다"는 뜻이라, 다음 줄의 캐스팅이 필요 없다.
+
+Java 15 이전에는 아래처럼 두 줄로 나눠 썼다. **회사의 옛날 코드에서는 대부분 이 형태**이니 읽을 줄은 알아야 한다.
+
+```java
+// 예전 방식 — 결과는 위와 동일하다
+if (!(o instanceof User)) return false;
+User user = (User) o;                    // 타입 검사 후 다시 캐스팅
+return age == user.age && Objects.equals(name, user.name);
 ```
 
 ![== 는 참조 비교, equals는 값 비교]({{ '/java_basic/java_basic_images/ch6/equals-vs-reference.svg' | relative_url }})

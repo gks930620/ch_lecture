@@ -140,8 +140,17 @@
         // 1. if/else - 성적 등급
         // ========================================
         function checkGrade() {
-            const score = Number(document.getElementById('scoreInput').value);
+            const input = document.getElementById('scoreInput').value.trim();
             const el = document.getElementById('gradeResult');
+
+            // 빈 칸을 먼저 걸러낸다. Number("")는 0이라서, 이 검사가 없으면
+            // 아무것도 입력하지 않아도 "0점 / F등급"이 나와 버린다.
+            if (input === '') {
+                el.textContent = '⚠️ 점수를 입력하세요.';
+                return;
+            }
+
+            const score = Number(input);
 
             if (isNaN(score) || score < 0 || score > 100) {
                 el.textContent = '⚠️ 0~100 사이의 숫자를 입력하세요.';

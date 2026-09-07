@@ -153,15 +153,19 @@
             transition: background 0.25s, color 0.25s;
         }
         .tab-buttons button.active { background: #7e57c2; color: white; }
+        /* 패널 3장을 같은 칸에 겹쳐 쌓아 두고, opacity로만 보였다 사라졌다 한다.
+           display: none 은 전환(transition)이 걸리지 않아 페이드가 안 된다. */
+        .tab-panels { display: grid; }
         .tab-panel {
-            display: none;
+            grid-area: 1 / 1;          /* 세 패널 모두 같은 칸에 겹치기 */
             opacity: 0;
+            visibility: hidden;        /* 안 보이는 패널은 클릭/탭 이동도 막기 */
             padding: 20px;
             background: #ede7f6;
             border-radius: 8px;
-            transition: opacity 0.35s;
+            transition: opacity 0.35s, visibility 0.35s;
         }
-        .tab-panel.active { display: block; opacity: 1; }
+        .tab-panel.active { opacity: 1; visibility: visible; }
 
         /* ========== 2.11 미디어 쿼리 ========== */
         .responsive-demo {
@@ -275,16 +279,21 @@ grid-template-columns: 200px 1fr;           /* 고정 사이드바 + 가변 본�
 
         <h3>③ 실전 — 클래스 토글로 탭 전환</h3>
         <p>버튼을 누르면 JavaScript가 <code>.active</code> 클래스만 붙였다 뗍니다. 애니메이션은 CSS가 담당합니다.</p>
-        <div class="code">.tab-panel { display: none; opacity: 0; transition: opacity 0.35s; }
-.tab-panel.active { display: block; opacity: 1; }</div>
+        <div class="code">.tab-panels { display: grid; }              /* 패널을 한 칸에 겹쳐 쌓기 */
+.tab-panel { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
+.tab-panel.active { opacity: 1; visibility: visible; }</div>
+        <p><code>display: none → block</code>은 전환이 걸리지 않아 페이드가 생기지 않습니다.
+            그래서 <code>opacity</code>(+<code>visibility</code>)로 숨기고, 패널은 Grid로 겹쳐 둡니다.</p>
         <div class="tab-buttons">
             <button class="active" onclick="showTab(0, this)">탭 1</button>
             <button onclick="showTab(1, this)">탭 2</button>
             <button onclick="showTab(2, this)">탭 3</button>
         </div>
-        <div class="tab-panel active">첫 번째 탭 내용입니다. (5장에서 배울 classList.toggle과 만나는 지점)</div>
-        <div class="tab-panel">두 번째 탭 내용입니다. 스톱워치·타이머 프로젝트의 탭 전환이 이 방식입니다.</div>
-        <div class="tab-panel">세 번째 탭 내용입니다.</div>
+        <div class="tab-panels">
+            <div class="tab-panel active">첫 번째 탭 내용입니다. (5장에서 배울 classList.toggle과 만나는 지점)</div>
+            <div class="tab-panel">두 번째 탭 내용입니다. 스톱워치·타이머 프로젝트의 탭 전환이 이 방식입니다.</div>
+            <div class="tab-panel">세 번째 탭 내용입니다.</div>
+        </div>
 
         <div class="tip">
             <strong>💡 성능 팁</strong><br>

@@ -366,6 +366,8 @@ ID 선택자        = 100점
 태그 선택자       = 1점
 전체 선택자(*)    = 0점
 ```
+> ⚠️ 이 점수는 이해를 돕기 위한 **비유**다. 실제 명시도는 (ID, 클래스, 태그) 세 칸을 앞자리부터 차례로 비교하며, **자릿수 올림이 없다**.
+> 그래서 클래스 11개짜리 선택자 `(0, 11, 0)`도 ID 1개짜리 `(1, 0, 0)`을 이기지 못한다 — 110점 vs 100점이 아니라, 첫 칸 0 vs 1에서 이미 진다.
 
 ### 점수 계산 예시
 ```css
@@ -660,6 +662,12 @@ margin: 0 auto;                 /* 상하 0, 좌우 자동 → 블록 요소 가
 
 ## 📚 2.7 position — 요소를 원하는 위치에
 
+position은 값마다 `top` / `left`를 **어디서부터 재느냐**가 달라집니다. 아래 그림의 **보라색 점선이 바로 그 기준 상자**입니다.
+
+![position 값별 좌표 기준점 — static / relative / absolute / fixed]({{ '/javascript_basic/javascript_basic_images/ch2/position-reference.svg' | relative_url }})
+
+기준 상자만 찾으면 나머지는 단순한 좌표 계산입니다. 이제 네 값을 코드로 보겠습니다.
+
 ### 강의 포인트
 - 기본 흐름(위→아래)에서 벗어나 좌표로 배치하는 방법
 - `relative`는 "내 원래 자리 기준", `absolute`는 "조상 기준", `fixed`는 "화면 기준"
@@ -764,6 +772,13 @@ flex-direction: column
     주축(main)  : 세로 ↓   justify-content로 정렬
     교차축(cross): 가로 →   align-items로 정렬
 ```
+
+글로만 보면 헷갈리니, `row`와 `column`을 나란히 놓고 축이 어디를 가리키는지 보겠습니다.
+
+![Flexbox 주축과 교차축 — flex-direction에 따라 두 속성이 다루는 축이 바뀐다]({{ '/javascript_basic/javascript_basic_images/ch2/flexbox-axes.svg' | relative_url }})
+
+속성 이름은 그대로인데 결과가 달라 보이는 것 — 바뀐 건 속성이 아니라 **축**입니다.
+
 > **암기 팁**: justify-content = 주축 정렬, align-items = 교차축 정렬.
 > 방향(row/column)이 바뀌면 두 속성이 다루는 방향도 함께 바뀝니다.
 

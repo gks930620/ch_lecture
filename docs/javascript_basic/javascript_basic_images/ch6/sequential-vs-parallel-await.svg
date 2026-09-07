@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="'Malgun Gothic','Segoe UI',Arial,sans-serif">
+  <rect width="960" height="540" fill="#f8fafc"/>
+  <text x="480" y="36" text-anchor="middle" font-size="25" font-weight="bold" fill="#0f172a">순차 await vs Promise.all</text>
+  <text x="480" y="62" text-anchor="middle" font-size="14" fill="#64748b">각각 1초 걸리는 요청 3개를 보낼 때, 총 소요 시간이 왜 달라지는가</text>
+
+  <!-- 세로 격자선 (뒤쪽) -->
+  <line x1="340" y1="136" x2="340" y2="492" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="540" y1="136" x2="540" y2="492" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="740" y1="136" x2="740" y2="492" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="140" y1="136" x2="140" y2="492" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- ================= 위: 순차 await ================= -->
+  <text x="30" y="104" font-size="16" font-weight="bold" fill="#b91c1c">순차 await — 앞 요청이 끝나야 다음 요청이 출발</text>
+  <text x="30" y="126" font-size="12" fill="#7f1d1d" font-family="Consolas,'Courier New',monospace">const u1 = await fetchUser(1); const u2 = await fetchUser(2); const u3 = await fetchUser(3);</text>
+
+  <rect x="140" y="142" width="200" height="28" rx="4" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="240" y="161" text-anchor="middle" font-size="12" fill="#991b1b">fetchUser(1) — 1초</text>
+  <rect x="340" y="180" width="200" height="28" rx="4" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="440" y="199" text-anchor="middle" font-size="12" fill="#991b1b">fetchUser(2) — 1초</text>
+  <rect x="540" y="218" width="200" height="28" rx="4" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="640" y="237" text-anchor="middle" font-size="12" fill="#991b1b">fetchUser(3) — 1초</text>
+
+  <path d="M140 268 H740" stroke="#b91c1c" stroke-width="1.5" marker-start="url(#rL)" marker-end="url(#rR)"/>
+  <text x="440" y="290" text-anchor="middle" font-size="15" font-weight="bold" fill="#b91c1c">총 3초 — 기다림이 줄줄이 이어붙는다</text>
+
+  <line x1="30" y1="308" x2="930" y2="308" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+  <!-- ================= 아래: Promise.all ================= -->
+  <text x="30" y="334" font-size="16" font-weight="bold" fill="#15803d">Promise.all — 세 요청을 한꺼번에 보내고 함께 기다림</text>
+  <text x="30" y="356" font-size="12" fill="#14532d" font-family="Consolas,'Courier New',monospace">const [u1, u2, u3] = await Promise.all([fetchUser(1), fetchUser(2), fetchUser(3)]);</text>
+
+  <rect x="140" y="360" width="200" height="92" rx="6" fill="#16a34a" opacity="0.08"/>
+  <rect x="140" y="364" width="200" height="24" rx="4" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="240" y="381" text-anchor="middle" font-size="11.5" fill="#14532d">fetchUser(1) — 1초</text>
+  <rect x="140" y="394" width="200" height="24" rx="4" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="240" y="411" text-anchor="middle" font-size="11.5" fill="#14532d">fetchUser(2) — 1초</text>
+  <rect x="140" y="424" width="200" height="24" rx="4" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="240" y="441" text-anchor="middle" font-size="11.5" fill="#14532d">fetchUser(3) — 1초</text>
+
+  <path d="M356 406 H392" stroke="#a16207" stroke-width="1.5" marker-start="url(#yL)"/>
+  <rect x="392" y="372" width="450" height="66" rx="8" fill="#fef9c3" stroke="#eab308" stroke-width="1.5"/>
+  <text x="408" y="396" font-size="13" font-weight="bold" fill="#854d0e">겹치는 것은 대기 시간이지, CPU가 나뉘어 도는 게 아니다</text>
+  <text x="408" y="418" font-size="12" fill="#713f12">자바스크립트는 싱글 스레드 — 세 요청을 보내 두고 응답을 함께 기다릴 뿐,</text>
+  <text x="408" y="433" font-size="12" fill="#713f12">코드가 동시에 세 갈래로 실행되는 것이 아니다.</text>
+
+  <path d="M140 462 H340" stroke="#15803d" stroke-width="1.5" marker-start="url(#gL)" marker-end="url(#gR)"/>
+  <text x="240" y="484" text-anchor="middle" font-size="15" font-weight="bold" fill="#15803d">총 1초</text>
+
+  <!-- ================= 시간축 ================= -->
+  <path d="M130 502 H810" stroke="#475569" stroke-width="2" marker-end="url(#dk)"/>
+  <line x1="140" y1="496" x2="140" y2="508" stroke="#475569" stroke-width="2"/>
+  <line x1="340" y1="496" x2="340" y2="508" stroke="#475569" stroke-width="2"/>
+  <line x1="540" y1="496" x2="540" y2="508" stroke="#475569" stroke-width="2"/>
+  <line x1="740" y1="496" x2="740" y2="508" stroke="#475569" stroke-width="2"/>
+  <text x="140" y="524" text-anchor="middle" font-size="12" fill="#334155">0초</text>
+  <text x="340" y="524" text-anchor="middle" font-size="12" fill="#334155">1초</text>
+  <text x="540" y="524" text-anchor="middle" font-size="12" fill="#334155">2초</text>
+  <text x="740" y="524" text-anchor="middle" font-size="12" fill="#334155">3초</text>
+  <text x="828" y="507" font-size="12.5" font-weight="bold" fill="#475569">시간 →</text>
+
+  <text x="930" y="170" text-anchor="end" font-size="11.5" fill="#64748b">앞의 결과가 있어야</text>
+  <text x="930" y="188" text-anchor="end" font-size="11.5" fill="#64748b">다음 요청을 보낼 수 있다면</text>
+  <text x="930" y="206" text-anchor="end" font-size="11.5" font-weight="bold" fill="#475569">이때는 순차 await가 맞다</text>
+
+  <defs>
+    <marker id="rR" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#b91c1c"/>
+    </marker>
+    <marker id="rL" markerWidth="8" markerHeight="8" refX="0" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M7,0 L0,3 L7,6 Z" fill="#b91c1c"/>
+    </marker>
+    <marker id="gR" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#15803d"/>
+    </marker>
+    <marker id="gL" markerWidth="8" markerHeight="8" refX="0" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M7,0 L0,3 L7,6 Z" fill="#15803d"/>
+    </marker>
+    <marker id="yL" markerWidth="8" markerHeight="8" refX="0" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M7,0 L0,3 L7,6 Z" fill="#a16207"/>
+    </marker>
+    <marker id="dk" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
+    </marker>
+  </defs>
+</svg>

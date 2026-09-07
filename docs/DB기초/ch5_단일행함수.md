@@ -31,6 +31,9 @@ description: 문자/숫자/날짜 함수, TO_CHAR·TO_DATE 변환, NVL, CASE와 
 | `TRIM(s)` | 양쪽 공백 제거 | `TRIM('  ab ')` → `ab` |
 | `LPAD(s, n, c)` / `RPAD` | 왼쪽/오른쪽을 c 로 채워 n글자로 | `LPAD('7', 3, '0')` → `007` |
 
+> ch2 에서 `VARCHAR2(n)` 의 n 은 **바이트**라고 했지만, `LENGTH` 가 세는 것은 **글자 수**다. 바이트 수를 세려면 `LENGTHB` 를 쓴다.  
+> `LENGTH('데이터')` → 3, `LENGTHB('데이터')` → 9 (UTF-8 에서 한글 1글자 = 3바이트). 자리가 모자라는지 확인할 때는 LENGTHB 로 봐야 한다.
+
 ```sql
 -- SUBSTR 위치는 1부터 시작한다 (Java 는 0부터, 여기는 1부터!)
 SELECT SUBSTR('Oracle SQL', 1, 6) FROM DUAL;   -- Oracle
@@ -107,6 +110,9 @@ FROM   EMP;
 | `NEXT_DAY(d, '월요일')` | d 이후 첫 번째 해당 요일 |
 | `TRUNC(d)` | 시각을 00:00:00 으로 잘라냄 |
 
+> `NEXT_DAY` 의 요일 이름은 세션의 `NLS_DATE_LANGUAGE` 를 따른다. 영어 세션에서 `'월요일'` 을 쓰면 `ORA-01846: not a valid day of the week` 가 난다.  
+> 영어 세션이면 `'MONDAY'` 를, 언어에 상관없이 쓰려면 숫자를 쓴다: `NEXT_DAY(SYSDATE, 2)` (1=일요일, 2=월요일 …).
+
 ```sql
 -- 사원별 근속 개월/년수
 SELECT EMP_NAME,
@@ -134,12 +140,17 @@ SELECT TO_CHAR(SYSDATE, 'YYYY"년" MM"월" DD"일" DY') FROM DUAL;  -- 2026년 0
 
 주요 형식 문자: `YYYY`(연) `MM`(월) `DD`(일) `HH24`(24시간제 시) `MI`(분) `SS`(초) `DAY/DY`(요일)
 
+> `DY`/`DAY`(요일)와 `MON`/`MONTH`(월 이름)의 표기도 세션의 `NLS_DATE_LANGUAGE` 를 따른다. 위 결과의 `일`(일요일)은 한국어 세션 기준이고, 영어 세션이면 `SUN` 으로 나온다.
+
 ### 4.2 TO_CHAR(숫자, 형식) — 숫자를 문자로
 
 ```sql
 SELECT TO_CHAR(1500000, '999,999,999') FROM DUAL;   -- 1,500,000
-SELECT PRODUCT_NAME, TO_CHAR(PRICE, 'L999,999,999') AS 가격 FROM PRODUCT;  -- ₩1,500,000
+SELECT PRODUCT_NAME, TO_CHAR(PRICE, 'L999,999,999') AS 가격 FROM PRODUCT;  -- ₩1,500,000 (환경에 따라 다름)
 ```
+
+> `L` 은 고정된 원화 기호가 아니라 세션의 `NLS_CURRENCY` 에 설정된 통화 기호로 바뀐다. 한국어 환경이면 `₩`, 기본 설치(AMERICA)면 `$1,500,000` 이 나온다.  
+> 기호를 고정하고 싶으면 형식 문자 대신 문자열로 직접 붙이자: `'₩' || TO_CHAR(PRICE, 'FM999,999,999')`.
 
 > `9` 형식은 자리에 값이 없으면 공백으로 두고, 부호(±)가 들어갈 자리까지 앞에 비워 둔다. 그래서 결과 앞에 공백이 붙는다.  
 > 앞 공백까지 없애려면 형식 앞에 `FM` 을 붙인다: `TO_CHAR(1500000, 'FM999,999,999')` → `1,500,000` (공백 없음).

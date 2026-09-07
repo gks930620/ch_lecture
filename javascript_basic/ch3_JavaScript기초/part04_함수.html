@@ -241,10 +241,12 @@
 
             if (nameVal || greetVal) {
                 result += `\n=== 입력한 값으로 테스트 ===\n`;
-                const args = [];
-                if (nameVal) args.push(nameVal);
-                if (greetVal) args.push(greetVal);
-                result += `greet(${args.map(a => `"${a}"`).join(', ')}) → "${greet(nameVal || undefined, greetVal || undefined)}"`;
+                // 매개변수는 "순서"로 전달된다. 비워 둔 칸은 건너뛰는 게 아니라
+                // undefined를 넘기는 것이고, 그때 기본값이 쓰인다.
+                const nameArg = nameVal ? `"${nameVal}"` : 'undefined';
+                const greetArg = greetVal ? `"${greetVal}"` : 'undefined';
+                result += `greet(${nameArg}, ${greetArg}) → "${greet(nameVal || undefined, greetVal || undefined)}"\n`;
+                result += '(빈 칸은 undefined로 전달 → 그 자리의 기본값이 사용됨)';
             }
 
             el.textContent = result;

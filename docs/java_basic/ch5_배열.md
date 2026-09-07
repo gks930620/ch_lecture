@@ -1,10 +1,10 @@
 ﻿---
 layout: default
-title: ch5_배열
+title: ch5_메소드와배열
 description: 메소드와 스코프, 배열 메모리 모델과 복사
 ---
 
-# ch5_배열
+# ch5_메소드와배열
 
 > 이 챕터는 두 부분으로 구성된다 — **① 메소드와 스코프, ② 배열**.
 > 파일명은 `ch5_배열`이지만, 배열을 제대로 다루려면 메소드(값 전달, 스코프)를 먼저 알아야 해서 전반부에서 메소드를 함께 배운다.
@@ -228,6 +228,13 @@ static int factorial(int n) {
 
 반드시 종료 조건(base case)이 필요하다.  
 종료 조건이 없으면 `StackOverflowError`가 발생할 수 있다.
+
+`factorial(3)`을 호출하면 호출 스택에서 이런 일이 일어난다.
+
+![재귀 호출의 스택 쌓기와 되감기]({{ '/java_basic/java_basic_images/ch5/recursion-stack-unwind.svg' | relative_url }})
+
+재귀는 "쌓기"와 "되감기" 두 단계로 읽으면 쉽다.
+호출할 때마다 프레임이 쌓이고, 종료 조건에 도달한 순간부터 값이 아래 프레임으로 되돌아오며 하나씩 정리된다.
 
 ---
 

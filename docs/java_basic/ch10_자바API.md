@@ -1,7 +1,7 @@
 ﻿---
 layout: default
 title: ch10_자바API
-description: java.time 날짜/시간, 문자열 처리, 정밀 계산(BigDecimal), 입출력(I/O)
+description: java.time 날짜/시간, 문자열 처리, 정밀 계산(BigDecimal), Math와 래퍼 클래스, 입출력(I/O)
 ---
 
 # ch10_자바API
@@ -445,6 +445,172 @@ System.out.println(a.compareTo(b) == 0);  // true  (수학적인 값만 비교)
 - 돈 계산 = `BigDecimal`, 생성은 문자열로.
 - 연산은 `add`/`subtract`/`multiply`/`divide` 메소드, 나눗셈에는 자릿수 + `RoundingMode` 필수.
 - 값 비교는 `compareTo` (`equals`는 scale까지 본다).
+
+---
+
+
+# 수학 계산과 래퍼 클래스 (Math, Wrapper)
+
+## 학습 목표
+- `Math`의 주요 메소드로 올림/내림/반올림, 최대/최소, 난수를 처리할 수 있다.
+- 기본형과 래퍼 클래스의 관계(박싱/언박싱)를 이해하고 흔한 함정을 피할 수 있다.
+- 문자열과 숫자를 안전하게 상호 변환할 수 있다.
+
+---
+
+## 1. `Math` — 수학 계산 유틸리티
+
+> 실습 소스: `src/수학/수학main.java`, `src/수학/수학복권만들기Main.java`
+
+`Math`의 메소드는 **전부 `static`**이라 객체를 만들지 않고 `Math.xxx()`로 바로 쓴다.
+
+```java
+System.out.println(Math.ceil(5.3));       // 6.0   올림
+System.out.println(Math.floor(5.3));      // 5.0   내림
+System.out.println(Math.round(5.34567));  // 5     소수 첫째 자리에서 반올림
+System.out.println(Math.max(3, 5));       // 5
+System.out.println(Math.min(3, 5));       // 3
+System.out.println(Math.abs(-7));         // 7
+System.out.println(Math.pow(2, 10));      // 1024.0
+System.out.println(Math.sqrt(9));         // 3.0
+```
+
+반환 타입에 주의한다 — `ceil`/`floor`/`pow`/`sqrt`는 `double`, `round(double)`은 `long`이다.
+
+원하는 자릿수까지 반올림하는 관용구:
+
+```java
+double v = Math.round(5.34567 * 100) / (double) 100;  // 5.35 (소수 둘째 자리까지)
+```
+
+> 단, **돈 계산에는 쓰지 않는다.** 이 방법도 결국 `double`이라 오차가 남는다. 앞의 BigDecimal 파트를 따른다.
+
+### 1.1 난수 — `Math.random()`과 `Random`
+
+`Math.random()`은 **0.0 이상 1.0 미만**의 `double`을 준다.
+
+```java
+double d = Math.random();                  // 0.0 <= d < 1.0
+int dice = (int) (Math.random() * 6) + 1;  // 1~6
+```
+
+정수 난수는 `Random`이 더 읽기 쉽다.
+
+```java
+Random random = new Random();
+int n = random.nextInt(30);          // 0~29 (끝값 30은 포함되지 않는다)
+int lottoNum = random.nextInt(45) + 1;  // 1~45
+```
+
+`(int) (Math.random() * N) + 시작값` 공식은 ch4 문제 F-3(숫자 맞히기)에서 그대로 쓰인다.
+
+중복 없이 여러 개를 뽑아야 한다면 "이미 뽑은 번호" 표시용 배열을 함께 쓴다(`수학복권만들기Main.java`).
+
+```java
+boolean[] used = new boolean[46];   // 1~45 사용 여부
+int num = random.nextInt(45) + 1;
+if (!used[num]) { used[num] = true; /* 채택 */ }
+```
+
+---
+
+## 2. 래퍼(Wrapper) 클래스
+
+> 실습 소스: `src/포장/Wrapper메인.java`
+
+기본형 8가지에는 각각 대응하는 **클래스 버전**이 있다. 이를 래퍼(포장) 클래스라고 한다.
+
+| 기본형 | `byte` | `short` | `int` | `long` | `float` | `double` | `char` | `boolean` |
+|---|---|---|---|---|---|---|---|---|
+| 래퍼 | `Byte` | `Short` | `Integer` | `Long` | `Float` | `Double` | `Character` | `Boolean` |
+
+왜 필요한가:
+1. 컬렉션·제네릭은 객체만 담을 수 있다 — `List<int>`는 불가, `List<Integer>`만 가능(ch11, ch12).
+2. `null`로 "값이 아직 없음"을 표현할 수 있다.
+3. `Integer.parseInt` 같은 유용한 `static` 메소드를 제공한다.
+
+### 2.1 박싱/언박싱
+
+자바가 `int ↔ Integer` 변환을 자동으로 해준다(오토박싱/오토언박싱).
+
+```java
+Integer boxed = 1000;   // 오토박싱   (int -> Integer)
+int unboxed = boxed;    // 오토언박싱 (Integer -> int)
+
+int a = 1000;
+System.out.println(a + boxed);  // 2000 — 계산 전에 언박싱된다
+```
+
+### 2.2 함정 1 — `null` 언박싱 NPE
+
+```java
+Map<String, Integer> counts = new HashMap<>();
+Integer count = counts.get("없는키");  // null
+// int c = count;                      // NullPointerException: null을 int로 풀 수 없다
+int safe = (count != null) ? count : 0;
+```
+
+ch2 §6.5에서 맛본 그 함정이다. 래퍼는 `null`이 될 수 있다는 점을 항상 의식한다.
+
+### 2.3 함정 2 — 래퍼끼리 `==` 비교
+
+```java
+Integer i1 = 1000;
+Integer i2 = 1000;
+System.out.println(i1 == i2);       // false — 서로 다른 객체(주소 비교)
+System.out.println(i1.equals(i2));  // true  — 값 비교
+
+int a = 1000;
+System.out.println(a == i1);        // true — 한쪽이 기본형이면 언박싱 후 값 비교
+```
+
+더 헷갈리는 것은 **캐시**다. `-128 ~ 127` 범위의 `Integer`는 미리 만들어 둔 객체를 재사용하기 때문에 `==`가 `true`가 된다.
+
+```java
+Integer i3 = 100, i4 = 100;
+System.out.println(i3 == i4);  // true  — 캐시 범위라 같은 객체
+Integer i5 = 128, i6 = 128;
+System.out.println(i5 == i6);  // false — 캐시 범위를 벗어남
+```
+
+작은 수로 테스트할 때는 통과하다가 실제 데이터에서 터지는 전형적인 버그다.  
+**래퍼 값 비교는 언제나 `equals`** (또는 기본형으로 풀어서 비교)로 한다.
+
+### 2.4 문자열 ↔ 숫자 변환
+
+```java
+int num = Integer.parseInt("333");         // 문자열 -> int
+double d = Double.parseDouble("3.14");
+String s1 = String.valueOf(333);           // 숫자 -> 문자열
+String s2 = Integer.toString(333);
+```
+
+- `parseInt`는 숫자로 바꿀 수 없으면 `NumberFormatException`을 던진다. 사용자 입력에는 try-catch가 필요하다(ch9).
+- `Integer.parseInt("333")`은 `int`를, `Integer.valueOf("333")`은 `Integer`를 반환한다.
+
+---
+
+## 3. 그 밖의 소스 안내 (참고)
+
+- `src/Object/` — `equals`/`hashCode`/`toString` 재정의 예제. 개념은 ch7 §4(Object 클래스)와 ch6 §8을 참고한다.
+- `src/System/` — `System.currentTimeMillis()`로 실행 시간을 재는 예제.
+
+  ```java
+  long start = System.currentTimeMillis();
+  // ... 측정할 작업 ...
+  System.out.println("걸린시간 : " + (System.currentTimeMillis() - start) + "ms");
+  ```
+
+- `src/리플렉션과어노테이션/` — 실행 중에 클래스 정보를 읽어 필드/메소드에 접근하는 **리플렉션** 예제. 스프링 같은 프레임워크가 내부에서 쓰는 기술이라 입문 단계에서 직접 쓸 일은 거의 없다. "이런 게 있다" 정도만 알아두고, 궁금하면 소스를 실행해 보면 된다.
+
+---
+
+## 4. 정리
+
+- `Math`는 전부 static — 올림/내림/반올림, max/min, 난수. 단 돈 계산은 `BigDecimal`.
+- `Math.random()`은 `0.0 <= x < 1.0`, 정수 난수는 `Random.nextInt(n)`이 편하다.
+- 래퍼는 기본형의 객체 버전 — 컬렉션에 담고 `null`을 표현하기 위해 존재한다.
+- 래퍼의 두 함정: `null` 언박싱 NPE, `==` 비교(캐시 `-128~127`). 값 비교는 `equals`.
 
 ---
 

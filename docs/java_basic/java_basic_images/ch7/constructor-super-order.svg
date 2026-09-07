@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="620" viewBox="0 0 1040 620" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif">
+  <defs>
+    <marker id="ordSlate" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#334155"/></marker>
+    <marker id="ordBlue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/></marker>
+    <marker id="ordAmber" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d97706"/></marker>
+    <marker id="ordGreen" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#16a34a"/></marker>
+  </defs>
+  <rect width="1040" height="620" fill="#f8fafc"/>
+  <text x="520" y="42" text-anchor="middle" font-size="25" fill="#0f172a" font-weight="bold">자식 객체를 만들 때 생성자가 실행되는 순서</text>
+
+  <!-- 호출 지점 -->
+  <rect x="20" y="355" width="180" height="80" rx="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+  <text x="110" y="382" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">호출 지점 (main)</text>
+  <text x="110" y="410" text-anchor="middle" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">new Dog("바둑이");</text>
+  <line x1="200" y1="395" x2="246" y2="395" stroke="#334155" stroke-width="2.5" marker-end="url(#ordSlate)"/>
+  <text x="223" y="386" text-anchor="middle" font-size="11" fill="#334155">호출</text>
+
+  <!-- 부모 생성자 패널 -->
+  <rect x="250" y="90" width="350" height="150" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="425" y="118" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">부모 — Animal(String) 생성자</text>
+  <rect x="264" y="130" width="300" height="96" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="276" y="154" font-size="13.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">Animal(String name) {</text>
+  <text x="276" y="182" font-size="13.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">    this.name = name;</text>
+  <text x="276" y="210" font-size="13.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">}</text>
+
+  <!-- 자식 생성자 패널 -->
+  <rect x="250" y="300" width="350" height="200" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="425" y="328" text-anchor="middle" font-size="15" font-weight="bold" fill="#92400e">자식 — Dog(String) 생성자</text>
+  <rect x="264" y="340" width="300" height="146" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="276" y="364" font-size="13.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">Dog(String name) {</text>
+  <rect x="270" y="376" width="288" height="26" rx="5" fill="#dbeafe"/>
+  <text x="276" y="394" font-size="13.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#1e3a8a">    super(name);</text>
+  <text x="550" y="394" text-anchor="end" font-size="13" font-weight="bold" fill="#1e3a8a">①</text>
+  <text x="276" y="424" font-size="13.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">    this.breed = "진돗개";</text>
+  <text x="550" y="424" text-anchor="end" font-size="13" font-weight="bold" fill="#92400e">③</text>
+  <text x="276" y="452" font-size="13.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">}</text>
+
+  <!-- ① 위로 점프 -->
+  <path d="M 570,392 L 618,392 L 618,165 L 604,165" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#ordBlue)"/>
+  <text x="634" y="290" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e3a8a" transform="rotate(-90 634 290)">① super(name) — 부모 생성자로 먼저 올라간다</text>
+
+  <!-- ② 아래로 복귀 -->
+  <line x1="340" y1="244" x2="340" y2="294" stroke="#16a34a" stroke-width="2.5" marker-end="url(#ordGreen)"/>
+  <text x="356" y="278" font-size="12.5" fill="#166534">② 부모 완료 → super() 다음 줄부터 계속</text>
+
+  <!-- 힙 -->
+  <rect x="670" y="100" width="340" height="320" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <text x="840" y="130" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">힙(Heap) — 객체는 처음부터 끝까지 하나</text>
+  <rect x="694" y="150" width="292" height="250" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+  <text x="840" y="178" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">Dog 객체 (인스턴스 1개)</text>
+
+  <rect x="712" y="192" width="256" height="72" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="840" y="216" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">① Animal 부분 필드</text>
+  <text x="840" y="243" text-anchor="middle" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#1e3a8a">String name = "바둑이"</text>
+
+  <line x1="840" y1="268" x2="840" y2="286" stroke="#334155" stroke-width="2.5" marker-end="url(#ordSlate)"/>
+
+  <rect x="712" y="290" width="256" height="72" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="840" y="314" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">② Dog 부분 필드</text>
+  <text x="840" y="341" text-anchor="middle" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#92400e">String breed = "진돗개"</text>
+
+  <text x="840" y="385" text-anchor="middle" font-size="12" fill="#475569">두 층이 한 객체 안에 차례로 채워진다</text>
+
+  <!-- ③ 주소 반환 -->
+  <line x1="604" y1="470" x2="664" y2="470" stroke="#16a34a" stroke-width="2.5" marker-end="url(#ordGreen)"/>
+  <rect x="670" y="440" width="340" height="64" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="840" y="464" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">④ 완성된 객체의 주소를 반환</text>
+  <text x="840" y="489" text-anchor="middle" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#166534">Dog d = new Dog("바둑이");</text>
+
+  <!-- 캡션 -->
+  <rect x="60" y="532" width="920" height="56" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+  <text x="520" y="556" text-anchor="middle" font-size="14" font-weight="bold" fill="#155e75">super()가 첫 줄이어야 하는 이유: 부모 부분이 먼저 완성돼야 한다</text>
+  <text x="520" y="577" text-anchor="middle" font-size="12.5" fill="#155e75">객체는 하나뿐이다. 아래층(Animal 부분)이 채워지기 전에 자식 본문이 실행되면 미완성 상태를 건드리게 된다.</text>
+</svg>

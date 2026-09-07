@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="600" viewBox="0 0 1240 600" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif">
+  <defs>
+    <marker id="objSlate" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#334155"/></marker>
+    <marker id="objAmber" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d97706"/></marker>
+    <marker id="objIndigo" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f46e5"/></marker>
+    <marker id="objGreen" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#16a34a"/></marker>
+  </defs>
+  <rect width="1240" height="600" fill="#f8fafc"/>
+  <text x="620" y="42" text-anchor="middle" font-size="25" fill="#0f172a" font-weight="bold">객체 하나가 만들어지는 4단계</text>
+  <text x="620" y="74" text-anchor="middle" font-size="15" font-family="Consolas,'Malgun Gothic',monospace" fill="#334155">User u = new User("Kim", 25);</text>
+
+  <!-- 단계 연결 화살표 -->
+  <line x1="292" y1="300" x2="324" y2="300" stroke="#334155" stroke-width="3" marker-end="url(#objSlate)"/>
+  <line x1="604" y1="300" x2="636" y2="300" stroke="#334155" stroke-width="3" marker-end="url(#objSlate)"/>
+  <line x1="916" y1="300" x2="948" y2="300" stroke="#334155" stroke-width="3" marker-end="url(#objSlate)"/>
+
+  <!-- ================= ① 힙에 공간 확보 ================= -->
+  <rect x="16" y="110" width="272" height="380" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="152" y="140" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">① 힙에 공간 확보</text>
+  <text x="152" y="162" text-anchor="middle" font-size="11.5" fill="#1e3a8a">필드는 기본값으로 채워진다</text>
+  <text x="152" y="192" text-anchor="middle" font-size="11.5" fill="#475569">힙(Heap)</text>
+  <rect x="36" y="200" width="232" height="150" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="152" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">User 객체</text>
+  <rect x="52" y="240" width="200" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="262" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#475569">String name = null</text>
+  <rect x="52" y="282" width="200" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="304" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#475569">int age = 0</text>
+  <text x="152" y="382" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e3a8a">아직 아무 값도 넣지 않았다</text>
+  <text x="152" y="402" text-anchor="middle" font-size="11" fill="#64748b">참조형은 null, 정수형은 0</text>
+
+  <!-- ================= ② 생성자 본문 실행 ================= -->
+  <rect x="328" y="110" width="272" height="380" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="464" y="140" text-anchor="middle" font-size="15" font-weight="bold" fill="#92400e">② 생성자 본문 실행</text>
+  <text x="464" y="162" text-anchor="middle" font-size="11.5" fill="#92400e">매개변수 값을 필드에 대입</text>
+  <rect x="348" y="186" width="232" height="62" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="464" y="208" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">매개변수 (스택)</text>
+  <text x="464" y="232" text-anchor="middle" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">name = "Kim", age = 25</text>
+  <line x1="380" y1="252" x2="380" y2="288" stroke="#d97706" stroke-width="2.5" marker-end="url(#objAmber)"/>
+  <line x1="548" y1="252" x2="548" y2="288" stroke="#d97706" stroke-width="2.5" marker-end="url(#objAmber)"/>
+  <text x="464" y="268" text-anchor="middle" font-size="11.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#92400e">this.name = name;</text>
+  <text x="464" y="284" text-anchor="middle" font-size="11.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#92400e">this.age = age;</text>
+  <rect x="348" y="294" width="232" height="96" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="464" y="316" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">User 객체 (힙)</text>
+  <text x="464" y="342" text-anchor="middle" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">name = "Kim"</text>
+  <text x="464" y="368" text-anchor="middle" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">age = 25</text>
+  <text x="464" y="414" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#92400e">값이 힙 필드에 채워진다</text>
+
+  <!-- ================= ③ this ================= -->
+  <rect x="640" y="110" width="272" height="380" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="776" y="140" text-anchor="middle" font-size="15" font-weight="bold" fill="#312e81">③ this가 그 객체를 가리킴</text>
+  <text x="776" y="162" text-anchor="middle" font-size="11.5" fill="#312e81">생성자 안의 this = 이 객체</text>
+  <rect x="660" y="186" width="232" height="58" rx="10" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="776" y="208" text-anchor="middle" font-size="12" font-weight="bold" fill="#312e81">생성자 실행 중</text>
+  <text x="776" y="230" text-anchor="middle" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#312e81">this</text>
+  <line x1="776" y1="248" x2="776" y2="294" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#objIndigo)"/>
+  <text x="790" y="276" font-size="11" fill="#312e81">가리킨다</text>
+  <rect x="660" y="300" width="232" height="96" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="776" y="322" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">User 객체 @0x1A2B</text>
+  <text x="776" y="348" text-anchor="middle" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">name = "Kim"</text>
+  <text x="776" y="374" text-anchor="middle" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">age = 25</text>
+  <text x="776" y="420" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#312e81">this = 지금 만들어지는 그 객체</text>
+
+  <!-- ================= ④ 주소 반환 ================= -->
+  <rect x="952" y="110" width="272" height="380" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="1088" y="140" text-anchor="middle" font-size="15" font-weight="bold" fill="#166534">④ 주소를 변수에 반환</text>
+  <text x="1088" y="162" text-anchor="middle" font-size="11.5" fill="#166534">변수에 담기는 것은 주소다</text>
+  <rect x="972" y="186" width="232" height="76" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="1088" y="208" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">스택(Stack) — main</text>
+  <rect x="988" y="218" width="200" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="1000" y="240" font-size="12" font-family="Consolas,'Malgun Gothic',monospace" fill="#166534">User u</text>
+  <text x="1176" y="240" text-anchor="end" font-size="12.5" font-weight="bold" font-family="Consolas,'Malgun Gothic',monospace" fill="#166534">0x1A2B</text>
+  <line x1="1088" y1="266" x2="1088" y2="304" stroke="#16a34a" stroke-width="2.5" marker-end="url(#objGreen)"/>
+  <text x="1102" y="290" font-size="11" fill="#166534">주소가 가리킴</text>
+  <rect x="972" y="310" width="232" height="90" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="1088" y="332" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">User 객체 @0x1A2B</text>
+  <text x="1088" y="356" text-anchor="middle" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">name = "Kim"</text>
+  <text x="1088" y="380" text-anchor="middle" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">age = 25</text>
+  <text x="1088" y="422" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#166534">변수 칸에 들어간 것은</text>
+  <text x="1088" y="440" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#166534">객체가 아니라 주소다</text>
+
+  <!-- ================= 캡션 ================= -->
+  <rect x="60" y="520" width="1120" height="60" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+  <text x="620" y="546" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#155e75">변수에 들어간 것은 객체가 아니라 주소다</text>
+  <text x="620" y="568" text-anchor="middle" font-size="12.5" fill="#155e75">그래서 User u2 = u; 는 객체를 복사하지 않고 같은 주소를 하나 더 만든다 — ch2의 참조형 개념과 같은 이야기다.</text>
+</svg>

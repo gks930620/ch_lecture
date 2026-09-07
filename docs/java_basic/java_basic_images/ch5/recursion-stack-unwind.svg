@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif">
+  <defs>
+    <marker id="recBlue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/></marker>
+    <marker id="recGreen" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#16a34a"/></marker>
+    <marker id="recRed" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#dc2626"/></marker>
+  </defs>
+  <rect width="1000" height="660" fill="#f8fafc"/>
+  <text x="500" y="42" text-anchor="middle" font-size="25" fill="#0f172a" font-weight="bold">재귀 호출 — 스택에 쌓기와 되감기 (factorial(3))</text>
+
+  <!-- ================= 왼쪽: 쌓기 ================= -->
+  <rect x="24" y="90" width="430" height="470" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="239" y="118" text-anchor="middle" font-size="17" font-weight="bold" fill="#1e3a8a">① 쌓기(호출) — 아래에서 위로</text>
+  <text x="239" y="138" text-anchor="middle" font-size="12" fill="#1e3a8a">호출할 때마다 프레임이 새로 얹힌다</text>
+
+  <rect x="54" y="152" width="370" height="84" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="70" y="176" font-size="14" font-weight="bold" font-family="Consolas,'Malgun Gothic',monospace" fill="#991b1b">factorial(1)</text>
+  <text x="408" y="176" text-anchor="end" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#991b1b">n = 1</text>
+  <text x="70" y="200" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#991b1b">if (n &lt;= 1) return 1;</text>
+  <text x="408" y="222" text-anchor="end" font-size="11.5" font-weight="bold" fill="#991b1b">종료 조건 — 더는 호출하지 않는다</text>
+
+  <rect x="54" y="262" width="370" height="84" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="70" y="286" font-size="14" font-weight="bold" font-family="Consolas,'Malgun Gothic',monospace" fill="#1e3a8a">factorial(2)</text>
+  <text x="408" y="286" text-anchor="end" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#1e3a8a">n = 2</text>
+  <text x="70" y="310" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">return 2 * factorial(1);</text>
+  <text x="408" y="332" text-anchor="end" font-size="11.5" fill="#64748b">결과 대기 중</text>
+
+  <rect x="54" y="372" width="370" height="84" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="70" y="396" font-size="14" font-weight="bold" font-family="Consolas,'Malgun Gothic',monospace" fill="#1e3a8a">factorial(3)</text>
+  <text x="408" y="396" text-anchor="end" font-size="13" font-family="Consolas,'Malgun Gothic',monospace" fill="#1e3a8a">n = 3</text>
+  <text x="70" y="420" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">return 3 * factorial(2);</text>
+  <text x="408" y="442" text-anchor="end" font-size="11.5" fill="#64748b">결과 대기 중</text>
+
+  <rect x="54" y="482" width="370" height="56" rx="9" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+  <text x="70" y="506" font-size="14" font-weight="bold" font-family="Consolas,'Malgun Gothic',monospace" fill="#334155">main()</text>
+  <text x="70" y="528" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#334155">int r = factorial(3);</text>
+
+  <line x1="239" y1="478" x2="239" y2="460" stroke="#2563eb" stroke-width="2.5" marker-end="url(#recBlue)"/>
+  <text x="255" y="475" font-size="11" fill="#1e3a8a">호출</text>
+  <line x1="239" y1="368" x2="239" y2="350" stroke="#2563eb" stroke-width="2.5" marker-end="url(#recBlue)"/>
+  <text x="255" y="365" font-size="11" fill="#1e3a8a">호출</text>
+  <line x1="239" y1="258" x2="239" y2="240" stroke="#2563eb" stroke-width="2.5" marker-end="url(#recBlue)"/>
+  <text x="255" y="255" font-size="11" fill="#1e3a8a">호출</text>
+
+  <!-- ================= 방향 전환 ================= -->
+  <line x1="458" y1="194" x2="542" y2="194" stroke="#dc2626" stroke-width="3" marker-end="url(#recRed)"/>
+  <text x="500" y="178" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">방향 전환</text>
+  <text x="500" y="216" text-anchor="middle" font-size="11" fill="#991b1b">종료 조건 도달</text>
+
+  <!-- ================= 오른쪽: 되감기 ================= -->
+  <rect x="546" y="90" width="430" height="470" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="761" y="118" text-anchor="middle" font-size="17" font-weight="bold" fill="#166534">② 되감기(반환) — 위에서 아래로</text>
+  <text x="761" y="138" text-anchor="middle" font-size="12" fill="#166534">값이 돌아오면서 프레임이 하나씩 사라진다</text>
+
+  <rect x="576" y="152" width="370" height="84" rx="9" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="592" y="176" font-size="14" font-weight="bold" font-family="Consolas,'Malgun Gothic',monospace" fill="#166534">factorial(1)</text>
+  <text x="592" y="200" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">return 1;</text>
+  <text x="930" y="222" text-anchor="end" font-size="11.5" fill="#166534">반환값 1 확정</text>
+
+  <rect x="576" y="262" width="370" height="84" rx="9" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="592" y="286" font-size="14" font-weight="bold" font-family="Consolas,'Malgun Gothic',monospace" fill="#166534">factorial(2)</text>
+  <text x="592" y="310" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">1 * 2 = 2  → return 2;</text>
+  <text x="930" y="332" text-anchor="end" font-size="11.5" fill="#166534">받은 값 1 로 계산</text>
+
+  <rect x="576" y="372" width="370" height="84" rx="9" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="592" y="396" font-size="14" font-weight="bold" font-family="Consolas,'Malgun Gothic',monospace" fill="#166534">factorial(3)</text>
+  <text x="592" y="420" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">2 * 3 = 6  → return 6;</text>
+  <text x="930" y="442" text-anchor="end" font-size="11.5" fill="#166534">받은 값 2 로 계산</text>
+
+  <rect x="576" y="482" width="370" height="56" rx="9" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+  <text x="592" y="506" font-size="14" font-weight="bold" font-family="Consolas,'Malgun Gothic',monospace" fill="#334155">main()</text>
+  <text x="592" y="528" font-size="12.5" font-family="Consolas,'Malgun Gothic',monospace" fill="#334155">r = 6</text>
+
+  <line x1="761" y1="240" x2="761" y2="258" stroke="#16a34a" stroke-width="2.5" marker-end="url(#recGreen)"/>
+  <text x="777" y="255" font-size="11" fill="#166534">1 을 돌려줌</text>
+  <line x1="761" y1="350" x2="761" y2="368" stroke="#16a34a" stroke-width="2.5" marker-end="url(#recGreen)"/>
+  <text x="777" y="365" font-size="11" fill="#166534">2 를 돌려줌</text>
+  <line x1="761" y1="460" x2="761" y2="478" stroke="#16a34a" stroke-width="2.5" marker-end="url(#recGreen)"/>
+  <text x="777" y="475" font-size="11" fill="#166534">6 을 돌려줌</text>
+
+  <!-- ================= 캡션 ================= -->
+  <rect x="70" y="580" width="860" height="60" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="500" y="606" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b">종료 조건이 없으면 왼쪽이 끝없이 쌓인다 → StackOverflowError</text>
+  <text x="500" y="628" text-anchor="middle" font-size="12.5" fill="#991b1b">되감기는 맨 위 프레임이 값을 돌려줘야 시작된다. 돌아올 값이 없으면 스택만 계속 커진다.</text>
+</svg>

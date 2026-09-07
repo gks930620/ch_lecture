@@ -849,11 +849,14 @@ function addTodo(text) {
 |-----|-----|------|-----------|
 | OpenWeatherMap | openweathermap.org | 날씨 | 60회/분 |
 | TMDB | themoviedb.org | 영화/TV | 무제한 |
-| NewsAPI | newsapi.org | 뉴스 | 100회/일 |
+| NewsAPI | newsapi.org | 뉴스 | 100회/일 · ⚠️ **프록시 필수** (무료 플랜은 localhost 개발용만 허용, 배포 사이트에서 브라우저 직접 호출 차단) |
 | Unsplash | unsplash.com/developers | 고품질 사진 | 50회/시간 |
 | Google Books | developers.google.com/books | 도서 검색 | 무제한 |
-| Kakao REST API | developers.kakao.com | 검색, 지도, 번역 | 무제한(일부 제한) |
-| Naver Open API | developers.naver.com | 검색, 번역, 지도 | 25,000회/일 |
+| Kakao REST API | developers.kakao.com | 검색, 지도, 번역 | 무제한(일부 제한) · ⚠️ 검색 API는 **프록시 필수** (CORS 미허용 + REST 키 노출 위험) |
+| Naver Open API | developers.naver.com | 검색, 번역, 지도 | 25,000회/일 · ⚠️ 검색 API는 **프록시 필수** (CORS 미허용 + 시크릿 노출 위험) |
+
+> ⚠️ 표시가 붙은 API는 **브라우저에서 fetch로 바로 호출하면 CORS 에러가 난다.** 아래 "프록시 서버가 필요한 이유"를 참고해 서버(또는 강사 제공 프록시)를 경유해야 한다.
+> (Kakao 지도는 JavaScript SDK를 쓰면 브라우저에서 바로 사용 가능하다 — 프록시가 필요한 건 REST 검색 API 쪽이다.)
 
 ## 프록시 서버가 필요한 이유
 

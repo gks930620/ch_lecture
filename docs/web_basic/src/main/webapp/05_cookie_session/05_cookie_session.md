@@ -126,9 +126,9 @@ session.invalidate();
 **흐름:**
 ```
 사용자가 공지 팝업 "1주일간 안보기" 클릭
-→ POST /notice?action=hide
+→ POST /05_cookie_session/notice  (폼 버튼의 name="action" value="hide"가 파라미터로 전송)
 → 서버: hideNotice=true 쿠키 설정 (maxAge=7일)
-→ 리다이렉트
+→ 05_notice_popup.jsp로 리다이렉트
 → 다음 요청부터 JSP에서 쿠키 확인 → 팝업 숨김
 ```
 

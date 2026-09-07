@@ -1,10 +1,10 @@
 ﻿---
 layout: default
-title: ch8_인터페이스
+title: ch8_인터페이스와enum
 description: 인터페이스 계약, 구현 교체, 의존성 역전 기초, 열거형(enum)
 ---
 
-# ch8_인터페이스
+# ch8_인터페이스와enum
 
 
 ---

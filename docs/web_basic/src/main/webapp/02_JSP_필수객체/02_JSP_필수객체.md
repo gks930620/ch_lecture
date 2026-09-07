@@ -36,6 +36,11 @@ title: 02_JSP_필수객체
   - 에러 페이지에서 사용. 발생한 예외 객체를 가리킴.
 
 2) Scope(생명주기)
+
+네 스코프의 차이는 결국 언제 만들어져 언제 사라지는가 하나로 갈립니다. 요청 하나가 처리되는 흐름 위에 겹쳐 보면 이렇습니다.
+
+![JSP 4개 스코프의 수명 — forward를 건너는 request, redirect에서 끊기는 request]({{ '/web_basic/web_basic_images/jsp-scope-lifetime.svg' | relative_url }})
+
 - page: 해당 JSP 인스턴스 내에서만 유효(가장 짧은 범위)
 - request: 같은 요청에서 포워드한 대상까지 유효
 - session: 클라이언트 세션 생명주기 동안 유효

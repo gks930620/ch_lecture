@@ -36,8 +36,6 @@
   <text x="234" y="341" font-size="11" fill="#64748b">직급</text>
   <text x="134" y="363" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">MGR_ID</text>
   <text x="234" y="363" font-size="11" fill="#64748b">상사 사원번호</text>
-  <rect x="322" y="351" width="26" height="16" rx="4" fill="#e0e7ff" stroke="#6366f1"/>
-  <text x="335" y="363" font-size="10" font-weight="bold" fill="#4338ca" text-anchor="middle">FK</text>
   <text x="134" y="385" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">HIRE_DATE</text>
   <text x="234" y="385" font-size="11" fill="#64748b">입사일</text>
   <text x="134" y="407" font-size="12" fill="#0f172a" font-family="'D2Coding','Consolas','Courier New',monospace">SALARY</text>
@@ -101,7 +99,7 @@
 
   <path d="M 120 359 C 58 359, 58 293, 113 293" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arw)"/>
   <text x="64" y="320" font-size="11.5" fill="#334155" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">MGR_ID</text>
-  <text x="64" y="336" font-size="11" fill="#7c3aed" text-anchor="end">셀프참조</text>
+  <text x="64" y="336" font-size="11" fill="#7c3aed" text-anchor="end">셀프참조(제약 없음)</text>
 
   <!-- ================= 범례 ================= -->
   <line x1="40" y1="516" x2="840" y2="516" stroke="#e2e8f0"/>
@@ -112,5 +110,5 @@
   <text x="143" y="540" font-size="10" font-weight="bold" fill="#4338ca" text-anchor="middle">FK</text>
   <text x="164" y="541" font-size="12" fill="#334155">외래키</text>
   <text x="230" y="541" font-size="12" fill="#64748b">외래키 3개: EMP.DEPT_ID → DEPT / ORDERS.PRODUCT_ID → PRODUCT / ORDERS.EMP_ID → EMP</text>
-  <text x="40" y="563" font-size="12" fill="#64748b">점선 화살표: EMP.MGR_ID 는 같은 EMP 테이블의 EMP_ID 를 가리킨다 (셀프참조 — 셀프 조인의 근거).</text>
+  <text x="40" y="563" font-size="12" fill="#64748b">점선 = 개념상의 셀프참조: EMP.MGR_ID 는 같은 EMP 의 EMP_ID 를 가리키지만, 실습테이블에는 FK 제약을 걸지 않았다.</text>
 </svg>

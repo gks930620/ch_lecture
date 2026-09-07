@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="690" viewBox="0 0 1140 690" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif">
+  <defs>
+    <marker id="lazyBlue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/></marker>
+    <marker id="lazyAmber" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d97706"/></marker>
+    <marker id="lazyGreen" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#16a34a"/></marker>
+    <marker id="lazyGray" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/></marker>
+    <marker id="lazyPurple" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#7c3aed"/></marker>
+  </defs>
+  <rect width="1140" height="690" fill="#f8fafc"/>
+  <text x="570" y="42" text-anchor="middle" font-size="25" fill="#0f172a" font-weight="bold">스트림 지연 연산 — 원소 하나가 끝까지 간 뒤 다음 원소가 출발한다</text>
+  <text x="570" y="68" text-anchor="middle" font-size="13" fill="#475569" font-family="Consolas,'Malgun Gothic',monospace">list.stream().filter(n -&gt; n % 2 == 0).map(n -&gt; n * 10).collect(...)</text>
+
+  <!-- ================= 왼쪽: 흔한 오해 ================= -->
+  <rect x="24" y="90" width="330" height="470" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="180" y="122" text-anchor="middle" font-size="15" font-weight="bold" fill="#64748b">흔한 오해 (실제 동작 아님)</text>
+  <text x="180" y="142" text-anchor="middle" font-size="11.5" fill="#94a3b8">단계마다 리스트를 한 바퀴씩 돈다</text>
+  <circle cx="328" cy="112" r="18" fill="#dc2626"/>
+  <path d="M 321,105 L 335,119 M 335,105 L 321,119" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+
+  <rect x="44" y="156" width="290" height="96" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <text x="189" y="180" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#64748b">① filter가 전체를 한 바퀴</text>
+  <circle cx="89" cy="210" r="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+  <text x="89" y="215" text-anchor="middle" font-size="13" fill="#475569">2</text>
+  <circle cx="145" cy="210" r="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+  <text x="145" y="215" text-anchor="middle" font-size="13" fill="#475569">3</text>
+  <circle cx="201" cy="210" r="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+  <text x="201" y="215" text-anchor="middle" font-size="13" fill="#475569">4</text>
+  <circle cx="257" cy="210" r="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+  <text x="257" y="215" text-anchor="middle" font-size="13" fill="#475569">5</text>
+  <text x="189" y="243" text-anchor="middle" font-size="11" fill="#94a3b8">네 개를 모두 검사한 뒤 멈춘다</text>
+
+  <line x1="189" y1="256" x2="189" y2="274" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#lazyGray)"/>
+
+  <rect x="44" y="278" width="290" height="96" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <text x="189" y="302" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#64748b">② map이 남은 것을 다시 한 바퀴</text>
+  <circle cx="145" cy="332" r="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+  <text x="145" y="337" text-anchor="middle" font-size="13" fill="#475569">2</text>
+  <circle cx="233" cy="332" r="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+  <text x="233" y="337" text-anchor="middle" font-size="13" fill="#475569">4</text>
+  <text x="189" y="365" text-anchor="middle" font-size="11" fill="#94a3b8">처음부터 다시 순회한다</text>
+
+  <line x1="189" y1="378" x2="189" y2="396" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#lazyGray)"/>
+
+  <rect x="44" y="400" width="290" height="76" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <text x="189" y="426" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#64748b">③ collect가 또 한 바퀴</text>
+  <text x="189" y="452" text-anchor="middle" font-size="11" fill="#94a3b8">리스트를 세 번 도는 셈이 된다</text>
+
+  <rect x="44" y="496" width="290" height="48" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="189" y="516" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">스트림은 이렇게 돌지 않는다</text>
+  <text x="189" y="534" text-anchor="middle" font-size="11" fill="#991b1b">중간 연산은 따로 순회하지 않는다</text>
+
+  <!-- ================= 오른쪽: 실제 동작 ================= -->
+  <rect x="380" y="90" width="736" height="470" rx="14" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+  <text x="748" y="122" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">실제 동작 — 원소 하나가 끝까지 간 뒤 다음 원소가 출발</text>
+
+  <!-- 시간축 -->
+  <line x1="404" y1="210" x2="404" y2="500" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#lazyPurple)"/>
+  <text x="392" y="355" text-anchor="middle" font-size="12" font-weight="bold" fill="#6d28d9" transform="rotate(90 392 355)">시간 흐름</text>
+
+  <!-- 열 머리 -->
+  <rect x="418" y="150" width="76" height="40" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+  <text x="456" y="175" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#334155">원본</text>
+  <rect x="520" y="150" width="150" height="40" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="595" y="175" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">filter — 짝수만</text>
+  <rect x="720" y="150" width="150" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="795" y="175" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">map — 10배</text>
+  <rect x="920" y="150" width="170" height="40" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="1005" y="175" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">collect — 최종 연산</text>
+
+  <!-- 1번째 원소 -->
+  <text x="456" y="214" text-anchor="middle" font-size="11" fill="#475569">1번째 원소</text>
+  <circle cx="456" cy="240" r="17" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="456" y="245" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">2</text>
+  <line x1="476" y1="240" x2="514" y2="240" stroke="#2563eb" stroke-width="2.5" marker-end="url(#lazyBlue)"/>
+  <rect x="520" y="218" width="150" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="595" y="237" text-anchor="middle" font-size="12" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">2 % 2 == 0</text>
+  <text x="595" y="255" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">통과</text>
+  <line x1="674" y1="240" x2="714" y2="240" stroke="#d97706" stroke-width="2.5" marker-end="url(#lazyAmber)"/>
+  <rect x="720" y="218" width="150" height="44" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="795" y="237" text-anchor="middle" font-size="12" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">2 * 10</text>
+  <text x="795" y="255" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">= 20</text>
+  <line x1="874" y1="240" x2="914" y2="240" stroke="#16a34a" stroke-width="2.5" marker-end="url(#lazyGreen)"/>
+  <rect x="920" y="218" width="170" height="44" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="1005" y="245" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#166534">결과에 20 담기</text>
+
+  <!-- 2번째 원소: 탈락 -->
+  <text x="456" y="294" text-anchor="middle" font-size="11" fill="#475569">2번째 원소</text>
+  <circle cx="456" cy="320" r="17" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="456" y="325" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b">3</text>
+  <line x1="476" y1="320" x2="514" y2="320" stroke="#2563eb" stroke-width="2.5" marker-end="url(#lazyBlue)"/>
+  <rect x="520" y="298" width="150" height="44" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="595" y="317" text-anchor="middle" font-size="12" font-family="Consolas,'Malgun Gothic',monospace" fill="#991b1b">3 % 2 == 1</text>
+  <text x="595" y="335" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">탈락</text>
+  <line x1="674" y1="320" x2="698" y2="320" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <path d="M 702,312 L 716,328 M 716,312 L 702,328" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+  <rect x="726" y="298" width="364" height="44" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="908" y="325" text-anchor="middle" font-size="12.5" fill="#64748b">여기서 끊긴다 — map과 collect는 아예 호출되지 않는다</text>
+
+  <!-- 3번째 원소 -->
+  <text x="456" y="374" text-anchor="middle" font-size="11" fill="#475569">3번째 원소</text>
+  <circle cx="456" cy="400" r="17" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="456" y="405" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">4</text>
+  <line x1="476" y1="400" x2="514" y2="400" stroke="#2563eb" stroke-width="2.5" marker-end="url(#lazyBlue)"/>
+  <rect x="520" y="378" width="150" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="595" y="397" text-anchor="middle" font-size="12" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">4 % 2 == 0</text>
+  <text x="595" y="415" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">통과</text>
+  <line x1="674" y1="400" x2="714" y2="400" stroke="#d97706" stroke-width="2.5" marker-end="url(#lazyAmber)"/>
+  <rect x="720" y="378" width="150" height="44" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="795" y="397" text-anchor="middle" font-size="12" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">4 * 10</text>
+  <text x="795" y="415" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">= 40</text>
+  <line x1="874" y1="400" x2="914" y2="400" stroke="#16a34a" stroke-width="2.5" marker-end="url(#lazyGreen)"/>
+  <rect x="920" y="378" width="170" height="44" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="1005" y="405" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#166534">결과에 40 담기</text>
+
+  <text x="456" y="470" text-anchor="middle" font-size="16" font-weight="bold" fill="#94a3b8">⋮</text>
+  <text x="790" y="470" text-anchor="middle" font-size="12.5" fill="#475569">다음 원소도 같은 방식으로 하나씩 파이프라인을 통과한다</text>
+  <text x="748" y="524" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#6d28d9">가로 한 줄 = 원소 하나의 여정 / 세로 방향 = 시간 순서</text>
+
+  <!-- ================= 캡션 ================= -->
+  <rect x="24" y="584" width="1092" height="80" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+  <text x="570" y="610" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#155e75">최종 연산이 없으면 화살표가 하나도 출발하지 않는다</text>
+  <text x="570" y="633" text-anchor="middle" font-size="12.5" fill="#155e75">filter·map 같은 중간 연산은 "할 일"만 적어 둘 뿐이다. collect 같은 최종 연산이 호출돼야 비로소 원소가 움직인다.</text>
+  <text x="570" y="654" text-anchor="middle" font-size="12.5" fill="#155e75">그래서 원소는 파이프라인을 한 번씩만 통과하고, 탈락한 원소에는 map이 실행되지 않는다.</text>
+</svg>

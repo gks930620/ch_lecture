@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="780" viewBox="0 0 880 780" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <defs>
+    <marker id="arw" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="780" fill="#ffffff"/>
+
+  <text x="40" y="34" font-size="19" font-weight="bold" fill="#0f172a">서브쿼리 실행 순서 — 안쪽이 먼저 끝나고, 그 결과를 바깥이 받는다</text>
+  <text x="40" y="56" font-size="12.5" fill="#64748b">안쪽 서브쿼리 결과가 값 1개냐 여러 개냐에 따라 바깥에서 쓸 수 있는 연산자가 달라진다.</text>
+
+  <!-- ================= 좌 : 단일행 ================= -->
+  <rect x="40" y="70" width="380" height="480" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="56" y="97" font-size="15" font-weight="bold" fill="#0f172a">단일행 서브쿼리 — 결과가 값 1개</text>
+  <line x1="54" y1="108" x2="406" y2="108" stroke="#e2e8f0"/>
+
+  <circle cx="70" cy="136" r="15" fill="#0369a1"/>
+  <text x="70" y="141" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+  <rect x="96" y="118" width="308" height="36" rx="8" fill="#0f172a"/>
+  <text x="112" y="141" font-size="12.5" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">SELECT AVG(SALARY) FROM EMP</text>
+
+  <line x1="250" y1="158" x2="250" y2="180" stroke="#334155" stroke-width="3" marker-end="url(#arw)"/>
+
+  <rect x="180" y="186" width="140" height="34" rx="17" fill="#b45309"/>
+  <text x="250" y="210" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">4675</text>
+  <text x="250" y="238" font-size="11" fill="#64748b" text-anchor="middle">안쪽 쿼리 결과 = 값 1개</text>
+
+  <line x1="250" y1="246" x2="250" y2="268" stroke="#334155" stroke-width="3" marker-end="url(#arw)"/>
+
+  <circle cx="70" cy="304" r="15" fill="#0369a1"/>
+  <text x="70" y="309" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+  <rect x="96" y="272" width="308" height="64" rx="8" fill="#0f172a"/>
+  <text x="112" y="298" font-size="12.5" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">SELECT EMP_NAME, SALARY FROM EMP</text>
+  <text x="112" y="320" font-size="12.5" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">WHERE  SALARY &gt; 4675</text>
+
+  <line x1="250" y1="340" x2="250" y2="362" stroke="#334155" stroke-width="3" marker-end="url(#arw)"/>
+
+  <rect x="96" y="368" width="308" height="120" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="112" y="392" font-size="12.5" font-weight="bold" fill="#0f172a">결과 6행 — 평균보다 많이 받는 사원</text>
+  <text x="118" y="418" font-size="11.5" fill="#334155">김철수  9000</text>
+  <text x="118" y="444" font-size="11.5" fill="#334155">이영희  6500</text>
+  <text x="118" y="470" font-size="11.5" fill="#334155">한가인  6200</text>
+  <text x="266" y="418" font-size="11.5" fill="#334155">유재석  5500</text>
+  <text x="266" y="444" font-size="11.5" fill="#334155">박민수  5200</text>
+  <text x="266" y="470" font-size="11.5" fill="#334155">송강호  5000</text>
+
+  <text x="56" y="514" font-size="11" fill="#64748b">※ 값이 1개라서 =  &gt;  &lt;  같은 평범한 비교 연산자를 그대로 쓴다.</text>
+  <text x="56" y="534" font-size="11" fill="#64748b">   AVG · MAX · MIN · COUNT 처럼 값 하나가 나오는 집계가 여기에 해당한다.</text>
+
+  <!-- ================= 우 : 다중행 ================= -->
+  <rect x="460" y="70" width="380" height="480" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="476" y="97" font-size="15" font-weight="bold" fill="#0f172a">다중행 서브쿼리 — 결과가 여러 개</text>
+  <line x1="474" y1="108" x2="826" y2="108" stroke="#e2e8f0"/>
+
+  <circle cx="490" cy="136" r="15" fill="#7c3aed"/>
+  <text x="490" y="141" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+  <rect x="516" y="118" width="308" height="36" rx="8" fill="#0f172a"/>
+  <text x="532" y="141" font-size="12.5" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">SELECT EMP_ID FROM ORDERS</text>
+
+  <line x1="566" y1="158" x2="566" y2="178" stroke="#334155" stroke-width="3" marker-end="url(#arw)"/>
+
+  <rect x="516" y="182" width="100" height="168" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="566" y="201" font-size="10.5" fill="#64748b" text-anchor="middle">10행</text>
+  <text x="566" y="219" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1008</text>
+  <text x="566" y="233" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1008</text>
+  <text x="566" y="247" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1009</text>
+  <text x="566" y="261" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1007</text>
+  <text x="566" y="275" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1008</text>
+  <text x="566" y="289" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1009</text>
+  <text x="566" y="303" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1007</text>
+  <text x="566" y="317" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1008</text>
+  <text x="566" y="331" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1009</text>
+  <text x="566" y="345" font-size="11.5" fill="#334155" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1007</text>
+  <text x="566" y="368" font-size="10.5" fill="#64748b" text-anchor="middle">중복 포함</text>
+
+  <text x="638" y="252" font-size="10.5" fill="#64748b" text-anchor="middle">중복 제거</text>
+  <line x1="622" y1="265" x2="652" y2="265" stroke="#334155" stroke-width="3" marker-end="url(#arw)"/>
+
+  <rect x="660" y="246" width="164" height="38" rx="19" fill="#7c3aed"/>
+  <text x="742" y="271" font-size="13.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">{1007,1008,1009}</text>
+  <text x="742" y="302" font-size="11" fill="#64748b" text-anchor="middle">값 3개 = 목록</text>
+
+  <line x1="742" y1="310" x2="742" y2="364" stroke="#334155" stroke-width="3" marker-end="url(#arw)"/>
+
+  <circle cx="490" cy="404" r="15" fill="#7c3aed"/>
+  <text x="490" y="409" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+  <rect x="516" y="372" width="308" height="64" rx="8" fill="#0f172a"/>
+  <text x="532" y="398" font-size="12.5" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">SELECT EMP_NAME FROM EMP</text>
+  <text x="532" y="420" font-size="12.5" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">WHERE  EMP_ID IN (1007,1008,1009)</text>
+
+  <line x1="670" y1="440" x2="670" y2="462" stroke="#334155" stroke-width="3" marker-end="url(#arw)"/>
+
+  <rect x="516" y="468" width="308" height="52" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="532" y="490" font-size="12.5" font-weight="bold" fill="#0f172a">결과 3행 — 주문 실적이 있는 사원</text>
+  <text x="532" y="510" font-size="11.5" fill="#334155">송강호 · 임수정 · 오달수</text>
+
+  <text x="476" y="540" font-size="11" fill="#64748b">※ 값이 여러 개라서 IN · ANY · ALL 을 써야 한다.</text>
+
+  <!-- ================= 오류 경로 ================= -->
+  <rect x="40" y="566" width="800" height="64" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
+  <circle cx="72" cy="598" r="14" fill="#b91c1c"/>
+  <line x1="66" y1="592" x2="78" y2="604" stroke="#ffffff" stroke-width="2.5"/>
+  <line x1="78" y1="592" x2="66" y2="604" stroke="#ffffff" stroke-width="2.5"/>
+  <text x="100" y="592" font-size="12.5" font-weight="bold" fill="#991b1b">같은 목록에 = 를 쓰면 오류 — = 는 값을 딱 하나만 받는다</text>
+  <text x="100" y="614" font-size="11" fill="#7f1d1d" font-family="'D2Coding','Consolas','Courier New',monospace">WHERE EMP_ID = (SELECT EMP_ID FROM ORDERS)   →   ORA-01427: single-row subquery returns more than one row</text>
+
+  <!-- ================= 하단 3칸 띠 ================= -->
+  <text x="40" y="656" font-size="14" font-weight="bold" fill="#0f172a">서브쿼리 결과가 몇 개냐에 따라 연산자가 갈린다</text>
+
+  <rect x="40" y="666" width="254" height="70" rx="10" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="167" y="696" font-size="17" font-weight="bold" fill="#0c4a6e" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">=</text>
+  <text x="167" y="718" font-size="11.5" fill="#0c4a6e" text-anchor="middle">값이 1개일 때 (AVG · MAX 결과)</text>
+
+  <rect x="313" y="666" width="254" height="70" rx="10" fill="#ede9fe" stroke="#a78bfa"/>
+  <text x="440" y="696" font-size="15" font-weight="bold" fill="#5b21b6" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">IN · ANY · ALL</text>
+  <text x="440" y="718" font-size="11.5" fill="#5b21b6" text-anchor="middle">값이 여러 개일 때 (목록)</text>
+
+  <rect x="586" y="666" width="254" height="70" rx="10" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="713" y="696" font-size="15" font-weight="bold" fill="#14532d" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">EXISTS</text>
+  <text x="713" y="718" font-size="11.5" fill="#14532d" text-anchor="middle">있냐 없냐만 볼 때</text>
+
+  <text x="40" y="762" font-size="12" fill="#64748b">※ 순서는 언제나 안쪽 → 바깥쪽. 안쪽이 값(또는 목록)으로 확정된 뒤에야 바깥 쿼리의 WHERE 가 판정된다.</text>
+</svg>

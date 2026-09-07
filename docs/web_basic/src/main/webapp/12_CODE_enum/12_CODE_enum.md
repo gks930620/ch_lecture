@@ -14,10 +14,10 @@ title: 12_CODE_enum
 
 ### ① 문자열(String) 하드코딩
 ```java
-board.setStatus("A");  // "A"가 뭐지? 활성? Active?
+board.setStatusCode("A");  // "A"가 뭐지? 활성? Active?
 
 // 어딘가에서 오타
-if ("a".equals(board.getStatus())) { ... }  // 소문자 a로 잘못 씀 → 버그
+if ("a".equals(board.getStatusCode())) { ... }  // 소문자 a로 잘못 씀 → 버그
 ```
 - 장점: 없음
 - 단점: 오타 가능, 의미 불명확, IDE 자동완성 불가, 리팩토링 불가
@@ -56,8 +56,10 @@ public enum BoardStatus {
 }
 ```
 ```java
-board.setStatus(BoardStatus.ACTIVE);      // 컴파일 타임 체크!
-board.setStatus(BoardStatus.fromCode("A")); // DB에서 읽은 값 → Enum 변환
+BoardStatus status = BoardStatus.ACTIVE;                 // 컴파일 타임 체크! 오타 불가
+board.setStatusCode(status.getCode());                   // DB에는 코드 문자열 "A"로 저장
+
+BoardStatus read = BoardStatus.fromCode(board.getStatusCode()); // DB에서 읽은 값 → Enum 변환
 ```
 - 장점: **컴파일 시점 체크**, IDE 자동완성, 오타 불가능, switch문 활용 가능
 - 단점: 코드 추가 시 배포 필요 (하지만 코드값 추가는 비즈니스 로직 변경이므로 당연히 배포해야 함)

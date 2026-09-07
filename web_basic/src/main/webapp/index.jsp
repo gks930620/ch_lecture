@@ -36,7 +36,7 @@
             <a href="05_cookie_session/05_login.jsp">로그인(세션활용)</a></li>
 
         <li><strong>Ch06</strong> WEB-INF —
-            <a href="06_WEB-INF/WEB-INF/hidden.jsp">직접 접근 시도</a> |
+            <a href="<%= request.getContextPath() %>/WEB-INF/06_WEB-INF/hidden.jsp">직접 접근 시도</a> |
             <a href="<%= request.getContextPath() %>/06_WEB-INF/hidden">forward로 접근</a></li>
 
         <li><strong>Ch07</strong> 에러 처리 —

@@ -114,6 +114,36 @@ public class TryCatchDemo {
 발생한 예외가 catch 타입과 일치해 **잡히는 경우라면** try-catch 이후의 코드는 계속 실행된다. 즉, 예외를 잡으면 프로그램이 죽지 않고 이어진다.  
 단, catch 타입과 일치하지 않는 예외가 발생하거나 catch 안에서 예외를 다시 던지면, 이후 코드는 실행되지 않고 예외가 호출한 쪽으로 전파된다.
 
+### 4.1 여러 예외를 한 번에 — multi-catch
+
+처리 방법이 같은 예외가 여러 개라면 `|`로 묶어 한 블록에서 잡을 수 있다(Java 7+).
+
+```java
+try {
+    int n = Integer.parseInt(input);
+    System.out.println(numbers[n]);
+} catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+    // 두 경우 모두 "입력이 잘못됐다"로 똑같이 처리한다
+    System.out.println("입력값을 확인하세요: " + e.getMessage());
+}
+```
+
+예전에는 이렇게 같은 코드를 두 번 썼다. 옛날 코드에서는 아직 이 형태를 자주 만난다.
+
+```java
+} catch (NumberFormatException e) {
+    System.out.println("입력값을 확인하세요: " + e.getMessage());
+} catch (ArrayIndexOutOfBoundsException e) {
+    System.out.println("입력값을 확인하세요: " + e.getMessage());   // 중복
+}
+```
+
+규칙 두 가지:
+1. **상속 관계인 예외는 함께 묶을 수 없다.** `catch (IOException | FileNotFoundException e)`는 컴파일 오류다(`FileNotFoundException`이 이미 `IOException`에 포함되므로 `catch (IOException e)` 하나면 된다).
+2. multi-catch의 `e`는 **암묵적으로 `final`**이라 블록 안에서 다른 예외를 대입할 수 없다. 타입은 묶인 예외들의 공통 부모로 취급되므로, 특정 예외에만 있는 메소드는 호출할 수 없다.
+
+처리 방법이 서로 다르다면 묶지 말고 catch를 나눈다. 묶는 기준은 "타입이 비슷한가"가 아니라 **"대응이 같은가"**다.
+
 ---
 
 ## 5. 예외 전파와 처리 위치

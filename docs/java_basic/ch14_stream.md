@@ -59,6 +59,13 @@ long count = s.count(); // 여기서 실행
 
 스트림은 1회성이다. 최종 연산 후 재사용 불가.
 
+최종 연산이 호출된 뒤 원소가 어떤 순서로 움직이는지 보면, 지연 연산의 의미가 분명해진다.
+
+![스트림 지연 연산 — 원소 하나씩 파이프라인을 통과한다]({{ '/java_basic/java_basic_images/ch14/lazy-evaluation-flow.svg' | relative_url }})
+
+`filter`가 전체를 다 돈 다음 `map`이 다시 전체를 도는 것이 아니다.
+원소 하나가 `filter` → `map` → `collect`까지 끝까지 간 뒤에 다음 원소가 출발하고, `filter`에서 탈락한 원소에 대해서는 `map`이 아예 호출되지 않는다.
+
 ---
 
 ## 4. 자주 쓰는 중간 연산
@@ -141,6 +148,8 @@ List<String> names2 = users.stream()
 
 그래서 옛날 코드를 `.toList()` 로 "짧게" 바꿨다가, 뒤에서 리스트에 값을 추가하는 코드 때문에 터지는 일이 흔하다.  
 결과를 나중에 수정해야 한다면 `collect(Collectors.toList())` 를 그대로 두거나 `new ArrayList<>(...)` 로 감싼다.
+
+> 엄밀히 말하면 `Collectors.toList()`는 **반환 타입도, 수정 가능 여부도 명세로 보장하지 않는다.** 현재 구현이 `ArrayList`를 주기 때문에 수정이 될 뿐이다. 수정이 꼭 필요하다면 `Collectors.toCollection(ArrayList::new)` 를 쓰거나 `new ArrayList<>(...)` 로 감싸는 편이 안전하다.
 
 > 이런 신·구 문법 차이는 [참고 — 옛날 코드 읽는 법](참고_옛날코드읽기.md) 에 모아 두었다.
 

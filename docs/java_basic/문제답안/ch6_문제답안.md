@@ -317,8 +317,9 @@ public class MoneyDemo {
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
-            if (!(o instanceof Money)) return false;
-            Money money = (Money) o;
+            // instanceof 패턴 매칭 (Java 16+): 검사 + 캐스팅을 한 번에
+            // 예전 방식은 두 줄이었다 -> if (!(o instanceof Money)) return false; Money money = (Money) o;
+            if (!(o instanceof Money money)) return false;
             return amount == money.amount && Objects.equals(currency, money.currency);
         }
 

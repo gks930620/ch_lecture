@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="640" viewBox="0 0 1080 640" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif">
+  <defs>
+    <marker id="lamBlue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/></marker>
+    <marker id="lamGreen" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#16a34a"/></marker>
+    <marker id="lamOrange" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#ea580c"/></marker>
+  </defs>
+  <rect width="1080" height="640" fill="#f8fafc"/>
+  <text x="540" y="42" text-anchor="middle" font-size="25" fill="#0f172a" font-weight="bold">익명 클래스 → 람다 — 무엇이 사라지고 무엇이 남는가</text>
+
+  <!-- ================= 위: 익명 클래스 ================= -->
+  <rect x="30" y="90" width="700" height="250" rx="14" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+  <text x="52" y="118" font-size="16" font-weight="bold" fill="#334155">람다 이전 — 익명 클래스</text>
+  <text x="718" y="118" text-anchor="end" font-size="11.5" fill="#64748b">회색 취소선 = 람다에서 사라지는 부분</text>
+
+  <!-- 남는 조각 강조 배경 -->
+  <rect x="226" y="196" width="145" height="23" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <rect x="165" y="226" width="306" height="23" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+
+  <!-- L1 -->
+  <text x="52" y="152" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">Comparator&lt;String&gt; byLength =</text>
+  <text x="283" y="152" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#94a3b8">new Comparator&lt;String&gt;() {</text>
+  <line x1="283" y1="147" x2="483" y2="147" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- L2 -->
+  <text x="83" y="182" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#94a3b8">@Override</text>
+  <line x1="83" y1="177" x2="152" y2="177" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- L3 -->
+  <text x="83" y="212" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#94a3b8">public int compare(</text>
+  <line x1="83" y1="207" x2="229" y2="207" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="229" y="212" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#1e3a8a">String a, String b</text>
+  <text x="368" y="212" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#94a3b8">) {</text>
+  <line x1="368" y1="207" x2="391" y2="207" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- L4 -->
+  <text x="114" y="242" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#94a3b8">return</text>
+  <line x1="114" y1="237" x2="161" y2="237" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="168" y="242" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#166534">Integer.compare(a.length(), b.length())</text>
+  <text x="468" y="242" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#94a3b8">;</text>
+  <line x1="468" y1="237" x2="477" y2="237" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- L5 -->
+  <text x="83" y="272" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#94a3b8">}</text>
+  <line x1="83" y1="267" x2="92" y2="267" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- L6 -->
+  <text x="52" y="302" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#94a3b8">};</text>
+  <line x1="52" y1="297" x2="69" y2="297" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- ================= 말풍선 ================= -->
+  <path d="M 738,164 L 516,150" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#lamOrange)"/>
+  <path d="M 756,150 L 736,164 L 756,178 Z" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="756" y="110" width="300" height="120" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="906" y="138" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">컴파일러가 이미 안다</text>
+  <text x="772" y="164" font-size="12" fill="#7c2d12">· 타입 → 변수 선언에 적혀 있다</text>
+  <text x="772" y="186" font-size="12" fill="#7c2d12">· 메소드 → 추상 메소드가 compare 하나뿐</text>
+  <text x="772" y="208" font-size="12" fill="#7c2d12">· @Override → 재정의 대상이 하나뿐</text>
+
+  <!-- ================= 근거 박스 ================= -->
+  <rect x="756" y="260" width="300" height="180" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="906" y="290" text-anchor="middle" font-size="14" font-weight="bold" fill="#312e81">왜 이름을 생략할 수 있나</text>
+  <text x="772" y="322" font-size="12.5" fill="#312e81">함수형 인터페이스는</text>
+  <text x="772" y="344" font-size="12.5" font-weight="bold" fill="#312e81">추상 메소드가 1개뿐이다</text>
+  <text x="772" y="378" font-size="12.5" fill="#312e81">→ 어느 메소드를 구현하는지 자명하다</text>
+  <text x="772" y="412" font-size="12.5" fill="#312e81">→ 메소드 이름을 적을 필요가 없다</text>
+
+  <!-- ================= 연결선 ================= -->
+  <path d="M 298,344 C 298,380 306,400 306,436" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#lamBlue)"/>
+  <text x="290" y="392" text-anchor="end" font-size="12" font-weight="bold" fill="#1e3a8a">① 파라미터는 그대로 (타입은 추론)</text>
+  <path d="M 318,344 C 318,392 510,388 510,436" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#lamGreen)"/>
+  <text x="560" y="386" font-size="12" font-weight="bold" fill="#166534">② 본문(반환식)만 남는다</text>
+
+  <!-- ================= 아래: 람다 ================= -->
+  <rect x="30" y="440" width="700" height="110" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="52" y="468" font-size="16" font-weight="bold" fill="#166534">람다 — 남은 조각만</text>
+  <text x="718" y="468" text-anchor="end" font-size="11.5" fill="#166534">색칠된 두 조각만 그대로 옮겨졌다</text>
+
+  <rect x="281" y="490" width="50" height="23" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <rect x="358" y="490" width="304" height="23" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="52" y="506" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">Comparator&lt;String&gt; byLength =</text>
+  <text x="283" y="506" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#1e3a8a">(a, b)</text>
+  <text x="333" y="506" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">-&gt;</text>
+  <text x="360" y="506" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#166534">Integer.compare(a.length(), b.length())</text>
+  <text x="660" y="506" font-size="14" font-family="Consolas,'Malgun Gothic',monospace" fill="#0f172a">;</text>
+
+  <!-- ================= 캡션 ================= -->
+  <rect x="30" y="566" width="1026" height="56" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+  <text x="543" y="591" text-anchor="middle" font-size="14" font-weight="bold" fill="#155e75">람다는 새 문법이 아니라, 컴파일러가 이미 알 수 있는 부분을 지운 결과다</text>
+  <text x="543" y="612" text-anchor="middle" font-size="12.5" fill="#155e75">남는 것은 파라미터와 본문, 이 두 조각뿐이다.</text>
+</svg>

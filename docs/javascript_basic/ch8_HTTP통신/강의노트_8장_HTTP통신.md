@@ -576,8 +576,8 @@ Content-Type: application/json; charset=UTF-8
 - text/html             # HTML
 - text/plain            # 텍스트
 - image/png             # PNG 이미지
-- multipart/form-data   # 파일 업로드
 ```
+> `multipart/form-data`는 파일 업로드 시 **요청**의 Content-Type이다. 응답 본문 타입으로는 쓰지 않는다.
 
 #### Content-Length
 ```

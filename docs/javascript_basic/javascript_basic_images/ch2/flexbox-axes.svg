@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="'Malgun Gothic','Segoe UI',Arial,sans-serif">
+  <rect width="960" height="540" fill="#f8fafc"/>
+  <text x="480" y="40" text-anchor="middle" font-size="25" font-weight="bold" fill="#0f172a">Flexbox 주축(main axis)과 교차축(cross axis)</text>
+  <text x="480" y="66" text-anchor="middle" font-size="14" fill="#64748b">flex-direction이 바뀌면 justify-content · align-items가 다루는 축도 함께 바뀐다</text>
+
+  <line x1="480" y1="88" x2="480" y2="452" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/>
+
+  <!-- ================= 왼쪽: flex-direction: row ================= -->
+  <text x="250" y="112" text-anchor="middle" font-size="17" font-weight="bold" fill="#1e293b">flex-direction: row  (기본값)</text>
+
+  <rect x="110" y="132" width="280" height="150" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="138" y="177" width="64" height="60" rx="4" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="170" y="213" text-anchor="middle" font-size="15" fill="#1e3a8a">1</text>
+  <rect x="218" y="177" width="64" height="60" rx="4" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="250" y="213" text-anchor="middle" font-size="15" fill="#1e3a8a">2</text>
+  <rect x="298" y="177" width="64" height="60" rx="4" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="330" y="213" text-anchor="middle" font-size="15" fill="#1e3a8a">3</text>
+
+  <!-- 주축: 가로 (실선 굵은 파랑) -->
+  <path d="M110 305 H384" fill="none" stroke="#2563eb" stroke-width="5" marker-end="url(#mainArr)"/>
+  <text x="250" y="328" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4ed8">주축 (main axis) — 가로</text>
+  <!-- 교차축: 세로 (점선 굵은 주황) -->
+  <path d="M88 132 V276" fill="none" stroke="#d97706" stroke-width="5" stroke-dasharray="10 6" marker-end="url(#crossArr)"/>
+  <text x="70" y="207" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309" transform="rotate(-90 70 207)">교차축 (cross axis) — 세로</text>
+
+  <rect x="110" y="346" width="280" height="44" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="124" y="365" font-size="12.5" font-weight="bold" fill="#1e40af">justify-content : 주축 정렬</text>
+  <text x="124" y="382" font-size="11.5" fill="#1e40af">왼쪽 ↔ 오른쪽 (가로 방향으로 밀고 당김)</text>
+
+  <rect x="110" y="398" width="280" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="124" y="417" font-size="12.5" font-weight="bold" fill="#92400e">align-items : 교차축 정렬</text>
+  <text x="124" y="434" font-size="11.5" fill="#92400e">위 ↕ 아래 (세로 방향으로 밀고 당김)</text>
+
+  <!-- ================= 오른쪽: flex-direction: column ================= -->
+  <text x="710" y="112" text-anchor="middle" font-size="17" font-weight="bold" fill="#1e293b">flex-direction: column</text>
+
+  <rect x="600" y="132" width="220" height="150" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="640" y="141" width="140" height="36" rx="4" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="710" y="164" text-anchor="middle" font-size="15" fill="#1e3a8a">1</text>
+  <rect x="640" y="189" width="140" height="36" rx="4" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="710" y="212" text-anchor="middle" font-size="15" fill="#1e3a8a">2</text>
+  <rect x="640" y="237" width="140" height="36" rx="4" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="710" y="260" text-anchor="middle" font-size="15" fill="#1e3a8a">3</text>
+
+  <!-- 주축: 세로 -->
+  <path d="M580 132 V276" fill="none" stroke="#2563eb" stroke-width="5" marker-end="url(#mainArr)"/>
+  <text x="562" y="207" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8" transform="rotate(-90 562 207)">주축 (main axis) — 세로</text>
+  <!-- 교차축: 가로 -->
+  <path d="M600 305 H814" fill="none" stroke="#d97706" stroke-width="5" stroke-dasharray="10 6" marker-end="url(#crossArr)"/>
+  <text x="710" y="328" text-anchor="middle" font-size="14" font-weight="bold" fill="#b45309">교차축 (cross axis) — 가로</text>
+
+  <rect x="570" y="346" width="280" height="44" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="584" y="365" font-size="12.5" font-weight="bold" fill="#1e40af">justify-content : 주축 정렬</text>
+  <text x="584" y="382" font-size="11.5" fill="#1e40af">위 ↕ 아래 (이제는 세로 방향!)</text>
+
+  <rect x="570" y="398" width="280" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="584" y="417" font-size="12.5" font-weight="bold" fill="#92400e">align-items : 교차축 정렬</text>
+  <text x="584" y="434" font-size="11.5" fill="#92400e">왼쪽 ↔ 오른쪽 (이제는 가로 방향!)</text>
+
+  <rect x="40" y="470" width="880" height="46" rx="8" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="480" y="491" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#075985">속성 이름은 그대로인데 결과가 달라 보이는 이유 — 속성이 아니라 축이 회전한 것</text>
+  <text x="480" y="508" text-anchor="middle" font-size="12.5" fill="#0c4a6e">justify-content = 항상 주축(실선 화살표) 정렬 · align-items = 항상 교차축(점선 화살표) 정렬</text>
+
+  <defs>
+    <marker id="mainArr" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="crossArr" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#d97706"/>
+    </marker>
+  </defs>
+</svg>
