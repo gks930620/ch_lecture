@@ -59,9 +59,25 @@ public class SecurityConfig {
 |------|------|
 | `loginPage("/login")` | 로그인 폼을 보여줄 URL → `@GetMapping("/login")` Controller 필요 |
 | `loginProcessingUrl("/loginProc")` | form의 `action` URL → **Controller 없음**, Security가 자동 처리 |
+| `defaultSuccessUrl("/")` | 로그인 성공 후 리다이렉트 URL — **단, "항상 `/`로 간다"가 아니다** (아래 참고) |
 | `failureUrl("/login?error")` | 로그인 실패 시 리다이렉트 URL → Controller에서 error 파라미터로 에러 메시지 표시 |
 | `logoutUrl("/logout")` | 로그아웃 URL → **Controller 없음**, Security가 자동 처리 |
 | `permitAll()` | 로그인 페이지 자체는 비로그인 상태에서도 접근 가능 |
+
+> ⚠️ **`defaultSuccessUrl("/")` — "무조건 `/`로 간다"고 오해하기 쉽다 (버그로 착각하는 지점)**
+>
+> 인자를 하나만 주면 **"기본"** 이동 주소라는 뜻이다. 로그인 전에 막힌 요청이 있었다면 그쪽이 우선한다.
+>
+> - 비로그인 상태로 `/mypage` 접근 → Security가 그 요청을 **SavedRequest**에 저장해 두고 로그인 페이지로 보냄
+> - 로그인 성공 → 저장해 둔 `/mypage`로 이동 (`/`가 아니다)
+> - 처음부터 `/login`으로 직접 들어와 로그인한 경우 → 저장된 요청이 없으므로 `/`로 이동
+>
+> 원래 보려던 화면으로 돌아가 주는 **정상 동작**이지, 설정이 안 먹은 게 아니다.
+> 로그인 후 **항상** `/`로 보내고 싶다면 두 번째 인자에 `true`를 준다.
+>
+> ```java
+> .defaultSuccessUrl("/", true)   // 저장된 요청을 무시하고 언제나 "/"로 이동
+> ```
 
 이 설정들이 실제로 하는 일은 **필터를 끼워 넣는 것**이다. 요청 하나가 들어오면 아래 순서로 필터를 통과하고, 각 필터를 만들어내는 DSL이 오른쪽에 붙어 있다.
 
@@ -139,9 +155,10 @@ public class UserController {
 
 ![로그인 과정 흐름도 2]({{ '/spring_ssr_security/spring_ssr_security_images/security3.png' | relative_url }})
 
-> 참고: 공식 문서 Architecture 그림
+> 참고: 인증 아키텍처 그림 (Spring Security **공식 문서가 아니라**, Chathuranga Tennakoon 님의 블로그
+> [www.springbootdev.com](https://www.springbootdev.com) 자료다. 그림에 담긴 흐름 자체는 정확해서 그대로 인용한다.)
 
-![Spring Security 공식 문서 Architecture]({{ '/spring_ssr_security/spring_ssr_security_images/security4.png' | relative_url }})
+![Spring Security Authentication Architecture (출처: Chathuranga Tennakoon / springbootdev.com)]({{ '/spring_ssr_security/spring_ssr_security_images/security4.png' | relative_url }})
 
 ### 전체 흐름
 

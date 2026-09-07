@@ -60,6 +60,7 @@ com.test.test/
 │   ├── config/
 │   │   ├── CorsConfig.java           # CORS 설정
 │   │   ├── QuerydslConfig.java       # QueryDSL 설정
+│   │   ├── SwaggerConfig.java        # Swagger(OpenAPI) 문서 설정
 │   │   └── WebConfig.java            # 리소스 핸들러, Pageable 설정
 │   ├── dto/
 │   │   ├── ApiResponse.java          # 성공 응답 래퍼
@@ -76,7 +77,8 @@ com.test.test/
 ├── jwt/                              # Security (JWT + OAuth2)
 │   ├── JwtUtil.java                  # JWT 생성/검증 유틸
 │   ├── config/
-│   │   └── SecurityConfig.java       # Security 설정 (필터, 경로 권한)
+│   │   ├── SecurityConfig.java       # Security 설정 (필터, 경로 권한)
+│   │   └── PasswordEncoderConfig.java # PasswordEncoder(BCrypt) Bean 등록 — SecurityConfig와 분리
 │   ├── filter/
 │   │   ├── JwtLoginFilter.java       # 로그인 요청 처리 (POST /api/login)
 │   │   └── JwtAccessTokenCheckAndSaveUserInfoFilter.java  # 매 요청 토큰 검증
@@ -124,7 +126,11 @@ com.test.test/
 │       ├── CommentService.java
 │       ├── CommentEntity.java
 │       ├── dto/
+│       │   ├── CommentDTO.java       # 댓글 응답 DTO
+│       │   ├── CommentCreateDTO.java # 댓글 작성 요청 DTO
+│       │   └── CommentUpdateDTO.java # 댓글 수정 요청 DTO
 │       └── repository/
+│           └── CommentRepository.java
 │
 ├── file/                             # 파일 업로드
 │   ├── controller/
@@ -138,8 +144,14 @@ com.test.test/
 │   │   ├── LocalFileStorage.java     # 로컬 저장
 │   │   └── SupabaseFileStorage.java  # 클라우드 저장
 │   ├── dto/
+│   │   ├── FileDTO.java              # 파일 목록/기본 응답 DTO
+│   │   └── FileDetailDTO.java        # 파일 상세 응답 DTO
 │   ├── repository/
+│   │   ├── FileRepository.java
+│   │   ├── FileRepositoryCustom.java     # QueryDSL 인터페이스
+│   │   └── FileRepositoryCustomImpl.java # QueryDSL 구현
 │   └── util/
+│       └── FileUtil.java             # 확장자/파일명 등 공통 유틸
 │
 └── stomp/                            # 실시간 채팅 (WebSocket)
     ├── config/
@@ -157,6 +169,7 @@ com.test.test/
     │   └── RoomEntity.java
     ├── model/
     │   ├── ChatMessage.java
+    │   ├── RoomCreateRequest.java    # 채팅방 생성 요청 DTO
     │   └── RoomDTO.java
     └── repository/
         └── RoomRepository.java
@@ -279,7 +292,7 @@ POST /api/tokens/refresh (쿠키에서 refresh_token 자동 전송)
 ```
 permitAll()     → 페이지 URL, 정적 리소스, 공개 API, WebSocket
                   공개 GET: /api/communities, /api/communities/{id},
-                            /api/communities/{id}/comments,
+                            /api/communities/{id}/comments, /api/comments/{id},
                             /api/files, /api/files/paths, /api/files/{id}/content
 authenticated() → /api/logout, /api/users/me, /api/rooms, /api/rooms/**,
                   POST /api/communities, POST /api/communities/{id}/comments, POST /api/files,

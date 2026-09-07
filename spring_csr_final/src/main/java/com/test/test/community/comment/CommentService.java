@@ -30,6 +30,15 @@ public class CommentService {
                 .map(CommentDTO::from);
     }
 
+    /**
+     * 댓글 단건 조회 — 생성 API의 Location 헤더(/api/comments/{id})가 가리키는 조회
+     */
+    public CommentDTO getComment(Long commentId) {
+        return commentRepository.findByIdWithUser(commentId)
+                .map(CommentDTO::from)
+                .orElseThrow(() -> EntityNotFoundException.of("Comment", commentId));
+    }
+
     @Transactional
     public CommentDTO createComment(Long communityId, CommentCreateDTO createDTO, String username) {
         CommunityEntity community = communityRepository.findByIdAndIsDeletedFalse(communityId)

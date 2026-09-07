@@ -76,6 +76,7 @@ public class SecurityConfig {
                         "/api/communities",
                         "/api/communities/*",
                         "/api/communities/*/comments",
+                        "/api/comments/*",
                         "/api/files",
                         "/api/files/paths",
                         "/api/files/*/content"

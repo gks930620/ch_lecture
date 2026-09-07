@@ -36,8 +36,14 @@ title: REST_API_REFACTOR
 ### Comment
 - `GET /api/comments/community/{communityId}` -> `GET /api/communities/{communityId}/comments`
 - `POST /api/comments` -> `POST /api/communities/{communityId}/comments`
+- `GET /api/comments/{commentId}` (추가 — 댓글 단건 조회)
 - `PUT /api/comments/{commentId}` (유지)
 - `DELETE /api/comments/{commentId}` (유지)
+
+> `GET /api/comments/{commentId}`를 추가한 이유: 댓글 생성 API가 `201 Created`와 함께
+> `Location: /api/comments/{id}`를 내려주는데, 그 주소로 GET할 수 있는 엔드포인트가 없으면
+> Location 헤더가 존재하지 않는 곳을 가리키게 된다.
+> 이미 `PUT`/`DELETE`가 같은 주소를 쓰고 있었으므로, 그 리소스 주소에 `GET`을 채워 넣는 쪽이 자연스럽다.
 
 ### File
 - `POST /api/files/upload` -> `POST /api/files`

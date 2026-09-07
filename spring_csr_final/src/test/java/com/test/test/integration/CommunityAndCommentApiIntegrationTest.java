@@ -94,11 +94,21 @@ class CommunityAndCommentApiIntegrationTest extends ApiIntegrationTestSupport {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.id").isNumber())
+                .andExpect(header().exists(HttpHeaders.LOCATION))
                 .andReturn();
 
         JsonNode created = objectMapper.readTree(createResult.getResponse().getContentAsString());
         long commentId = created.path("data").path("id").asLong();
         assertThat(commentId).isPositive();
+
+        // 201 응답의 Location 헤더가 실제로 GET 가능한 주소여야 한다
+        String location = createResult.getResponse().getHeader(HttpHeaders.LOCATION);
+        assertThat(location).isEqualTo("/api/comments/" + commentId);
+
+        mockMvc.perform(get(location))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.id").value(commentId));
 
         mockMvc.perform(put("/api/comments/{commentId}", commentId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokens.accessToken()))

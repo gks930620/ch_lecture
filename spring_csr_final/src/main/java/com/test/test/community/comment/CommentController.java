@@ -39,6 +39,14 @@ public class CommentController {
         return ResponseEntity.ok(ApiResponse.success("Comments fetched", PageResponse.from(comments)));
     }
 
+    // 댓글 단건 조회.
+    // 아래 생성 API가 201 Created와 함께 내려주는 Location 헤더(/api/comments/{id})가 가리키는 곳이다.
+    // (Location은 "방금 만든 리소스의 주소"여야 하므로, 그 주소로 실제 GET이 가능해야 한다)
+    @GetMapping("/comments/{commentId}")
+    public ResponseEntity<ApiResponse<CommentDTO>> getComment(@PathVariable Long commentId) {
+        return ResponseEntity.ok(ApiResponse.success("Comment fetched", commentService.getComment(commentId)));
+    }
+
     @PostMapping("/communities/{communityId}/comments")
     public ResponseEntity<ApiResponse<CommentDTO>> createComment(
             @PathVariable Long communityId,

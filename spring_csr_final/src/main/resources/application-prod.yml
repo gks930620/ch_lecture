@@ -25,10 +25,14 @@ spring:
         show_sql: false
         format_sql: false
         default_batch_fetch_size: 100
-        # MySQL 8.x dialect
-        dialect: org.hibernate.dialect.MySQLDialect
+        # dialect는 일부러 지정하지 않는다(로컬 application.yml도 마찬가지).
+        # 이 prod 프로파일은 두 곳에서 같이 쓰인다:
+        #   - docker-compose 배포 → 실제 서버는 MariaDB (mariadb:10.11 이미지)
+        #   - Railway 배포        → 실제 서버는 MySQL (Railway의 MySQL 플러그인)
+        # 두 경우 모두 드라이버는 MariaDB 드라이버(jdbc:mariadb://)를 쓰지만,
+        # dialect는 "드라이버"가 아니라 "실제 DB 서버"에 맞춰야 한다.
+        # 그래서 한쪽으로 고정하면 다른 한쪽이 틀어진다 → Hibernate가 접속 후 자동 감지하도록 비워 둔다.
     open-in-view: false
-    database-platform: org.hibernate.dialect.MySQLDialect
 
   sql:
     init:

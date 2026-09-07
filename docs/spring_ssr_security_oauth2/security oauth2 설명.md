@@ -313,12 +313,27 @@ Provider마다 유저정보(attributes) 구조가 다르므로, Enum으로 변�
 
 | Provider | username | password | email/nickname |
 |---|---|---|---|
-| GOOGLE | `"google" + sub` | `"oauth2user"` (더미값) | attributes에서 직접 추출 |
-| KAKAO | `"kakao" + id` | `"oauth2user"` (더미값) | kakao_account, properties에서 추출 |
+| GOOGLE | `"google" + sub` | `passwordEncoder.encode(UUID.randomUUID())` | attributes에서 직접 추출 |
+| KAKAO | `"kakao" + id` | `passwordEncoder.encode(UUID.randomUUID())` | kakao_account, properties에서 추출 |
 
-> ※ 자매 프로젝트(spring_ssr_security_oauth2_chat)는 같은 더미값을 `"{noop}oauth2user"`로 표기하지만 동작 차이는 없다 —
-> 두 프로젝트 모두 PasswordEncoder가 BCrypt 단독 Bean이라 `{noop}` 접두사가 특별한 의미를 갖지 않고,
-> 이 값 자체가 로그인 검증에 쓰이지 않는 NOT NULL 채우기용 더미값이기 때문이다.
+> ⚠️ **왜 `"oauth2user"` 같은 고정 문자열을 쓰면 안 되나 (예전 코드의 함정)**
+>
+> `password` 컬럼이 NOT NULL이라 OAuth2 가입자에게도 값은 채워야 한다.
+> 예전에는 여기에 `"oauth2user"`라는 고정 더미값을 넣었다. "어차피 OAuth2는 폼 로그인 비교를 안 타니까 안전하다"는 논리였다.
+>
+> 그런데 이 프로젝트에는 `DataInitializer`가 있다. 시드 계정 비밀번호를 편하게 쓰라고
+> **`$2a$`로 시작하지 않는 password를 전부 BCrypt로 인코딩**해 주는 CommandLineRunner다.
+> 지금은 `ddl-auto: create`라 매번 DB가 초기화돼 문제가 드러나지 않지만,
+> `ddl-auto: update`로 바꾸는 순간 DB에 남아 있던 `"oauth2user"`가 BCrypt 해시로 바뀐다.
+> 그 결과 **아이디 `kakao{id}` / 비밀번호 `oauth2user`로 폼 로그인이 성공**한다. 소스만 보면 아무나 알 수 있는 비밀번호다.
+>
+> 그래서 **아무도 모르는 랜덤값(UUID)을 인코딩해서** 넣는다.
+> 이미 `$2a$...` 해시라 DataInitializer가 건드리지 않고, 원문 UUID는 어디에도 남지 않아 로그인에 쓸 수 없다.
+> (자매 프로젝트 `spring_csr_final`도 같은 방식이다.)
+>
+> `PasswordEncoder`를 쓰려면 Bean 주입이 필요한데, `PasswordEncoder` Bean이 `SecurityConfig` 안에 있으면
+> `SecurityConfig → CustomOAuth2UserService → PasswordEncoder → SecurityConfig` 순환참조가 생겨 기동이 실패한다.
+> 그래서 Bean을 `common/config/PasswordEncoderConfig`로 분리했다.
 
 ---
 
@@ -328,7 +343,7 @@ Provider마다 유저정보(attributes) 구조가 다르므로, Enum으로 변�
 |---|---|---|
 | `provider` | OAuth2 provider 이름 (폼 로그인 시 null) | "kakao", "google" |
 | `username` | OAuth2: provider + id | "kakao1234567890" |
-| `password` | OAuth2: `"oauth2user"` (비밀번호 불필요) | NOT NULL 제약조건 충족용 더미값 |
+| `password` | OAuth2: BCrypt로 인코딩한 랜덤 UUID | NOT NULL을 채우되, 아무도 모르는 값이라 로그인 불가 |
 
 ---
 

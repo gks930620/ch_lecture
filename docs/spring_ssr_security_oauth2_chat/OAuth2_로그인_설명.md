@@ -146,21 +146,38 @@ title: OAuth2_로그인_설명
 
 ---
 
-## 5. `UserEntity`의 `password` — OAuth2 사용자는 왜 더미값인가?
+## 5. `UserEntity`의 `password` — OAuth2 사용자는 뭘 넣나?
 
 OAuth2 사용자는 우리 서버에 비밀번호를 만들지 않는다. 하지만 `UserEntity.password` 컬럼은 **NOT NULL**이라 뭐라도 채워야 한다.
-그래서 `OAuthProvider`에서 더미 문자열을 넣는다.
+그래서 `OAuthProvider`에서 **아무도 모르는 랜덤값을 BCrypt로 인코딩해서** 넣는다.
 
 ```java
-.password("{noop}oauth2user")   // OAuth2 사용자는 폼 로그인 비밀번호 검증을 하지 않음 → 이 값은 실제로 비교되지 않는 더미값
+// 로그인에 쓸 수 없는 비밀번호 — 원문(UUID)은 어디에도 남지 않는다
+.password(passwordEncoder.encode(UUID.randomUUID().toString()))
 ```
 
-> ⚠️ **`{noop}` 접두사에 대한 오해 주의**
-> `{noop}`은 원래 Spring Security의 `DelegatingPasswordEncoder`에서 "이 비밀번호는 인코딩하지 않았다"는 표시로 쓰는 관례다.
-> 하지만 **이 프로젝트의 `PasswordEncoder` Bean은 `BCryptPasswordEncoder` 단독**이라 `{noop}`이 특별한 의미를 갖지 않는다(그냥 문자열의 일부일 뿐이다).
-> - **버그는 아니다.** OAuth2 사용자는 폼 로그인(`/loginProc`)의 password 비교 과정을 아예 타지 않으므로, 이 값이 검증에 쓰이는 일이 없다.
-> - 다만 "`{noop}` 덕분에 안전하게 처리된다"고 오해하지 말 것. 정확히는 **"NOT NULL 제약을 채우기 위한, 사용되지 않는 더미값"** 이다.
-> - ※ 자매 프로젝트(spring_ssr_security_oauth2)는 접두사 없이 `"oauth2user"`만 넣는다 — 표기만 다를 뿐, 두 프로젝트 모두 PasswordEncoder가 BCrypt 단독 Bean이라 동작은 완전히 같다.
+> ⚠️ **예전에는 `"{noop}oauth2user"` 같은 고정 더미값을 넣었다 — 왜 바꿨나**
+>
+> "OAuth2 사용자는 폼 로그인(`/loginProc`)의 password 비교를 아예 타지 않으니 아무 값이나 괜찮다"는 논리였다.
+> 그 자체는 맞지만, 이 프로젝트에는 `DataInitializer`가 있다.
+> 시드 계정을 편하게 쓰라고 **`$2a$`로 시작하지 않는 password를 전부 BCrypt로 인코딩**해 주는 CommandLineRunner다.
+>
+> 지금은 `ddl-auto: create`라 매번 DB가 지워져 문제가 드러나지 않는다.
+> 하지만 `ddl-auto: update`로 바꾸는 순간, DB에 남아 있던 `{noop}oauth2user`가 BCrypt 해시로 바뀌고
+> **아이디 `kakao{id}` / 비밀번호 `{noop}oauth2user`로 폼 로그인이 성공**한다.
+> 소스만 열면 누구나 아는 비밀번호라서, "지금은 안전한" 코드가 설정 한 줄에 뚫리는 구조였다.
+>
+> 랜덤 UUID를 인코딩해 넣으면 이 경로가 통째로 막힌다.
+> 이미 `$2a$...` 해시라 DataInitializer가 건드리지 않고, 원문을 아는 사람이 아무도 없다.
+> (자매 프로젝트 `spring_ssr_security_oauth2`, `spring_csr_final`도 같은 방식이다.)
+>
+> **`{noop}` 접두사에 대한 오해도 같이 정리해 두자.**
+> `{noop}`은 원래 `DelegatingPasswordEncoder`에서 "인코딩하지 않은 비밀번호"라는 표시로 쓰는 관례다.
+> 이 프로젝트의 `PasswordEncoder` Bean은 `BCryptPasswordEncoder` 단독이라 `{noop}`은 특별한 의미가 없고 그냥 문자열의 일부였다.
+> "`{noop}` 덕분에 안전했다"는 건 오해다.
+>
+> 참고로 `PasswordEncoder` Bean은 `common/config/PasswordEncoderConfig`로 분리해 두었다.
+> `SecurityConfig` 안에 두면 `SecurityConfig → CustomOAuth2UserService → PasswordEncoder → SecurityConfig` 순환참조로 기동이 실패한다.
 
 ---
 

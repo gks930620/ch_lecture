@@ -5,10 +5,12 @@ import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserServ
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * 카카오 OAuth2 로그인 처리 서비스
@@ -30,6 +32,8 @@ import java.util.Map;
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private final UserRepository userRepository;
+    // OAuth2 가입자의 password 컬럼을 "로그인에 쓸 수 없는 랜덤값"으로 채우기 위해 필요
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     @Override
@@ -54,7 +58,11 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         if (user == null) {
             user = userRepository.save(UserEntity.builder()
                     .username(username)
-                    .password("oauth2user")  // 폼 로그인 검증에 쓰이지 않는 NOT NULL 채우기용 더미값
+                    // OAuth2 사용자는 폼 로그인 비밀번호를 쓰지 않지만 password 컬럼이 NOT NULL이라 값은 채워야 한다.
+                    // "oauth2user" 같은 고정 문자열을 넣으면, 그 값이 어딘가에서 BCrypt로 인코딩되는 순간
+                    // "아이디 kakao123.. / 비번 oauth2user"로 폼 로그인이 뚫린다(누구나 아는 비밀번호가 되므로).
+                    // → 아무도 모르는 랜덤값(UUID)을 인코딩해서 넣는다. 로그인에 쓸 수 없는 비밀번호가 된다.
+                    .password(passwordEncoder.encode(UUID.randomUUID().toString()))
                     .nickname(nickname)
                     .provider("kakao")
                     .roles("USER")

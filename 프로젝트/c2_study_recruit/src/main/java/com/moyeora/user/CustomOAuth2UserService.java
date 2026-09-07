@@ -5,6 +5,7 @@ import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserServ
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,8 @@ import java.util.Map;
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private final UserRepository userRepository;
+    // OAuth2 가입자의 password 컬럼을 "로그인에 쓸 수 없는 랜덤값"으로 채우기 위해 필요
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     @Override
@@ -37,7 +40,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         Map<String, Object> attributes = oAuth2User.getAttributes();
 
         OAuthProvider currentProvider = OAuthProvider.from(registrationId);
-        UserEntity userEntity = currentProvider.toUserEntity(attributes);
+        UserEntity userEntity = currentProvider.toUserEntity(attributes, passwordEncoder);
 
         UserEntity existingUser = userRepository.findByUsername(userEntity.getUsername()).orElse(null);
         if (existingUser == null) {

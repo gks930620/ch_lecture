@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Repository
@@ -25,6 +26,16 @@ public interface CommentRepository extends JpaRepository<CommentEntity, Long> {
            "ORDER BY c.createdAt DESC",
            countQuery = "SELECT count(c) FROM CommentEntity c WHERE c.community.id = :communityId AND c.isDeleted = false")
     Page<CommentEntity> findByCommunityIdWithUser(@Param("communityId") Long communityId, Pageable pageable);
+
+    /**
+     * 댓글 단건 조회 (삭제되지 않은 것만, User fetch join)
+     * 생성 API가 내려주는 Location 헤더(/api/comments/{id})가 가리키는 조회용 메서드
+     */
+    @Query("SELECT c FROM CommentEntity c " +
+           "JOIN FETCH c.user " +
+           "WHERE c.id = :commentId " +
+           "AND c.isDeleted = false")
+    Optional<CommentEntity> findByIdWithUser(@Param("commentId") Long commentId);
 
 
     /**

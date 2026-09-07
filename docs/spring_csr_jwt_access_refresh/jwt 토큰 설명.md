@@ -224,11 +224,37 @@ public class UserEntity {
     private String password;
 
     // "USER" 처럼 한 개, 여러 개면 "USER,ADMIN" 처럼 콤마로 구분해 한 컬럼에 저장한다.
-    // (List<String>를 @Entity 필드에 그냥 두면 JPA가 컬럼 타입을 정하지 못해 앱이 시작조차 안 된다.
-    //  List로 쓰려면 @ElementCollection 등이 별도로 필요. 여기서는 간단히 String으로 저장 후 split한다.)
+    // (List<String>를 @Entity 필드에 매핑 없이 그냥 둬도 앱은 뜬다. 대신 Hibernate가 그 필드를
+    //  자바 직렬화해서 BLOB(varbinary) 컬럼 하나에 통째로 밀어 넣는다 → 의도치 않게
+    //  DB에 0xACED0005... 바이너리로 저장되어 SQL로 조회·검색·수정이 불가능해진다.
+    //  List로 제대로 쓰려면 @ElementCollection 등 매핑이 별도로 필요하다.
+    //  여기서는 간단히 String으로 저장 후 split한다.)
     private String roles;
 }
 ```
+
+> **왜 `List<String>`을 그냥 두면 안 되나 (자주 나오는 오해)**
+>
+> "앱이 아예 안 뜬다"고 알고 있는 경우가 많은데 사실이 아니다.
+> `List`(정확히는 `Serializable`)는 Hibernate가 **자바 직렬화 → varbinary 컬럼**으로 매핑할 수 있어서 기동은 된다.
+> 문제는 저장된 모양이다. DB를 열어 보면 값이 `0xACED0005...`(자바 직렬화 헤더)로 시작하는 바이너리라
+> `WHERE roles = 'ADMIN'` 같은 조회도, DB 툴에서 값을 고치는 것도 할 수 없다. 자바 밖에서는 아무 의미 없는 덩어리다.
+>
+> 그래서 권한처럼 **DB에서 읽고 검색해야 하는 값**은 다음 중 하나로 매핑해야 한다.
+>
+> | 방법 | 저장 모양 | 언제 |
+> |---|---|---|
+> | `String` + 콤마 구분 (이 프로젝트) | `USER,ADMIN` 한 컬럼 | 권한이 몇 개 안 되고 단순할 때 |
+> | `@ElementCollection` + `@CollectionTable` | `user_roles` 별도 테이블에 행으로 | 권한 단위로 조회·조인이 필요할 때 |
+> | `@Convert` (AttributeConverter) | 원하는 문자열 규칙대로 한 컬럼 | 변환 규칙을 직접 정하고 싶을 때 |
+>
+> ```java
+> // @ElementCollection 예시 — user_roles 테이블에 (user_id, role) 행으로 풀어서 저장된다
+> @ElementCollection(fetch = FetchType.EAGER)
+> @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+> @Column(name = "role")
+> private List<String> roles = new ArrayList<>();
+> ```
 
 ### RefreshEntity
 
