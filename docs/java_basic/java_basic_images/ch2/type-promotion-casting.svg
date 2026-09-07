@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520">
   <rect width="980" height="520" fill="#f8fafc"/>
-  <text x="490" y="44" text-anchor="middle" font-size="30" font-family="Arial" fill="#0f172a">Primitive Promotion and Casting</text>
+  <text x="490" y="44" text-anchor="middle" font-size="30" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#0f172a">기본형 자동 변환과 형변환</text>
 
-  <g font-family="Arial" font-size="20" fill="#1e293b" text-anchor="middle">
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" fill="#1e293b" text-anchor="middle">
     <rect x="430" y="90" width="120" height="42" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
     <text x="490" y="118">double</text>
     <rect x="430" y="150" width="120" height="42" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
@@ -18,14 +18,14 @@
   </g>
 
   <rect x="150" y="160" width="220" height="140" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
-  <text x="260" y="204" text-anchor="middle" font-size="22" font-family="Arial" fill="#166534">Widening</text>
-  <text x="260" y="236" text-anchor="middle" font-size="18" font-family="Arial" fill="#166534">automatic</text>
-  <text x="260" y="266" text-anchor="middle" font-size="16" font-family="Arial" fill="#166534">small -> large range</text>
+  <text x="260" y="204" text-anchor="middle" font-size="22" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#166534">넓히기 변환</text>
+  <text x="260" y="236" text-anchor="middle" font-size="18" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#166534">자동으로 된다</text>
+  <text x="260" y="266" text-anchor="middle" font-size="16" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#166534">좁은 범위 → 넓은 범위</text>
 
   <rect x="610" y="160" width="220" height="140" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
-  <text x="720" y="204" text-anchor="middle" font-size="22" font-family="Arial" fill="#991b1b">Narrowing</text>
-  <text x="720" y="236" text-anchor="middle" font-size="18" font-family="Arial" fill="#991b1b">explicit cast</text>
-  <text x="720" y="266" text-anchor="middle" font-size="16" font-family="Arial" fill="#991b1b">possible data loss</text>
+  <text x="720" y="204" text-anchor="middle" font-size="22" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#991b1b">좁히기 변환</text>
+  <text x="720" y="236" text-anchor="middle" font-size="18" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#991b1b">직접 캐스팅 필요</text>
+  <text x="720" y="266" text-anchor="middle" font-size="16" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#991b1b">값이 잘릴 수 있다</text>
 
   <g stroke="#166534" stroke-width="3" fill="none" marker-end="url(#arrowGreen)">
     <line x1="400" y1="410" x2="380" y2="410"/>
@@ -39,7 +39,7 @@
     <line x1="600" y1="410" x2="552" y2="410"/>
   </g>
 
-  <text x="490" y="488" text-anchor="middle" font-size="18" font-family="Arial" fill="#334155">In arithmetic, byte/short/char are promoted to int first.</text>
+  <text x="490" y="488" text-anchor="middle" font-size="18" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#334155">연산할 때 byte, short, char는 먼저 int로 바뀐다.</text>
 
   <defs>
     <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">

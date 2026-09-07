@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420">
   <rect width="980" height="420" fill="#f8fafc"/>
-  <text x="490" y="44" text-anchor="middle" font-size="28" font-family="Arial" fill="#0f172a">Two's Complement Example (-5 in byte)</text>
+  <text x="490" y="44" text-anchor="middle" font-size="28" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#0f172a">2의 보수로 -5 만들기 (byte 기준)</text>
 
-  <g font-family="Arial" font-size="18" fill="#1e293b">
-    <text x="80" y="110">1) +5 in binary</text>
-    <text x="80" y="190">2) Invert bits (one's complement)</text>
-    <text x="80" y="270">3) Add 1</text>
-    <text x="80" y="350" font-weight="bold">Result: -5</text>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="18" fill="#1e293b">
+    <text x="80" y="110">1) +5를 2진수로</text>
+    <text x="80" y="190">2) 모든 비트 뒤집기 (1의 보수)</text>
+    <text x="80" y="270">3) 1 더하기</text>
+    <text x="80" y="350" font-weight="bold">결과: -5</text>
   </g>
 
   <g font-family="Courier New" font-size="30">

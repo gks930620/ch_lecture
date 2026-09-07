@@ -4,11 +4,11 @@
     <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d97706"/></marker>
   </defs>
   <rect width="1100" height="660" fill="#f8fafc"/>
-  <text x="550" y="42" text-anchor="middle" font-family="Arial" font-size="30" fill="#0f172a" font-weight="bold">ArrayList vs LinkedList — Internal Structure</text>
+  <text x="550" y="42" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="30" fill="#0f172a" font-weight="bold">ArrayList vs LinkedList — 내부 구조</text>
 
   <!-- Top panel: ArrayList (blue) -->
   <rect x="40" y="70" width="1020" height="240" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-  <text x="550" y="102" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1e3a8a">ArrayList — contiguous array</text>
+  <text x="550" y="102" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#1e3a8a">ArrayList — 한 줄로 붙은 배열</text>
 
   <!-- shift arrows above cells 2..4 -->
   <line x1="480" y1="120" x2="520" y2="120" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
@@ -21,16 +21,16 @@
   <rect x="505" y="130" width="90" height="56" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
   <rect x="595" y="130" width="90" height="56" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
   <rect x="685" y="130" width="90" height="56" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
-  <text x="370" y="166" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1e3a8a">A</text>
-  <text x="460" y="166" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1e3a8a">B</text>
-  <text x="550" y="166" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1e3a8a">C</text>
-  <text x="640" y="166" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1e3a8a">D</text>
-  <text x="730" y="166" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1e3a8a">E</text>
-  <text x="370" y="208" text-anchor="middle" font-family="Consolas, monospace" font-size="15" fill="#1e3a8a">[0]</text>
-  <text x="460" y="208" text-anchor="middle" font-family="Consolas, monospace" font-size="15" fill="#1e3a8a">[1]</text>
-  <text x="550" y="208" text-anchor="middle" font-family="Consolas, monospace" font-size="15" fill="#1e3a8a">[2]</text>
-  <text x="640" y="208" text-anchor="middle" font-family="Consolas, monospace" font-size="15" fill="#1e3a8a">[3]</text>
-  <text x="730" y="208" text-anchor="middle" font-family="Consolas, monospace" font-size="15" fill="#1e3a8a">[4]</text>
+  <text x="370" y="166" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#1e3a8a">A</text>
+  <text x="460" y="166" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#1e3a8a">B</text>
+  <text x="550" y="166" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#1e3a8a">C</text>
+  <text x="640" y="166" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#1e3a8a">D</text>
+  <text x="730" y="166" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#1e3a8a">E</text>
+  <text x="370" y="208" text-anchor="middle" font-family="Consolas,'D2Coding','Malgun Gothic',monospace" font-size="15" fill="#1e3a8a">[0]</text>
+  <text x="460" y="208" text-anchor="middle" font-family="Consolas,'D2Coding','Malgun Gothic',monospace" font-size="15" fill="#1e3a8a">[1]</text>
+  <text x="550" y="208" text-anchor="middle" font-family="Consolas,'D2Coding','Malgun Gothic',monospace" font-size="15" fill="#1e3a8a">[2]</text>
+  <text x="640" y="208" text-anchor="middle" font-family="Consolas,'D2Coding','Malgun Gothic',monospace" font-size="15" fill="#1e3a8a">[3]</text>
+  <text x="730" y="208" text-anchor="middle" font-family="Consolas,'D2Coding','Malgun Gothic',monospace" font-size="15" fill="#1e3a8a">[4]</text>
 
   <!-- pointer arrows from labels to cells -->
   <line x1="330" y1="242" x2="620" y2="218" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen3)"/>
@@ -38,32 +38,32 @@
 
   <!-- labels -->
   <rect x="75" y="246" width="440" height="40" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text x="295" y="272" text-anchor="middle" font-family="Arial" font-size="16" fill="#166534">get(3): jump directly by index — O(1)</text>
+  <text x="295" y="272" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="16" fill="#166534">get(3): 인덱스로 바로 접근 — O(1)</text>
   <rect x="565" y="246" width="460" height="40" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-  <text x="795" y="272" text-anchor="middle" font-family="Arial" font-size="16" fill="#92400e">insert at 1: shift elements right →</text>
+  <text x="795" y="272" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="16" fill="#92400e">1번에 삽입: 뒤를 전부 밀어야 한다 →</text>
 
   <!-- Bottom panel: LinkedList (green) -->
   <rect x="40" y="335" width="1020" height="235" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text x="550" y="367" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#166534">LinkedList — chain of nodes</text>
+  <text x="550" y="367" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#166534">LinkedList — 노드를 잇는 사슬</text>
 
   <!-- nodes -->
-  <text x="265" y="395" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#166534">head</text>
+  <text x="265" y="395" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="14" font-weight="bold" fill="#166534">head</text>
   <rect x="200" y="402" width="130" height="58" rx="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
-  <text x="265" y="438" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#166534">A</text>
+  <text x="265" y="438" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#166534">A</text>
   <rect x="390" y="402" width="130" height="58" rx="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
-  <text x="455" y="438" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#166534">B</text>
+  <text x="455" y="438" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#166534">B</text>
   <rect x="580" y="402" width="130" height="58" rx="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
-  <text x="645" y="438" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#166534">C</text>
+  <text x="645" y="438" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#166534">C</text>
   <rect x="770" y="402" width="130" height="58" rx="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
-  <text x="835" y="438" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#166534">D</text>
+  <text x="835" y="438" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="20" font-weight="bold" fill="#166534">D</text>
 
   <!-- next arrows -->
   <line x1="330" y1="431" x2="384" y2="431" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen3)"/>
-  <text x="357" y="420" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#166534">next</text>
+  <text x="357" y="420" text-anchor="middle" font-family="Consolas,'D2Coding','Malgun Gothic',monospace" font-size="12" fill="#166534">next</text>
   <line x1="520" y1="431" x2="574" y2="431" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen3)"/>
-  <text x="547" y="420" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#166534">next</text>
+  <text x="547" y="420" text-anchor="middle" font-family="Consolas,'D2Coding','Malgun Gothic',monospace" font-size="12" fill="#166534">next</text>
   <line x1="710" y1="431" x2="764" y2="431" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen3)"/>
-  <text x="737" y="420" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#166534">next</text>
+  <text x="737" y="420" text-anchor="middle" font-family="Consolas,'D2Coding','Malgun Gothic',monospace" font-size="12" fill="#166534">next</text>
 
   <!-- walk hops (dashed amber) -->
   <path d="M265,466 Q360,496 455,466" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrowAmber)"/>
@@ -72,11 +72,11 @@
 
   <!-- labels -->
   <rect x="75" y="510" width="400" height="40" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-  <text x="275" y="536" text-anchor="middle" font-family="Arial" font-size="16" fill="#92400e">get(3): walk node by node — O(n)</text>
+  <text x="275" y="536" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="16" fill="#92400e">get(3): 노드를 하나씩 따라간다 — O(n)</text>
   <rect x="525" y="510" width="500" height="40" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
-  <text x="775" y="536" text-anchor="middle" font-family="Arial" font-size="15" fill="#166534">insert: relink neighbors, but must walk there first</text>
+  <text x="775" y="536" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="15" fill="#166534">삽입: 링크만 바꾸면 되지만, 거기까지 걸어가야 한다</text>
 
   <!-- conclusion band (gray) -->
   <rect x="100" y="595" width="900" height="46" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
-  <text x="550" y="624" text-anchor="middle" font-family="Arial" font-size="17" fill="#334155">Default choice: ArrayList. LinkedList fits queue/deque (both ends).</text>
+  <text x="550" y="624" text-anchor="middle" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" font-size="17" fill="#334155">기본은 ArrayList. 양끝에서 넣고 빼는 큐·덱이면 LinkedList.</text>
 </svg>
