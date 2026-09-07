@@ -50,6 +50,12 @@ FROM   EMP;
 -- kim.cs@daehan.com → kim.cs
 ```
 
+여기서 `- 1` 이 왜 붙는지는 글자 위치를 자 눈금처럼 펼쳐 보면 바로 보인다.
+
+![문자 함수의 자 눈금 — kim.cs@daehan.com 을 한 칸씩 세어 INSTR 위치와 SUBSTR 구간, 음수 위치를 표시](DB기초_images/string-function-ruler.svg)
+
+`INSTR` 이 돌려준 7 은 `@` **자신의 자리**다. 아이디만 남기려면 그 앞 칸까지인 6글자를 잘라야 하니까 `- 1` 이 붙는다.
+
 이름 마스킹 — 가운데 글자 가리기:
 
 ```sql

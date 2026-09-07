@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="710" viewBox="0 0 880 710" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <rect x="0" y="0" width="880" height="710" fill="#ffffff"/>
+
+  <text x="40" y="34" font-size="19" font-weight="bold" fill="#0f172a">RANK · DENSE_RANK · ROW_NUMBER — 동점에서 갈라진다</text>
+  <text x="40" y="56" font-size="12.5" fill="#64748b">셋 다 순위를 매기지만, 같은 값이 두 개일 때 다음 등수를 어떻게 할지가 다르다.</text>
+
+  <rect x="40" y="76" width="800" height="290" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="60" y="100" font-size="14" font-weight="bold" fill="#0f172a">월급 4행 — 5000 이 두 명 (예시 값)</text>
+
+  <text x="64" y="130" font-size="11" fill="#64748b">사원</text>
+  <text x="150" y="130" font-size="11" fill="#64748b">SALARY (예시 값)</text>
+  <text x="550" y="130" font-size="11" font-weight="bold" fill="#0284c7" text-anchor="middle">RANK</text>
+  <text x="660" y="130" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">DENSE_RANK</text>
+  <text x="770" y="130" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle">ROW_NUMBER</text>
+  <line x1="56" y1="136" x2="824" y2="136" stroke="#cbd5e1"/>
+
+  <text x="64" y="170" font-size="12" fill="#334155">사원 A</text>
+  <rect x="150" y="154" width="300" height="22" rx="5" fill="#bae6fd" stroke="#0284c7"/>
+  <text x="440" y="170" font-size="11.5" font-weight="bold" fill="#075985" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">6000</text>
+  <rect x="528" y="152" width="44" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="550" y="170" font-size="12.5" font-weight="bold" fill="#075985" text-anchor="middle">1</text>
+  <rect x="638" y="152" width="44" height="26" rx="13" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="660" y="170" font-size="12.5" font-weight="bold" fill="#5b21b6" text-anchor="middle">1</text>
+  <rect x="748" y="152" width="44" height="26" rx="13" fill="#dcfce7" stroke="#15803d"/>
+  <text x="770" y="170" font-size="12.5" font-weight="bold" fill="#14532d" text-anchor="middle">1</text>
+  <line x1="56" y1="184" x2="824" y2="184" stroke="#f1f5f9"/>
+
+  <text x="64" y="214" font-size="12" fill="#334155">사원 B</text>
+  <rect x="150" y="198" width="250" height="22" rx="5" fill="#fde68a" stroke="#d97706"/>
+  <text x="390" y="214" font-size="11.5" font-weight="bold" fill="#78350f" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">5000</text>
+  <rect x="528" y="196" width="44" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="550" y="214" font-size="12.5" font-weight="bold" fill="#075985" text-anchor="middle">2</text>
+  <rect x="638" y="196" width="44" height="26" rx="13" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="660" y="214" font-size="12.5" font-weight="bold" fill="#5b21b6" text-anchor="middle">2</text>
+  <rect x="748" y="196" width="44" height="26" rx="13" fill="#dcfce7" stroke="#15803d"/>
+  <text x="770" y="214" font-size="12.5" font-weight="bold" fill="#14532d" text-anchor="middle">2</text>
+  <line x1="56" y1="228" x2="824" y2="228" stroke="#f1f5f9"/>
+
+  <text x="64" y="258" font-size="12" fill="#334155">사원 C</text>
+  <rect x="150" y="242" width="250" height="22" rx="5" fill="#fde68a" stroke="#d97706"/>
+  <text x="390" y="258" font-size="11.5" font-weight="bold" fill="#78350f" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">5000</text>
+  <rect x="528" y="240" width="44" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="550" y="258" font-size="12.5" font-weight="bold" fill="#075985" text-anchor="middle">2</text>
+  <rect x="638" y="240" width="44" height="26" rx="13" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="660" y="258" font-size="12.5" font-weight="bold" fill="#5b21b6" text-anchor="middle">2</text>
+  <rect x="748" y="240" width="44" height="26" rx="13" fill="#dcfce7" stroke="#15803d"/>
+  <text x="770" y="258" font-size="12.5" font-weight="bold" fill="#14532d" text-anchor="middle">3</text>
+  <line x1="56" y1="272" x2="824" y2="272" stroke="#f1f5f9"/>
+
+  <path d="M462,198 h8 v66 h-8" fill="none" stroke="#d97706" stroke-width="2"/>
+  <text x="476" y="235" font-size="10.5" font-weight="bold" fill="#b45309">동점</text>
+
+  <text x="64" y="302" font-size="12" fill="#334155">사원 D</text>
+  <rect x="150" y="286" width="200" height="22" rx="5" fill="#bae6fd" stroke="#0284c7"/>
+  <text x="340" y="302" font-size="11.5" font-weight="bold" fill="#075985" text-anchor="end" font-family="'D2Coding','Consolas','Courier New',monospace">4000</text>
+  <rect x="528" y="284" width="44" height="26" rx="13" fill="#0284c7" stroke="#0284c7"/>
+  <text x="550" y="302" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+  <rect x="638" y="284" width="44" height="26" rx="13" fill="#7c3aed" stroke="#7c3aed"/>
+  <text x="660" y="302" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle">3</text>
+  <rect x="748" y="284" width="44" height="26" rx="13" fill="#15803d" stroke="#15803d"/>
+  <text x="770" y="302" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+
+  <text x="64" y="340" font-size="11" fill="#475569">진하게 칠한 마지막 줄에서 갈린다 — RANK 만 3등을 건너뛰고 4등으로 간다.</text>
+
+  <rect x="40" y="380" width="800" height="190" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="64" y="404" font-size="14" font-weight="bold" fill="#0f172a">등수 자리 채우기 — 건너뛴 3등을 빈칸으로 그려 보면</text>
+
+  <text x="275" y="414" font-size="10.5" fill="#64748b" text-anchor="middle">1등</text>
+  <text x="415" y="414" font-size="10.5" fill="#64748b" text-anchor="middle">2등</text>
+  <text x="555" y="414" font-size="10.5" fill="#64748b" text-anchor="middle">3등</text>
+  <text x="695" y="414" font-size="10.5" fill="#64748b" text-anchor="middle">4등</text>
+
+  <text x="64" y="437" font-size="11.5" font-weight="bold" fill="#0284c7" font-family="'D2Coding','Consolas','Courier New',monospace">RANK</text>
+  <text x="64" y="451" font-size="10" fill="#64748b">1 · 2 · 2 · 4</text>
+  <rect x="210" y="420" width="130" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="275" y="441" font-size="11" fill="#075985" text-anchor="middle">사원 A</text>
+  <rect x="350" y="420" width="130" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="415" y="441" font-size="11" fill="#075985" text-anchor="middle">사원 B · 사원 C</text>
+  <rect x="490" y="420" width="130" height="32" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="555" y="441" font-size="11" fill="#94a3b8" text-anchor="middle">비어 있음 (건너뜀)</text>
+  <rect x="630" y="420" width="130" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="695" y="441" font-size="11" fill="#075985" text-anchor="middle">사원 D</text>
+
+  <text x="64" y="481" font-size="11.5" font-weight="bold" fill="#7c3aed" font-family="'D2Coding','Consolas','Courier New',monospace">DENSE_RANK</text>
+  <text x="64" y="495" font-size="10" fill="#64748b">1 · 2 · 2 · 3</text>
+  <rect x="210" y="464" width="130" height="32" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="275" y="485" font-size="11" fill="#5b21b6" text-anchor="middle">사원 A</text>
+  <rect x="350" y="464" width="130" height="32" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="415" y="485" font-size="11" fill="#5b21b6" text-anchor="middle">사원 B · 사원 C</text>
+  <rect x="490" y="464" width="130" height="32" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="555" y="485" font-size="11" fill="#5b21b6" text-anchor="middle">사원 D</text>
+  <rect x="630" y="464" width="130" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+  <text x="695" y="485" font-size="11" fill="#cbd5e1" text-anchor="middle">쓰이지 않음</text>
+
+  <text x="64" y="525" font-size="11.5" font-weight="bold" fill="#15803d" font-family="'D2Coding','Consolas','Courier New',monospace">ROW_NUMBER</text>
+  <text x="64" y="539" font-size="10" fill="#64748b">1 · 2 · 3 · 4</text>
+  <rect x="210" y="508" width="130" height="32" rx="6" fill="#dcfce7" stroke="#15803d"/>
+  <text x="275" y="529" font-size="11" fill="#14532d" text-anchor="middle">사원 A</text>
+  <rect x="350" y="508" width="130" height="32" rx="6" fill="#dcfce7" stroke="#15803d"/>
+  <text x="415" y="529" font-size="11" fill="#14532d" text-anchor="middle">사원 B</text>
+  <rect x="490" y="508" width="130" height="32" rx="6" fill="#dcfce7" stroke="#15803d"/>
+  <text x="555" y="529" font-size="11" fill="#14532d" text-anchor="middle">사원 C</text>
+  <rect x="630" y="508" width="130" height="32" rx="6" fill="#dcfce7" stroke="#15803d"/>
+  <text x="695" y="529" font-size="11" fill="#14532d" text-anchor="middle">사원 D</text>
+
+  <text x="64" y="558" font-size="11" fill="#475569">RANK 는 공동 2등이 두 자리를 먹었으니 3등을 비운다. ROW_NUMBER 는 동점이어도 무조건 다른 번호를 준다.</text>
+
+  <rect x="40" y="584" width="800" height="76" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="608" font-size="11.5" font-weight="bold" fill="#b45309">위 4행은 설명용 예시 값이다 — 실습 EMP 의 SALARY 12개는 모두 달라서 동점이 없다.</text>
+  <rect x="64" y="620" width="380" height="24" rx="6" fill="#0f172a"/>
+  <text x="76" y="637" font-size="10" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">UPDATE EMP SET SALARY=5000 WHERE EMP_ID=1003;</text>
+  <text x="456" y="637" font-size="10.5" fill="#64748b">박민수 5200 → 5000 으로 바꾸면 송강호와 동점이 된다</text>
+
+  <text x="40" y="690" font-size="12" fill="#64748b">※ 등수를 건너뛰어도 되면 RANK, 촘촘히 이어야 하면 DENSE_RANK, 무조건 유일한 번호가 필요하면 ROW_NUMBER.</text>
+</svg>

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="668" viewBox="0 0 880 668" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <rect x="0" y="0" width="880" height="668" fill="#ffffff"/>
+
+  <text x="40" y="34" font-size="19" font-weight="bold" fill="#0f172a">VARCHAR2 와 CHAR — 상자 안에 실제로 저장되는 모양</text>
+  <text x="40" y="56" font-size="12.5" fill="#64748b">칸 하나가 1바이트다. 괄호 안의 숫자는 글자 수가 아니라 이 칸의 개수다.</text>
+
+  <rect x="40" y="76" width="800" height="118" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="60" y="90" width="130" height="26" rx="6" fill="#0f172a"/>
+  <text x="72" y="108" font-size="11" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">VARCHAR2(20)</text>
+  <text x="200" y="108" font-size="12" fill="#334155">에 'abc' 를 넣으면 — 가변 길이</text>
+  <rect x="690" y="90" width="130" height="26" rx="13" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="755" y="108" font-size="11" font-weight="bold" fill="#14532d" text-anchor="middle">3바이트만 사용</text>
+
+  <rect x="60" y="126" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="79" y="149" font-size="14" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">a</text>
+  <rect x="98" y="126" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="117" y="149" font-size="14" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">b</text>
+  <rect x="136" y="126" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="155" y="149" font-size="14" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">c</text>
+  <rect x="174" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="212" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="250" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="288" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="326" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="364" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="402" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="440" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="478" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="516" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="554" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="592" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="630" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="668" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="706" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="744" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <rect x="782" y="126" width="38" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <text x="60" y="182" font-size="10.5" fill="#64748b">점선 17칸 = 아예 차지하지 않는다. 값이 짧으면 그만큼만 저장한다.</text>
+
+  <rect x="40" y="206" width="800" height="118" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="60" y="220" width="130" height="26" rx="6" fill="#0f172a"/>
+  <text x="72" y="238" font-size="11" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">CHAR(20)</text>
+  <text x="200" y="238" font-size="12" fill="#334155">에 'abc' 를 넣으면 — 고정 길이</text>
+  <rect x="690" y="220" width="130" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="755" y="238" font-size="11" font-weight="bold" fill="#92400e" text-anchor="middle">항상 20바이트</text>
+
+  <rect x="60" y="256" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="79" y="279" font-size="14" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">a</text>
+  <rect x="98" y="256" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="117" y="279" font-size="14" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">b</text>
+  <rect x="136" y="256" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="155" y="279" font-size="14" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">c</text>
+  <rect x="174" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="193" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="212" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="231" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="250" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="269" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="288" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="307" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="326" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="345" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="364" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="383" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="402" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="421" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="440" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="459" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="478" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="497" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="516" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="535" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="554" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="573" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="592" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="611" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="630" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="649" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="668" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="687" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="706" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="725" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="744" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="763" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <rect x="782" y="256" width="38" height="34" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="801" y="279" font-size="14" fill="#b45309" text-anchor="middle">·</text>
+  <text x="60" y="312" font-size="10.5" fill="#64748b">노란 17칸(·) = 오라클이 공백으로 채운 자리. 비교할 때 뒤 공백 때문에 헷갈리는 원인이다.</text>
+
+  <rect x="40" y="336" width="800" height="180" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="60" y="350" width="140" height="26" rx="6" fill="#0f172a"/>
+  <text x="72" y="368" font-size="11" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">VARCHAR2(10)</text>
+  <text x="210" y="368" font-size="12" fill="#334155">에 '데이터베이스' (한글 6글자) 를 넣으면</text>
+  <rect x="650" y="350" width="170" height="26" rx="13" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="735" y="368" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">18바이트 — 저장 실패</text>
+
+  <text x="117" y="393" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">데</text>
+  <text x="231" y="393" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">이</text>
+  <text x="345" y="393" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">터</text>
+  <text x="459" y="393" font-size="12" font-weight="bold" fill="#991b1b" text-anchor="middle">베</text>
+  <text x="573" y="393" font-size="12" font-weight="bold" fill="#991b1b" text-anchor="middle">이</text>
+  <text x="687" y="393" font-size="12" font-weight="bold" fill="#991b1b" text-anchor="middle">스</text>
+
+  <rect x="60" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="98" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="136" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="174" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="212" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="250" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="288" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="326" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="364" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="402" y="400" width="38" height="34" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="440" y="400" width="38" height="34" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <rect x="478" y="400" width="38" height="34" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <rect x="516" y="400" width="38" height="34" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <rect x="554" y="400" width="38" height="34" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <rect x="592" y="400" width="38" height="34" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <rect x="630" y="400" width="38" height="34" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <rect x="668" y="400" width="38" height="34" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <rect x="706" y="400" width="38" height="34" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-dasharray="4 3" stroke-width="1.5"/>
+
+  <line x1="440" y1="384" x2="440" y2="452" stroke="#dc2626" stroke-width="2.5"/>
+  <path d="M60,442 v8 h380 v-8" fill="none" stroke="#0284c7" stroke-width="2"/>
+  <path d="M440,442 v8 h304 v-8" fill="none" stroke="#dc2626" stroke-width="2"/>
+  <text x="250" y="468" font-size="11" font-weight="bold" fill="#075985" text-anchor="middle">상자 크기 = 10바이트</text>
+  <text x="592" y="468" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">넘친 8바이트 — 들어갈 자리가 없다</text>
+
+  <rect x="60" y="480" width="330" height="24" rx="12" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="72" y="497" font-size="10.5" fill="#991b1b" font-family="'D2Coding','Consolas','Courier New',monospace">ORA-12899: value too large for column</text>
+  <text x="406" y="497" font-size="10.5" fill="#64748b">UTF-8 에서 한글 1글자 = 3바이트, 6글자 = 18바이트</text>
+
+  <rect x="40" y="530" width="800" height="90" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="64" y="556" font-size="14" font-weight="bold" fill="#0f172a">그래서 한글이 들어갈 컬럼은 — 셋 중 하나로 해결한다</text>
+  <rect x="64" y="568" width="150" height="26" rx="6" fill="#0f172a"/>
+  <text x="76" y="586" font-size="11" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">VARCHAR2(30)</text>
+  <text x="64" y="610" font-size="10.5" fill="#64748b">바이트를 넉넉히 잡는다</text>
+  <rect x="330" y="568" width="180" height="26" rx="6" fill="#0f172a"/>
+  <text x="342" y="586" font-size="11" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">VARCHAR2(10 CHAR)</text>
+  <text x="330" y="610" font-size="10.5" fill="#64748b">글자 수 단위로 선언한다</text>
+  <rect x="580" y="568" width="160" height="26" rx="6" fill="#0f172a"/>
+  <text x="592" y="586" font-size="11" fill="#e2e8f0" font-family="'D2Coding','Consolas','Courier New',monospace">LENGTHB('데이터')</text>
+  <text x="580" y="610" font-size="10.5" fill="#64748b">실제 바이트 수를 확인한다 (9)</text>
+
+  <text x="40" y="648" font-size="12" fill="#64748b">※ VARCHAR2(n) 의 n 은 글자 수가 아니라 바이트 수다. CHAR 는 남는 칸을 공백으로 채우므로 'Y'/'N' 같은 고정 길이에만 쓴다.</text>
+</svg>

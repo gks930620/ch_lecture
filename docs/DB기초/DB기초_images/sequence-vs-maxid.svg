@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="596" viewBox="0 0 880 596" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <defs>
+    <marker id="arw" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#334155"/>
+    </marker>
+    <marker id="arwT" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#cbd5e1"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="596" fill="#ffffff"/>
+
+  <text x="40" y="34" font-size="19" font-weight="bold" fill="#0f172a">MAX(ID)+1 은 동시에 부르면 깨진다 — 그래서 시퀀스를 쓴다</text>
+  <text x="40" y="56" font-size="12.5" fill="#64748b">두 세션이 같은 순간에 새 번호를 요청했을 때 무슨 일이 벌어지는지 시간 순으로 비교했다.</text>
+
+  <rect x="40" y="76" width="396" height="348" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="56" y="100" font-size="14" font-weight="bold" fill="#991b1b">MAX(ID)+1 — 둘 다 같은 번호를 읽는다</text>
+  <text x="158" y="128" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle">세션 A</text>
+  <text x="328" y="128" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle">세션 B</text>
+  <line x1="64" y1="140" x2="64" y2="330" stroke="#cbd5e1" stroke-width="2" marker-end="url(#arwT)"/>
+  <text x="56" y="240" font-size="10" fill="#94a3b8" text-anchor="middle" transform="rotate(-90 56 240)">시간</text>
+
+  <rect x="80" y="140" width="156" height="40" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="90" y="157" font-size="9.5" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">SELECT MAX(ID)+1</text>
+  <text x="90" y="173" font-size="10" font-weight="bold" fill="#b45309">결과 = 101</text>
+
+  <rect x="250" y="192" width="156" height="40" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="260" y="209" font-size="9.5" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">SELECT MAX(ID)+1</text>
+  <text x="260" y="225" font-size="10" font-weight="bold" fill="#b45309">결과 = 101 (같은 값)</text>
+
+  <rect x="80" y="244" width="156" height="40" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="90" y="261" font-size="9.5" fill="#14532d" font-family="'D2Coding','Consolas','Courier New',monospace">INSERT ID = 101</text>
+  <text x="90" y="277" font-size="10" font-weight="bold" fill="#15803d">저장 성공</text>
+
+  <rect x="250" y="296" width="156" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="260" y="313" font-size="9.5" fill="#991b1b" font-family="'D2Coding','Consolas','Courier New',monospace">INSERT ID = 101</text>
+  <text x="260" y="329" font-size="10" font-weight="bold" fill="#991b1b">저장 실패 — 키 중복</text>
+  <circle cx="388" cy="316" r="11" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <line x1="383" y1="311" x2="393" y2="321" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="383" y1="321" x2="393" y2="311" stroke="#dc2626" stroke-width="2.5"/>
+
+  <rect x="56" y="348" width="364" height="56" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="68" y="370" font-size="11.5" font-weight="bold" fill="#991b1b">A 가 커밋하기 전에 B 가 읽어서 둘 다 101 을 받았다</text>
+  <rect x="68" y="378" width="290" height="20" rx="10" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="78" y="392" font-size="9" fill="#991b1b" font-family="'D2Coding','Consolas','Courier New',monospace">ORA-00001 unique constraint violated</text>
+
+  <rect x="452" y="76" width="388" height="348" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="468" y="100" font-size="14" font-weight="bold" fill="#5b21b6">시퀀스 — 각자 다른 번호를 받는다</text>
+  <text x="572" y="128" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle">세션 A</text>
+  <text x="744" y="128" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle">세션 B</text>
+  <line x1="476" y1="140" x2="476" y2="330" stroke="#cbd5e1" stroke-width="2" marker-end="url(#arwT)"/>
+  <text x="468" y="240" font-size="10" fill="#94a3b8" text-anchor="middle" transform="rotate(-90 468 240)">시간</text>
+
+  <rect x="492" y="140" width="160" height="40" rx="8" fill="#ede9fe" stroke="#a78bfa"/>
+  <text x="502" y="157" font-size="9.5" fill="#5b21b6" font-family="'D2Coding','Consolas','Courier New',monospace">SEQ_BOARD.NEXTVAL</text>
+  <text x="502" y="173" font-size="10" font-weight="bold" fill="#5b21b6">발급 = 101</text>
+
+  <rect x="664" y="192" width="160" height="40" rx="8" fill="#ede9fe" stroke="#a78bfa"/>
+  <text x="674" y="209" font-size="9.5" fill="#5b21b6" font-family="'D2Coding','Consolas','Courier New',monospace">SEQ_BOARD.NEXTVAL</text>
+  <text x="674" y="225" font-size="10" font-weight="bold" fill="#5b21b6">발급 = 102 (다른 값)</text>
+
+  <rect x="492" y="244" width="160" height="40" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="502" y="261" font-size="9.5" fill="#14532d" font-family="'D2Coding','Consolas','Courier New',monospace">INSERT ID = 101</text>
+  <text x="502" y="277" font-size="10" font-weight="bold" fill="#15803d">저장 성공</text>
+
+  <rect x="664" y="296" width="160" height="40" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="674" y="313" font-size="9.5" fill="#14532d" font-family="'D2Coding','Consolas','Courier New',monospace">INSERT ID = 102</text>
+  <text x="674" y="329" font-size="10" font-weight="bold" fill="#15803d">저장 성공</text>
+
+  <rect x="468" y="348" width="356" height="56" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="480" y="370" font-size="11.5" font-weight="bold" fill="#15803d">번호 발급기가 하나뿐이라 같은 번호를 두 번 주지 않는다</text>
+  <text x="480" y="392" font-size="10.5" fill="#166534">읽고 → 더하고 → 넣는 사이의 틈이 없다. 그래서 안전하다.</text>
+
+  <rect x="40" y="438" width="800" height="110" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="64" y="464" font-size="14" font-weight="bold" fill="#0f172a">ROLLBACK 해도 꺼낸 번호는 안 돌아온다 — 구멍이 생기는 게 정상이다</text>
+  <rect x="64" y="480" width="110" height="28" rx="6" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="119" y="499" font-size="11" fill="#14532d" text-anchor="middle">101 저장됨</text>
+  <line x1="178" y1="494" x2="198" y2="494" stroke="#334155" stroke-width="2" marker-end="url(#arw)"/>
+  <rect x="204" y="480" width="140" height="28" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="274" y="499" font-size="11" fill="#64748b" text-anchor="middle">102 ROLLBACK</text>
+  <line x1="214" y1="494" x2="334" y2="494" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="348" y1="494" x2="368" y2="494" stroke="#334155" stroke-width="2" marker-end="url(#arw)"/>
+  <rect x="374" y="480" width="110" height="28" rx="6" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="429" y="499" font-size="11" fill="#14532d" text-anchor="middle">103 저장됨</text>
+  <text x="500" y="499" font-size="11" fill="#475569">테이블에는 101 과 103 만 남는다 (102 는 영영 빈 번호)</text>
+  <text x="64" y="530" font-size="11" fill="#64748b">번호는 유일하기만 하면 된다. 연속일 필요는 없다 — 구멍은 버그가 아니다.</text>
+
+  <text x="40" y="578" font-size="12" fill="#64748b">※ 읽고·더하고·넣는 사이에 다른 세션이 끼어들 수 있는 것이 MAX(ID)+1 의 문제다. 시퀀스는 그 틈 자체를 없앤다.</text>
+</svg>

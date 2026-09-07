@@ -102,6 +102,12 @@ DELETE FROM DEPT WHERE DEPT_ID = 20;
 -- ORA-02292: child record found  (개발팀 사원들이 있다)
 ```
 
+두 오류를 한 장으로 보면, FK 가 부모·자식 **양쪽에 브레이크를 건다**는 게 드러난다.
+
+![FK 양방향 차단 — 없는 부서번호 INSERT 는 ORA-02291, 참조 중인 부모 DELETE 는 ORA-02292 로 막히고, ON DELETE 옵션으로 뒷처리를 정할 수 있다](DB기초_images/fk-constraint-blocking.svg)
+
+같은 20번 부서를 두고 방향만 다를 뿐이다. 02291 은 **자식 쪽 값**을, 02292 는 **부모 쪽 행**을 손봐야 풀린다.
+
 ### 2.1 ON DELETE 옵션
 
 부모를 지울 때 자식을 어떻게 할지 정할 수 있다.

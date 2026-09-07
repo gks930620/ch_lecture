@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="780" viewBox="0 0 880 780" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#fffbeb"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#fbbf24" stroke-width="1.8"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="880" height="780" fill="#ffffff"/>
+
+  <text x="40" y="34" font-size="19" font-weight="bold" fill="#0f172a">COUNT 와 AVG 의 분모 — 같은 12행인데 세는 칸이 다르다</text>
+  <text x="40" y="56" font-size="12.5" fill="#64748b">EMP.BONUS 는 12행 중 5행이 NULL 이다. 어떤 함수가 그 5칸을 세느냐가 결과를 바꾼다.</text>
+
+  <rect x="40" y="76" width="800" height="314" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="60" y="100" font-size="14" font-weight="bold" fill="#0f172a">EMP.BONUS 12행 — 값 7행 + NULL 5행</text>
+  <rect x="560" y="88" width="14" height="14" rx="3" fill="#e0f2fe" stroke="#38bdf8"/>
+  <text x="580" y="100" font-size="10.5" fill="#64748b">값 있음 7행</text>
+  <rect x="670" y="88" width="14" height="14" rx="3" fill="url(#hatch)" stroke="#d97706"/>
+  <text x="690" y="100" font-size="10.5" fill="#64748b">NULL 5행 (빗금)</text>
+
+  <line x1="190" y1="200" x2="740" y2="200" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+  <text x="186" y="204" font-size="9" fill="#94a3b8" text-anchor="end">1000</text>
+  <line x1="190" y1="340" x2="740" y2="340" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="186" y="344" font-size="9" fill="#94a3b8" text-anchor="end">0</text>
+
+  <rect x="196" y="190" width="36" height="150" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <text x="214" y="334" font-size="9.5" fill="#92400e" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+  <text x="214" y="356" font-size="9.5" fill="#334155" text-anchor="middle">김철수</text>
+  <text x="214" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1001</text>
+
+  <rect x="241" y="190" width="36" height="150" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="241" y="270" width="36" height="70" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <text x="259" y="264" font-size="9.5" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">500</text>
+  <text x="259" y="356" font-size="9.5" fill="#334155" text-anchor="middle">이영희</text>
+  <text x="259" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1002</text>
+
+  <rect x="286" y="190" width="36" height="150" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="286" y="298" width="36" height="42" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <text x="304" y="292" font-size="9.5" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">300</text>
+  <text x="304" y="356" font-size="9.5" fill="#334155" text-anchor="middle">박민수</text>
+  <text x="304" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1003</text>
+
+  <rect x="331" y="190" width="36" height="150" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <text x="349" y="334" font-size="9.5" fill="#92400e" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+  <text x="349" y="356" font-size="9.5" fill="#334155" text-anchor="middle">최지은</text>
+  <text x="349" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1004</text>
+
+  <rect x="376" y="190" width="36" height="150" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="376" y="312" width="36" height="28" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <text x="394" y="306" font-size="9.5" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">200</text>
+  <text x="394" y="356" font-size="9.5" fill="#334155" text-anchor="middle">정우성</text>
+  <text x="394" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1005</text>
+
+  <rect x="421" y="190" width="36" height="150" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="421" y="284" width="36" height="56" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <text x="439" y="278" font-size="9.5" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">400</text>
+  <text x="439" y="356" font-size="9.5" fill="#334155" text-anchor="middle">한가인</text>
+  <text x="439" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1006</text>
+
+  <rect x="466" y="190" width="36" height="150" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="466" y="200" width="36" height="140" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="484" y="194" font-size="9.5" font-weight="bold" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1000</text>
+  <text x="484" y="356" font-size="9.5" fill="#334155" text-anchor="middle">송강호</text>
+  <text x="484" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1007</text>
+
+  <rect x="511" y="190" width="36" height="150" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <text x="529" y="334" font-size="9.5" fill="#92400e" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+  <text x="529" y="356" font-size="9.5" fill="#334155" text-anchor="middle">임수정</text>
+  <text x="529" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1008</text>
+
+  <rect x="556" y="190" width="36" height="150" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="556" y="326" width="36" height="14" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <text x="574" y="320" font-size="9.5" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">100</text>
+  <text x="574" y="356" font-size="9.5" fill="#334155" text-anchor="middle">오달수</text>
+  <text x="574" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1009</text>
+
+  <rect x="601" y="190" width="36" height="150" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <text x="619" y="334" font-size="9.5" fill="#92400e" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+  <text x="619" y="356" font-size="9.5" fill="#334155" text-anchor="middle">유재석</text>
+  <text x="619" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1010</text>
+
+  <rect x="646" y="190" width="36" height="150" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="646" y="305" width="36" height="35" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <text x="664" y="299" font-size="9.5" fill="#075985" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">250</text>
+  <text x="664" y="356" font-size="9.5" fill="#334155" text-anchor="middle">강호동</text>
+  <text x="664" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1011</text>
+
+  <rect x="691" y="190" width="36" height="150" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <text x="709" y="334" font-size="9.5" fill="#92400e" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">NULL</text>
+  <text x="709" y="356" font-size="9.5" fill="#334155" text-anchor="middle">신동엽</text>
+  <text x="709" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1012</text>
+
+  <rect x="40" y="404" width="800" height="222" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="60" y="430" font-size="14" font-weight="bold" fill="#0f172a">네 함수가 각각 세는 칸 — 색 테두리 안이 분모다</text>
+
+  <rect x="188" y="444" width="551" height="34" rx="8" fill="none" stroke="#334155" stroke-width="2"/>
+  <text x="56" y="460" font-size="11" font-weight="bold" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">COUNT(*)</text>
+  <text x="56" y="474" font-size="10" fill="#64748b">행 자체를 센다</text>
+  <rect x="196" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="241" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="286" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="331" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="376" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="421" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="466" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="511" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="556" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="601" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="646" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="691" y="448" width="36" height="26" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="750" y="448" width="70" height="26" rx="13" fill="#334155"/>
+  <text x="785" y="466" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">12</text>
+
+  <rect x="188" y="488" width="551" height="34" rx="8" fill="none" stroke="#0284c7" stroke-width="2"/>
+  <text x="56" y="504" font-size="11" font-weight="bold" fill="#0284c7" font-family="'D2Coding','Consolas','Courier New',monospace">COUNT(BONUS)</text>
+  <text x="56" y="518" font-size="10" fill="#64748b">NULL 5칸은 안 센다</text>
+  <rect x="196" y="492" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="241" y="492" width="36" height="26" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <rect x="286" y="492" width="36" height="26" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <rect x="331" y="492" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="376" y="492" width="36" height="26" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <rect x="421" y="492" width="36" height="26" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <rect x="466" y="492" width="36" height="26" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <rect x="511" y="492" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="556" y="492" width="36" height="26" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <rect x="601" y="492" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="646" y="492" width="36" height="26" rx="4" fill="#e0f2fe" stroke="#38bdf8"/>
+  <rect x="691" y="492" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="750" y="492" width="70" height="26" rx="13" fill="#0284c7"/>
+  <text x="785" y="510" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">7</text>
+
+  <rect x="188" y="532" width="551" height="34" rx="8" fill="none" stroke="#7c3aed" stroke-width="2"/>
+  <text x="56" y="548" font-size="11" font-weight="bold" fill="#7c3aed" font-family="'D2Coding','Consolas','Courier New',monospace">AVG(BONUS)</text>
+  <text x="56" y="562" font-size="10" fill="#64748b">분모 = 7</text>
+  <rect x="196" y="536" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="241" y="536" width="36" height="26" rx="4" fill="#ede9fe" stroke="#a78bfa"/>
+  <rect x="286" y="536" width="36" height="26" rx="4" fill="#ede9fe" stroke="#a78bfa"/>
+  <rect x="331" y="536" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="376" y="536" width="36" height="26" rx="4" fill="#ede9fe" stroke="#a78bfa"/>
+  <rect x="421" y="536" width="36" height="26" rx="4" fill="#ede9fe" stroke="#a78bfa"/>
+  <rect x="466" y="536" width="36" height="26" rx="4" fill="#ede9fe" stroke="#a78bfa"/>
+  <rect x="511" y="536" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="556" y="536" width="36" height="26" rx="4" fill="#ede9fe" stroke="#a78bfa"/>
+  <rect x="601" y="536" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="646" y="536" width="36" height="26" rx="4" fill="#ede9fe" stroke="#a78bfa"/>
+  <rect x="691" y="536" width="36" height="26" rx="4" fill="url(#hatch)" stroke="#d97706" stroke-dasharray="4 3"/>
+  <rect x="750" y="536" width="70" height="26" rx="13" fill="#7c3aed"/>
+  <text x="785" y="554" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">392.86</text>
+
+  <rect x="188" y="576" width="551" height="34" rx="8" fill="none" stroke="#15803d" stroke-width="2"/>
+  <text x="56" y="592" font-size="11" font-weight="bold" fill="#15803d" font-family="'D2Coding','Consolas','Courier New',monospace">AVG(NVL(BONUS,0))</text>
+  <text x="56" y="606" font-size="10" fill="#64748b">분모 = 12</text>
+  <rect x="196" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="214" y="598" font-size="10" fill="#14532d" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">0</text>
+  <rect x="241" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <rect x="286" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <rect x="331" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="349" y="598" font-size="10" fill="#14532d" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">0</text>
+  <rect x="376" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <rect x="421" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <rect x="466" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <rect x="511" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="529" y="598" font-size="10" fill="#14532d" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">0</text>
+  <rect x="556" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <rect x="601" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="619" y="598" font-size="10" fill="#14532d" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">0</text>
+  <rect x="646" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <rect x="691" y="580" width="36" height="26" rx="4" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="709" y="598" font-size="10" fill="#14532d" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">0</text>
+  <rect x="750" y="580" width="70" height="26" rx="13" fill="#15803d"/>
+  <text x="785" y="598" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">229.17</text>
+
+  <rect x="40" y="640" width="800" height="92" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="666" font-size="11.5" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">SUM(BONUS) = 500 + 300 + 200 + 400 + 1000 + 100 + 250 = 2750</text>
+  <text x="64" y="690" font-size="11.5" fill="#7c3aed" font-family="'D2Coding','Consolas','Courier New',monospace">AVG(BONUS) = 2750 / 7 = 392.857...</text>
+  <text x="440" y="690" font-size="11.5" fill="#15803d" font-family="'D2Coding','Consolas','Courier New',monospace">AVG(NVL(BONUS,0)) = 2750 / 12 = 229.166...</text>
+  <text x="64" y="716" font-size="11.5" fill="#64748b">분자(2750)는 같고 분모만 7 과 12 로 갈린다. NULL 을 0 으로 볼지 말지의 차이다.</text>
+
+  <text x="40" y="760" font-size="12" fill="#64748b">※ COUNT(*) 만 행을 센다. 컬럼을 받는 나머지는 NULL 을 무시한다. '전원 기준 평균'이 필요하면 NVL 로 분모를 12 로 만든다.</text>
+</svg>
