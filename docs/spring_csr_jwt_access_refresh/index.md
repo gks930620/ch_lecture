@@ -32,4 +32,5 @@ title: spring_csr_jwt_access_refresh
 ## 문서 목록
 
 - [`jwt 토큰 설명.md`](<jwt 토큰 설명.md>)
+- [`시크릿키와_해시_HMAC_이해하기.md`](<시크릿키와_해시_HMAC_이해하기.md>) — JWT 시크릿 키의 base64, 해시 vs HMAC 개념 정리
 - [`나만의참고.md`](<나만의참고.md>)
