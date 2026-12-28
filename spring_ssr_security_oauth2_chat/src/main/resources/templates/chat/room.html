@@ -162,7 +162,6 @@
                 stompClient.send('/pub/chat/message', {}, JSON.stringify({
                     type: type,
                     roomId: roomId,
-                    sender: nickname,
                     message: content
                 }));
             }

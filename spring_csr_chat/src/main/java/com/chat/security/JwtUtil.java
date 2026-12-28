@@ -86,6 +86,8 @@ public class JwtUtil {
     public String validateAndExtractUsername(String token) {
         try {
             if (!validateToken(token)) return null;
+            // refresh 토큰은 재발급 전용이다. 서명이 유효해도 access 토큰이 아니면 받아주지 않는다.
+            if (!"access".equals(getTokenType(token))) return null;
             return extractUsername(token);
         } catch (Exception e) {
             return null;

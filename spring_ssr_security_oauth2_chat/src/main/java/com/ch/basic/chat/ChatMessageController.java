@@ -1,9 +1,12 @@
 package com.ch.basic.chat;
 
 import com.ch.basic.chat.dto.ChatMessageDTO;
+import com.ch.basic.user.CustomUserAccount;
+import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessageSendingOperations;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 
 /**
@@ -20,9 +23,9 @@ import org.springframework.stereotype.Controller;
  *     → /sub/chat/room/{id}를 구독한 모든 클라이언트에게 메시지 브로드캐스트
  *
  * 보안:
- *   - WebSocket 레벨 보안 미적용 (요구사항)
- *   - 채팅방 입장 페이지(GET /chat/rooms/{id})에서 Security가 인증 확인
- *   - sender 닉네임은 클라이언트(Thymeleaf)에서 서버 세션 기반으로 주입
+ *   - 연결: /ws-stomp/** 는 로그인 필수 (SecurityConfig)
+ *   - 목적지: SEND는 /pub/**, SUBSCRIBE는 /sub/chat/room/{id} 만 허용 (StompSecurityInterceptor)
+ *   - 발신자: 클라이언트가 보낸 sender는 믿지 않고, 로그인 정보(Principal)로 서버가 채운다
  */
 @Controller
 @RequiredArgsConstructor
@@ -42,7 +45,11 @@ public class ChatMessageController {
      *   LEAVE → "○○님이 퇴장했습니다" 시스템 메시지
      */
     @MessageMapping("/chat/message")
-    public void message(ChatMessageDTO message) {
+    public void message(ChatMessageDTO message, Principal principal) {
+        // 발신자는 서버가 정한다 — 클라이언트가 보낸 sender를 그대로 쓰면 남의 이름으로 말할 수 있다
+        CustomUserAccount user = (CustomUserAccount) ((Authentication) principal).getPrincipal();
+        message.setSender(user.getNickname());
+
         if (ChatMessageDTO.MessageType.ENTER.equals(message.getType())) {
             message.setMessage(message.getSender() + "님이 입장했습니다.");
         } else if (ChatMessageDTO.MessageType.LEAVE.equals(message.getType())) {

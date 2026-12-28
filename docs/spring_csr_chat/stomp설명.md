@@ -116,7 +116,7 @@ HttpSession처럼 웹 소켓 서버도 각각의 클라이언트를 식별할 �
 > **참고:** 웹 소켓 서버의 인터셉터는 HTTP 핸드쉐이크부터 동작할 수 있다.  
 > 이 때의 인터셉터는 `HandshakeInterceptor`이고,  
 > CONNECT, SUBSCRIBE, SEND, DISCONNECT 등에서 동작하는 인터셉터는 `ChannelInterceptor`이다.  
-> 여기서는 `ChannelInterceptor`를 통해 **Connect일 때만 JWT 인증**, 나머지는 그냥 통과하도록 했다.
+> 여기서는 `ChannelInterceptor`를 통해 **Connect일 때 JWT 인증**을 하고, SEND·SUBSCRIBE일 때는 인증을 마친 연결인지와 목적지가 올바른지를 확인한다.
 
 ### 5. Subscribe (방 입장)
 
@@ -137,7 +137,7 @@ msg를 서버가 받은 다음 유저정보를 같이 보낸다. (가공)
 (인증 없이 Spring WebSocket만 할 때 `{user: "user1", msg: "내용"}`, 이 프로젝트에서는 `{content: "내용"}`만 보냄)
 
 > **참고:**
-> - `/ws-chat` 순간이나 매 메시지마다 JWT 인증을 할 수도 있지만, 여기서는 **Connect 때만 인증**을 했다.
+> - `/ws-chat` 순간이나 매 메시지마다 JWT 인증을 할 수도 있지만, 여기서는 **JWT 검증은 Connect 때 한 번만** 했다. (이후 프레임은 세션에 저장된 인증 정보를 확인한다)
 > - 인터셉터는 Connect 뿐만 아니라 매번 메시지 보낼 때마다 거치게 된다. (다만 Connect가 아닐 때는 그냥 통과)
 > - 채팅과 별개로 방 정보(`/api/rooms`, `/api/room/**`)도 Spring Security 인증이 필요하다.
 
@@ -293,52 +293,106 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 ### JwtChannelInterceptor
 
 ```java
-@Component
 @RequiredArgsConstructor
 public class JwtChannelInterceptor implements ChannelInterceptor {
+
+    private static final Pattern ROOM_TOPIC = Pattern.compile("/sub/room/\\d+");
 
     private final JwtUtil jwtUtil;
     private final CustomUserDetailsService userDetailsService;
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
-        StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
+        StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);  //매 새로운 메시지마다 생성됨.
+        StompCommand command = accessor.getCommand();
 
-        if (!StompCommand.CONNECT.equals(accessor.getCommand())) {
-            return message;  // CONNECT가 아니면 토큰검증 안함
+        if (command == null) {
+            return message;  //하트비트
         }
 
-        // CONNECT 요청에 대해 JWT 토큰 검증
+        switch (command) {
+            case CONNECT, STOMP -> authenticate(message, accessor);
+            case SEND -> {
+                requireAuthenticated(message, accessor);
+                String destination = accessor.getDestination();
+                if (destination == null || !destination.startsWith("/pub/")) {
+                    throw new MessageDeliveryException(message, "이 주소로는 메시지를 보낼 수 없습니다.");
+                }
+            }
+            case SUBSCRIBE -> {
+                requireAuthenticated(message, accessor);
+                String destination = accessor.getDestination();
+                if (destination == null || !ROOM_TOPIC.matcher(destination).matches()) {
+                    throw new MessageDeliveryException(message, "이 주소는 구독할 수 없습니다.");
+                }
+            }
+            default -> {
+                //DISCONNECT, UNSUBSCRIBE 등은 그대로 통과
+            }
+        }
+        return message;
+    }
+
+    //접속 프레임의 JWT 토큰을 검증하고, 웹소켓 세션에 사용자 정보를 저장한다.
+    private void authenticate(Message<?> message, StompHeaderAccessor accessor) {
         String token = accessor.getFirstNativeHeader("Authorization");
         if (token == null || !token.startsWith("Bearer ")) {
-            return null;  // 메시지 전송 차단 → 연결 거부
+            // JWT가 없거나 잘못된 경우
+            throw new MessageDeliveryException(message, "인증이 필요합니다.");
         }
 
         token = token.substring(7);
-        String username = jwtUtil.validateAndExtractUsername(token);
+        String username = jwtUtil.validateAndExtractUsername(token);   //access 토큰일 때만 username을 돌려준다.
         if (username == null) {
-            return null;  // 검증실패
+            throw new MessageDeliveryException(message, "유효하지 않은 토큰입니다.");
         }
 
-        // 사용자 인증 정보 설정 → 웹소켓 세션에 저장
+        //정상적으로 검증된 경우, 사용자 인증 정보 설정
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-        UsernamePasswordAuthenticationToken authenticationToken =
-            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+            userDetails, null, userDetails.getAuthorities());
 
-        accessor.getSessionAttributes().put("user", authenticationToken);
-        accessor.getSessionAttributes().put("roomId", accessor.getFirstNativeHeader("roomId"));
+        accessor.getSessionAttributes()
+            .put("user", authenticationToken);  //연결할 때 session에 한번 저장 (HttpSession아님. 웹소켓세션)
+        accessor.getSessionAttributes().put("roomId", accessor.getFirstNativeHeader(
+            "roomId"));  //연결할 때 session에 한번 저장 (HttpSession아님. 웹소켓세션)   , 프론트에서 roomId 항상 온다고 가정.
         accessor.setUser(authenticationToken);
-        return message;
+    }
+
+    //CONNECT를 통과한 세션인지 확인 (CONNECT를 건너뛰고 SEND/SUBSCRIBE만 보내는 것 방지)
+    private void requireAuthenticated(Message<?> message, StompHeaderAccessor accessor) {
+        if (accessor.getSessionAttributes() == null || accessor.getSessionAttributes().get("user") == null) {
+            throw new MessageDeliveryException(message, "인증이 필요합니다.");
+        }
     }
 }
 ```
 
 **동작:**
-1. STOMP `CONNECT` 요청이 아니면 → 그냥 통과
-2. `Authorization` 헤더에서 JWT 토큰 추출
-3. 토큰 검증 실패 시 → `return null` (연결 거부)
-4. 검증 성공 시 → `UsernamePasswordAuthenticationToken`을 **웹소켓 세션**에 저장
-5. `roomId`도 세션에 저장 (프론트에서 Connect 시 헤더로 보냄)
+
+| 프레임 | 검사 내용 |
+|---|---|
+| `CONNECT`, `STOMP` | `Authorization` 헤더의 **access 토큰** 검증 → 성공하면 `user`, `roomId`를 **웹소켓 세션**에 저장 |
+| `SEND` | 접속 인증을 마쳤는가 + 목적지가 `/pub/**`인가 |
+| `SUBSCRIBE` | 접속 인증을 마쳤는가 + 목적지가 `/sub/room/{숫자}`인가 |
+| 그 외 | 통과 |
+
+**왜 CONNECT만 검사하면 안 되나?**
+공격자는 우리 화면을 쓰지 않고 STOMP 프레임을 직접 만들어 보낼 수 있다. CONNECT만 검사하면 이런 일이 생긴다.
+
+- **발신자 위조**: `/pub`이 아니라 `/sub/room/1`로 직접 SEND하면, 메시지 브로커가 구독자에게 **그대로** 전달한다.
+  `ChatController`를 거치지 않으니 `{"sender":"user1"}`처럼 남의 이름을 쓸 수 있다.
+- **도청**: CONNECT를 건너뛰거나, CONNECT와 같은 접속 명령인 `STOMP` 프레임을 쓰면 토큰 없이 구독할 수 있다.
+- **refresh 토큰으로 접속**: 서명만 확인하면 refresh 토큰도 통과한다. 그래서 `validateAndExtractUsername()`이 `token_type`이 `access`인지까지 확인한다.
+
+**왜 `return null`이 아니라 예외인가?**
+`null`을 반환하면 메시지가 조용히 버려질 뿐이라 클라이언트는 실패한 줄 모르고 계속 기다린다.
+예외를 던지면 서버가 **ERROR 프레임**을 보내고 연결을 닫아서, 화면의 `connect` 실패 콜백이 실행된다.
+
+이 규칙은 `src/test/.../StompSecurityIntegrationTest`가 프레임을 직접 보내며 확인한다.
+
+> **아직 남은 한계**: 로그인한 사용자는 어느 방이든 들어갈 수 있다(방마다 참여자 개념이 없음). 비공개 방이 필요하면 SUBSCRIBE에서 참여자인지도 확인해야 한다.
+> 또 접속한 뒤에는 토큰이 만료되거나 로그아웃해도 연결이 끊길 때까지 유지된다.
 
 ---
 

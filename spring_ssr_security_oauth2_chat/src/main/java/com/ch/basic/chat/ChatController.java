@@ -18,8 +18,8 @@ import java.util.List;
  * 채팅방 SSR 컨트롤러
  *
  * 채팅방 목록 조회, 생성, 입장 페이지를 Thymeleaf로 렌더링.
- * 보안은 이 RequestMapping 수준에서만 적용 (SecurityConfig에서 /chat/** authenticated).
- * WebSocket 통신 자체에는 별도 보안 미적용.
+ * 화면(/chat/**)과 WebSocket 연결(/ws-stomp/**) 모두 SecurityConfig에서 로그인 필수로 막는다.
+ * STOMP 프레임의 목적지 검사는 StompSecurityInterceptor가 담당한다.
  *
  * 프로젝트 원칙:
  *   - Controller는 요청/응답 처리만 담당

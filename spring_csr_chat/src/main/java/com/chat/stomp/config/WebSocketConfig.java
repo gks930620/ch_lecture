@@ -37,7 +37,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     }
 
     // 채널 인터셉터 등록,  인터셉터를 적용해서
-    // 모든  채팅 점검,   이 인터셉터에서  CONNECT 요청에 대해 JWT 토큰 검증 수행
+    // 모든 STOMP 프레임 점검.  CONNECT는 JWT 토큰 검증, SEND/SUBSCRIBE는 인증 여부와 목적지 검증
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
         registration.interceptors(new JwtChannelInterceptor(jwtUtil, customUserDetailsService));

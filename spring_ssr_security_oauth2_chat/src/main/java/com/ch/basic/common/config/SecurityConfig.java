@@ -34,7 +34,7 @@ public class SecurityConfig {
         // ── URL별 접근 권한 ──
         http.authorizeHttpRequests((auth) -> auth
                 .requestMatchers("/", "/login", "/signup").permitAll()
-                .requestMatchers("/ws-stomp/**").permitAll()   // SockJS 핸드셰이크 URL (WebSocket 보안은 미적용)
+                .requestMatchers("/ws-stomp/**").authenticated()   // SockJS 핸드셰이크 URL — 세션 쿠키가 함께 오므로 로그인 확인 가능
                 .requestMatchers("/admin").hasAuthority("ADMIN")
                 .requestMatchers("/mypage").hasAnyAuthority("ADMIN", "USER")
                 .requestMatchers("/chat/**").authenticated()   // 채팅은 로그인 필수
