@@ -43,7 +43,7 @@ public class CommunityEntity {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    // 조회수 — 기본값 0, 상세 조회 시 +1 증가
+    // 조회수 — 기본값 0, 상세 조회 시 +1 증가 (CommunityRepository.increaseViewCount)
     @Column(nullable = false)
     @Builder.Default  // Builder로 생성할 때 기본값 적용되도록 함
     private Integer viewCount = 0;
@@ -79,11 +79,6 @@ public class CommunityEntity {
     // ===== 비즈니스 편의 메서드 =====
     // Entity 내부에서 상태를 변경하는 메서드들
     // Service에서 entity.update() 형태로 호출
-
-    /** 조회수 1 증가 */
-    public void incrementViewCount() {
-        this.viewCount++;
-    }
 
     /** 게시글 수정 — 제목과 본문만 변경 (updatedAt은 @PreUpdate가 자동 처리) */
     public void update(String title, String content) {

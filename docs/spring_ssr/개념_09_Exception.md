@@ -112,16 +112,31 @@ public class GlobalExceptionHandler {
         return "error";
     }
 
+    // 400 - 요청 자체가 잘못된 경우 (/community/abc, 필수 파라미터 누락, 깨진 JSON)
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class,
+            HttpMessageNotReadableException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public String handleInvalidRequest(Exception e, Model model) {
+        model.addAttribute("status", 400);
+        model.addAttribute("message", "잘못된 요청입니다.");
+        return "error";
+    }
+
     // 500 - 예상치 못한 예외 (최후의 방어선)
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public String handleException(Exception e, Model model) {
+        log.error("처리하지 못한 예외", e);  // 여기서 남기지 않으면 원인을 알 방법이 없다
         model.addAttribute("status", 500);
         model.addAttribute("message", "서버 내부 오류가 발생했습니다.");
         return "error";
     }
 }
 ```
+
+> **`Exception` 핸들러를 둘 때 주의할 점 두 가지**
+> 1. **반드시 로그를 남긴다.** 핸들러가 예외를 잡으면 스프링의 기본 로그가 사라져, 사용자는 500을 봤는데 서버에는 흔적이 없게 된다.
+> 2. **클라이언트 잘못은 따로 400으로 처리한다.** 그러지 않으면 주소를 잘못 친 것까지 "서버 오류"가 된다.
 
 > **매칭 순서**: 예외 핸들러는 **구체적인 예외 타입부터 먼저 매칭**된다.  
 > `EntityNotFoundException`은 `BusinessException`의 자식이지만 404 핸들러가 먼저 잡고,  
@@ -132,7 +147,8 @@ public class GlobalExceptionHandler {
 >
 > ※ 참고: `@RestController`도 내부에 `@Controller`를 포함하므로
 > `annotations = Controller.class`가 "@Controller**만** 잡는다"고 단정할 수는 없다.
-> 엄밀하게 분리하려면 `basePackages` 옵션으로 패키지를 나누는 방법도 있다.
+> 그래서 `@Order`로 `ApiExceptionHandler`(1)가 `GlobalExceptionHandler`(2)보다 먼저 선택되게 했다.
+> (순서를 정하지 않으면 어느 쪽이 먼저일지는 Bean 등록 순서에 맡겨진다)
 
 ---
 

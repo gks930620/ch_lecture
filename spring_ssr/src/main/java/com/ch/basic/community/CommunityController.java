@@ -44,7 +44,7 @@ public class CommunityController {
      *
      * Pageable: Spring이 ?page=0&size=10 쿼리 파라미터를 자동으로 Pageable 객체로 바인딩
      *   - page: 0부터 시작 (클라이언트에서 0-based로 전송, 화면 표시만 +1)
-     *   - size, sort도 쿼리 파라미터로 제어 가능 (?sort=createdAt,desc)
+     *   - size, 정렬은 최신순으로 고정 (CommunityRepositoryImpl) (?sort=createdAt,desc)
      * @PageableDefault: 파라미터 없이 /community만 요청했을 때 적용되는 기본값
      *
      * @param searchType 검색 타입 ("title" 또는 "nickname")
@@ -132,7 +132,7 @@ public class CommunityController {
     /** 수정 폼 페이지 */
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        CommunityDTO community = communityService.getCommunityDetail(id);
+        CommunityDTO community = communityService.getCommunity(id);  // 조회수는 올리지 않는다
         // 기존 제목/내용을 수정 DTO에 담아서 form에 표시
         CommunityUpdateDTO updateDTO = new CommunityUpdateDTO(community.getTitle(), community.getContent());
 

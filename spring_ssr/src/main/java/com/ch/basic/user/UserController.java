@@ -1,6 +1,7 @@
 package com.ch.basic.user;
 
 import com.ch.basic.user.dto.LoginUserDTO;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -39,13 +40,13 @@ public class UserController {
      *
      * @param username 사용자가 입력한 아이디 (form의 name="username")
      * @param password 사용자가 입력한 비밀번호 (form의 name="password")
-     * @param session  HTTP 세션 — 로그인 성공 시 사용자 정보를 세션에 저장
+     * @param request  HTTP 요청 — 로그인 성공 시 세션 ID를 바꾸고 사용자 정보를 세션에 저장
      * @param model    로그인 실패 시 에러 메시지를 화면에 전달
      */
     @PostMapping("/login")
     public String login(@RequestParam String username,
                         @RequestParam String password,
-                        HttpSession session,
+                        HttpServletRequest request,
                         Model model) {
         // Service를 통해 로그인 처리 (반환값: DTO or null)
         LoginUserDTO loginUser = userService.login(username, password);
@@ -55,6 +56,12 @@ public class UserController {
             model.addAttribute("error", "아이디 또는 비밀번호가 올바르지 않습니다.");
             return "login"; // 로그인 페이지 다시 렌더링 (에러 메시지 포함)
         }
+
+        // 로그인 성공 → 세션 ID를 새로 발급 (세션 고정 공격 방지)
+        // 공격자가 자기가 아는 세션 ID를 피해자 브라우저에 미리 심어 두었더라도,
+        // 로그인 순간 ID가 바뀌므로 그 ID로는 로그인된 세션에 들어올 수 없다.
+        HttpSession session = request.getSession();
+        request.changeSessionId();
 
         // 로그인 성공 → 세션에 저장
         // "loginUser"라는 key로 세션에 저장 → 다른 Controller에서 session.getAttribute("loginUser")로 꺼내 씀

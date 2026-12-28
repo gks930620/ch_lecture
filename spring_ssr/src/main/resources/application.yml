@@ -23,7 +23,8 @@ spring:
     hikari:
       # HikariCP: Spring Boot 기본 커넥션 풀 (DB 연결을 미리 만들어두고 재사용)
       connection-init-sql: SET FOREIGN_KEY_CHECKS = 0  # 커넥션 생성 시 실행할 SQL
-                                                        # ddl-auto: create 시 테이블 drop 순서 문제 방지 (개발용)
+                                                        # 여러 강의가 같은 test DB를 써서, 남은 테이블의 FK 때문에 재생성이 실패하는 것을 막는다 (개발용)
+                                                        # ※ 그래서 로컬에서는 FK 위반 오류가 나지 않는다. 확인하려면 이 줄을 주석 처리할 것
                                                         # ※ 운영 환경에서는 절대 사용 금지
 
   # ─── JPA/Hibernate 설정 ───

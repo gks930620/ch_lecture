@@ -36,7 +36,7 @@ title: 개념_07_Session_Login
 @PostMapping("/login")
 public String login(@RequestParam String username,
                     @RequestParam String password,
-                    HttpSession session,
+                    HttpServletRequest request,
                     Model model) {
 
     // Service를 통해 로그인 처리 (Entity → DTO 변환은 Service 내부에서 수행)
@@ -47,6 +47,10 @@ public String login(@RequestParam String username,
         model.addAttribute("error", "아이디 또는 비밀번호가 올바르지 않습니다.");
         return "login";
     }
+
+    // 세션 ID를 새로 발급 (세션 고정 공격 방지 — 아래 설명)
+    HttpSession session = request.getSession();
+    request.changeSessionId();
 
     // DTO를 세션에 저장 (password 제외된 상태)
     session.setAttribute("loginUser", loginUser);
@@ -181,6 +185,16 @@ registry.addInterceptor(loginCheckInterceptor)
 > 그 즉시 무효화할 수 있다. (JWT는 서버가 상태를 안 갖기 때문에 만료 전 무효화가 어렵다)
 > 그래서 실무에서는 쿠키에 `HttpOnly`(JS 접근 차단), `Secure`(HTTPS 전용), `SameSite` 옵션을 걸어
 > 쿠키 탈취 자체를 막는다.
+
+### 세션 고정 공격 — 로그인할 때 세션 ID를 바꾸는 이유
+
+1. 공격자가 우리 사이트에 접속해 세션 ID `ABC`를 받는다.
+2. 피해자의 브라우저가 `ABC`를 쓰도록 만든다.
+3. 피해자가 로그인하면 세션 `ABC`에 로그인 정보가 저장된다.
+4. 공격자는 자기가 이미 알고 있는 `ABC`로 접속해 **피해자로 로그인된 상태**가 된다.
+
+쿠키를 훔친 게 아니라 **미리 심어 둔 것**이라 쿠키 옵션만으로는 막기 어렵다. 해결은 로그인에 성공한 순간 ID를 바꾸는 것이다.
+`request.changeSessionId()`는 세션에 담긴 내용은 그대로 두고 ID만 새로 발급한다. Spring Security를 쓰면 이 처리를 자동으로 해 준다.
 
 ---
 

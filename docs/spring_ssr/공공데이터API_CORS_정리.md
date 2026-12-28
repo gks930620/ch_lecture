@@ -53,6 +53,11 @@ Point point = restClient.get().uri("/points/1").retrieve().body(Point.class);  /
 Mono<User> user = webClient.get().uri("/users/1").retrieve().bodyToMono(User.class);
 Mono<Order> order = webClient.get().uri("/orders/1").retrieve().bodyToMono(Order.class);
 Mono<Point> point = webClient.get().uri("/points/1").retrieve().bodyToMono(Point.class);
+// ⚠️ 여기까지는 "이렇게 요청하겠다"는 계획만 만든 것이다. Mono는 누군가 구독(subscribe/block)해야 실제로 요청이 나간다.
+
+// 세 요청을 묶어 한 번에 보내고 모두 끝날 때까지 기다린다 → 가장 느린 것 기준 약 100ms
+Tuple3<User, Order, Point> result = Mono.zip(user, order, point).block();
+// user.block(); order.block(); point.block(); 처럼 하나씩 기다리면 다시 300ms가 된다
 ```
 
 대부분은 동기 방식이면 충분하고,  비동기가 필요한 상황은 다음과 같습니다.
@@ -66,7 +71,15 @@ Mono<Point> point = webClient.get().uri("/points/1").retrieve().bodyToMono(Point
 
 
 
-# CORS : 내 spring 서버는 개발자가 의도한 대로만 동작하지만, 브라우저는 해커가 조작할 수 있습니다
+# CORS : 내 브라우저에 열린 악성 사이트가, 내 로그인 상태로 다른 사이트의 데이터를 읽지 못하게 막는 장치
+
+브라우저는 요청을 보낼 때 그 사이트의 쿠키를 자동으로 붙입니다. 내가 은행 사이트에 로그인해 둔 채 악성 사이트를 열었다고 해 봅시다.
+악성 사이트의 자바스크립트가 은행 서버에 요청하면 **내 쿠키가 붙어서** 나가고, 응답을 읽을 수 있다면 내 계좌 정보가 그대로 넘어갑니다.
+이것을 막으려고 브라우저는 다른 오리진의 응답을 자바스크립트가 읽지 못하게 합니다.
+
+> 흔한 오해: "해커가 브라우저를 조작할 수 있어서 막는다" → 아닙니다. 해커는 브라우저를 쓸 필요 없이 직접 요청을 보내면 됩니다.
+> SOP/CORS가 지키는 것은 서버가 아니라 **정상 사용자**입니다. 그래서 서버끼리의 요청에는 CORS가 없습니다.
+
 그래서 기본적으로 브라우저는 다른 오리진으로의 요청을 막습니다.    (오리진 : protocol + host + port)
 브라우저가  오리진이 다른 요청을 막는 대상은 javascript  ajax 등의 비동기 요청입니다.
 `<img>`나 URL 직접 입력, a태그 등은 막지 않습니다.

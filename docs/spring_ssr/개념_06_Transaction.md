@@ -122,7 +122,28 @@ public class CommunityService {
 
 ---
 
-## 5. 롤백 조건
+## 5. 격리 수준 (Isolation) — 동시에 실행되는 트랜잭션끼리 얼마나 보이나
+
+여러 사용자의 트랜잭션은 동시에 실행된다. 이때 남이 바꾸고 있는 데이터가 나에게 어디까지 보이는지를 정하는 것이 격리 수준이다.
+
+| 격리 수준 | 커밋 안 된 값 읽음 (Dirty Read) | 다시 읽으면 값이 바뀜 (Non-Repeatable Read) | 비고 |
+|---|---|---|---|
+| `READ_UNCOMMITTED` | 있음 | 있음 | 거의 쓰지 않음 |
+| `READ_COMMITTED` | 없음 | 있음 | Oracle, PostgreSQL 기본값 |
+| `REPEATABLE_READ` | 없음 | 없음 | **MySQL/MariaDB 기본값** (이 프로젝트) |
+| `SERIALIZABLE` | 없음 | 없음 | 가장 안전하지만 느림 |
+
+```java
+@Transactional(isolation = Isolation.READ_COMMITTED)  // 지정하지 않으면 DB의 기본값을 쓴다
+```
+
+> **격리 수준을 올려도 "갱신 유실"은 따로 막아야 한다.**
+> 두 사람이 동시에 글을 조회할 때 `읽기(10) → 자바에서 +1 → 저장(11)`을 각자 하면, 조회수는 12가 아니라 11이 된다.
+> 그래서 이 프로젝트는 `update ... set viewCount = viewCount + 1`처럼 **DB가 직접 더하게** 한다(`CommunityRepository.increaseViewCount`).
+
+---
+
+## 6. 롤백 조건
 
 기본적으로 `RuntimeException`과 `Error`에서만 롤백.
 
@@ -144,7 +165,7 @@ public void processWithRollback() throws IOException {
 
 ---
 
-## 6. 이 프로젝트에서의 패턴
+## 7. 이 프로젝트에서의 패턴
 
 ```java
 @Service
@@ -155,7 +176,7 @@ public class CommunityService {
     public PageResponse<CommunityDTO> getCommunityList(...) { ... }
 
     // 조회 메서드지만 조회수 증가(UPDATE)가 있어 readOnly 해제!
-    // incrementViewCount()의 변경이 dirty checking으로 UPDATE를 발생시키기 때문
+    // CommunityRepository.increaseViewCount()가 UPDATE 쿼리를 실행하기 때문
     @Transactional
     public CommunityDTO getCommunityDetail(Long communityId) { ... }
 

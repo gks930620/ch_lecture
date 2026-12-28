@@ -82,7 +82,8 @@ public class ApiProxyController {
                 .build(true)
                 .toUri();
 
-        log.info("[프록시] 시군구별 관광기후지수 호출: {}", uri);
+        // uri 전체를 남기면 인증키(serviceKey)가 로그에 그대로 찍히므로 경로만 남긴다
+        log.info("[프록시] 시군구별 관광기후지수 호출: {}", uri.getPath());
 
         // RestClient Fluent API:
         //   .get()           → HTTP GET 방식 지정
@@ -126,7 +127,7 @@ public class ApiProxyController {
                 .build(true)
                 .toUri();
 
-        log.info("[프록시] 동네예보 호출: {}", uri);
+        log.info("[프록시] 동네예보 호출: {}", uri.getPath());
 
         return restClient.get()
                 .uri(uri)

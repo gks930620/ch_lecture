@@ -93,6 +93,21 @@ public class CommunityEntity {
 | `@ManyToOne(fetch = LAZY)` | N:1 관계, 지연 로딩 |
 | `@JoinColumn` | FK 컬럼명 지정 |
 
+### 엔티티의 4가지 상태
+
+JPA에서 엔티티 객체는 "영속성 컨텍스트가 관리하고 있는가"에 따라 상태가 나뉜다.
+
+| 상태 | 뜻 | 예 |
+|---|---|---|
+| 비영속 (new) | 방금 만든 자바 객체. JPA가 모른다 | `CommunityEntity.builder()...build()` |
+| 영속 (managed) | JPA가 관리 중. **필드를 바꾸면 커밋할 때 자동 UPDATE**(변경 감지) | `findById()` 결과, `save()`가 돌려준 객체 |
+| 준영속 (detached) | 관리하던 객체인데 트랜잭션이 끝나 관리에서 벗어남. 바꿔도 DB에 반영되지 않는다 | Service 메서드가 끝난 뒤의 엔티티 |
+| 삭제 (removed) | 커밋할 때 DELETE될 예정 | `delete()` 호출 뒤 |
+
+자주 만나는 함정 두 가지가 여기서 나온다.
+- **수정했는데 저장이 안 된다** → 트랜잭션 밖(준영속)에서 필드를 바꿨다.
+- **`LazyInitializationException`** → 준영속 상태에서 지연 로딩 필드를 처음 꺼냈다. 이 프로젝트가 Service 안에서 DTO로 바꿔 내보내는 이유이기도 하다.
+
 ### @PrePersist / @PreUpdate — 생명주기 콜백
 
 ```java
@@ -120,10 +135,6 @@ protected void onUpdate() {
 public void update(String title, String content) {
     this.title = title;
     this.content = content;
-}
-
-public void incrementViewCount() {
-    this.viewCount++;
 }
 
 // this.username은 위 Entity의 username 필드 (작성자 로그인 ID)
@@ -441,7 +452,7 @@ spring:
 
 | Repository | JPA 기본 | 쿼리 메서드 | @Query JPQL | QueryDSL |
 |-----------|---------|-----------|-------------|----------|
-| `CommunityRepository` | save, findById, delete | - | - | ✅ searchCommunity (동적 검색) |
+| `CommunityRepository` | save, findById, delete | - | ✅ increaseViewCount | ✅ searchCommunity (동적 검색) |
 | `UserRepository` | save, findById | findByUsername | - | - |
 | `CommentRepository` | save, findById, delete | - | ✅ findByCommunityId, deleteByCommunityIds | - |
-| `FileRepository` | save, findById, deleteAll | findByRefIdInAndRefType, findByRefIdAndUpdatedAtBefore | ✅ updateRefIdForIds, detachFiles, detachFilesByRefIds | ✅ searchFiles (동적 조건) |
+| `FileRepository` | save, findById, deleteAll | findByRefIdInAndRefType, findByRefIdAndUpdatedAtBefore | ✅ linkEditorImages, detachFiles, detachFilesByRefIds | ✅ searchFiles (동적 조건) |

@@ -59,13 +59,18 @@ public class CommunityService {
      */
     @Transactional
     public CommunityDTO getCommunityDetail(Long communityId) {
+        communityRepository.increaseViewCount(communityId);
+        return getCommunity(communityId);
+    }
+
+    /**
+     * 게시글 조회 (조회수 증가 없음) — 수정 화면처럼 "글을 읽는 것"이 아닐 때 사용
+     */
+    public CommunityDTO getCommunity(Long communityId) {
         // 게시글 조회 — 없으면 EntityNotFoundException (404)
-        CommunityEntity community = communityRepository.findById(communityId)
-            .orElseThrow(() -> EntityNotFoundException.of("게시글", communityId));
-        // 조회수 1 증가 (Entity의 비즈니스 메서드)
-        // JPA 변경 감지(dirty checking): 트랜잭션 종료 시 변경된 필드를 자동 UPDATE
-        community.incrementViewCount();
-        return CommunityDTO.from(community);
+        return communityRepository.findById(communityId)
+                .map(CommunityDTO::from)
+                .orElseThrow(() -> EntityNotFoundException.of("게시글", communityId));
     }
 
     /**
