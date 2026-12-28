@@ -151,7 +151,8 @@ com.test.test/
 │   │   ├── FileRepositoryCustom.java     # QueryDSL 인터페이스
 │   │   └── FileRepositoryCustomImpl.java # QueryDSL 구현
 │   └── util/
-│       └── FileUtil.java             # 확장자/파일명 등 공통 유틸
+│       ├── FileUtil.java             # 저장 전략(로컬/Supabase) 호출
+│       └── UploadFilePolicy.java     # 업로드 허용 확장자 검사
 │
 └── stomp/                            # 실시간 채팅 (WebSocket)
     ├── config/
@@ -159,7 +160,7 @@ com.test.test/
     │   └── WebSocketEventListener.java  # 입장/퇴장 이벤트
     ├── interceptor/
     │   ├── HttpHandshakeInterceptor.java  # HTTP 핸드셰이크 시 쿠키→JWT 추출
-    │   └── JwtChannelInterceptor.java     # STOMP CONNECT 시 JWT 인증
+    │   └── JwtChannelInterceptor.java     # STOMP 인증(CONNECT) + 목적지 검사(SEND/SUBSCRIBE)
     ├── controller/
     │   ├── ChatController.java       # @MessageMapping 메시지 핸들러
     │   └── RoomController.java       # 채팅방 목록/상세 API
@@ -236,9 +237,12 @@ ErrorResponse  // 모든 에러 상황에서 일관된 JSON 구조
 
 ### 인증 구조
 ```
-브라우저: JWT를 HttpOnly 쿠키에 저장 (JS에서 접근 불가 → XSS 안전)
+브라우저: JWT를 HttpOnly 쿠키에 저장 (JS에서 접근 불가 → XSS로 토큰을 훔쳐 가는 것을 방지)
 앱:      JWT를 JSON 응답으로 받아 앱 내부 저장소에 저장
 ```
+
+> ⚠️ **HttpOnly가 XSS 자체를 막아 주지는 않는다.** 스크립트가 실행되면 토큰을 못 읽어도, 쿠키가 자동으로 붙는 우리 API를
+> 피해자 권한으로 호출할 수 있다. 그래서 `innerHTML`에 넣는 사용자 입력은 `escapeHtml()`이나 DOMPurify를 거쳐야 한다.
 
 ### JWT 구조
 | 토큰 | 만료 | 저장 | 용도 |
@@ -331,6 +335,11 @@ anyRequest()    → permitAll() (개발 편의, 운영 시 변경 고려)
    → ① Authorization 헤더 확인 (앱용)
    → ② 없으면 세션 속성의 username 확인 (브라우저 쿠키용)
    → 인증 성공 → user, roomId 세션에 저장
+   → 인증 실패 → ERROR 프레임을 보내고 연결 종료
+
+3. 이후 SEND / SUBSCRIBE 프레임도 JwtChannelInterceptor가 검사
+   → SEND는 /pub/** 로만 (/sub/room/1 로 직접 보내 발신자를 위조하는 것 방지)
+   → SUBSCRIBE는 /sub/room/{숫자} 만 (/sub/** 로 전체 도청하는 것 방지)
 ```
 
 ### 메시지 흐름
@@ -349,9 +358,14 @@ anyRequest()    → permitAll() (개발 편의, 운영 시 변경 고려)
 ### 설계 원칙
 - 파일 업로드는 **별도 API**로 분리 (게시판 API + 파일 API)
 - 파일 공통 관리 → `RefType` Enum으로 용도 구분
+- **권한 확인**: 로그인했다고 모든 파일을 건드릴 수 있는 것은 아니다(인증 ≠ 인가)
+  - 업로드: 본인 글에만 첨부 가능 (남의 글이면 403). 글 저장 전 에디터 이미지는 `refId=0`으로 올린다
+  - 삭제: 올린 본인 또는 글 작성자만 가능 (`FileEntity.uploaderUsername`으로 확인)
 - 트랜잭션 불일치(파일만 업로드되고 글 등록은 취소된 경우) → **이 프로젝트는 아직 처리하지 않는다.**
-  그런 파일은 `refId`가 없는 고아 파일로 DB에 남는다. 실무에서는 스케줄러(@Scheduled) 배치로 주기적으로
+  그런 파일은 `refId=0`인 고아 파일로 DB에 남는다. 실무에서는 스케줄러(@Scheduled) 배치로 주기적으로
   정리하는 방식을 쓴다 → "추가 고려사항(선택)" 표의 **스케줄러** 항목 참고
+  > ⚠️ 단, 지금은 정상 등록된 글의 **본문 이미지도 `refId=0`으로 남는다**(글 등록 후 갱신하는 단계가 없음).
+  > `refId=0`이라고 바로 지우면 사용 중인 이미지까지 지워진다. 배치를 만들려면 글 저장 시 본문 이미지의 `refId`를 먼저 갱신해야 한다.
 
 ### 환경별 저장 전략 (Strategy Pattern)
 | 환경 | 저장소 | 설정 |

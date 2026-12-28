@@ -6,6 +6,7 @@ import com.test.test.file.entity.FileEntity;
 import com.test.test.file.service.FileService;
 import com.test.test.file.strategy.FileStorageStrategy.FileUploadResult;
 import com.test.test.file.util.FileUtil;
+import com.test.test.jwt.model.CustomUserAccount;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -88,8 +90,10 @@ public class FileController {
 
     /**
      * 파일 업로드 API (공통)
+     * - 허용되지 않는 형식 → 400, 남의 글에 첨부 → 403, 없는 글 → 404
+     *   (예외를 여기서 잡지 않고 GlobalExceptionHandler에 맡겨 에러 응답 형식을 통일한다)
      * @param files 업로드할 파일들
-     * @param refId 참조 ID (리뷰 ID, 가게 ID 등)
+     * @param refId 참조 ID (본인 글 ID. 글 저장 전 에디터 이미지는 0)
      * @param refType COMMUNITY, USER
      * @param usage THUMBNAIL, IMAGES, ATTACHMENT
      * @return 업로드된 파일 경로 리스트
@@ -99,31 +103,27 @@ public class FileController {
         @RequestParam("files") List<MultipartFile> files,
         @RequestParam Long refId,
         @RequestParam FileEntity.RefType refType,
-        @RequestParam FileEntity.Usage usage) {
+        @RequestParam FileEntity.Usage usage,
+        @AuthenticationPrincipal CustomUserAccount userAccount) {
 
-        try {
-            // 1. FileUtil로 물리적 파일 저장
-            List<FileUploadResult> uploadResults = files.stream()
-                .filter(file -> !file.isEmpty())
-                .map(fileUtil::saveFile)
-                .toList();
+        // 1. 파일 형식·권한 확인 (디스크에 쓰기 전에 먼저!)
+        fileService.validateUpload(files, refId, refType, usage, userAccount.getUsername());
 
-            log.info("파일 물리적 저장 완료 - 파일 수: {}", uploadResults.size());
+        // 2. FileUtil로 물리적 파일 저장
+        List<FileUploadResult> uploadResults = files.stream()
+            .filter(file -> !file.isEmpty())
+            .map(fileUtil::saveFile)
+            .toList();
 
-            // 2. FileService로 DB에 파일 정보 저장
-            List<String> savedPaths = fileService.saveFiles(uploadResults, refId, refType, usage);
+        log.info("파일 물리적 저장 완료 - 파일 수: {}", uploadResults.size());
 
-            log.info("파일 업로드 완료 - refId: {}, refType: {}, 파일 수: {}", refId, refType, savedPaths.size());
+        // 3. FileService로 DB에 파일 정보 저장
+        List<String> savedPaths =
+            fileService.saveFiles(uploadResults, refId, refType, usage, userAccount.getUsername());
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Files uploaded", savedPaths));
+        log.info("파일 업로드 완료 - refId: {}, refType: {}, 파일 수: {}", refId, refType, savedPaths.size());
 
-        } catch (IllegalArgumentException e) {
-            log.error("잘못된 파라미터: {}", e.getMessage());
-            return ResponseEntity.badRequest().build();
-        } catch (Exception e) {
-            log.error("파일 업로드 실패: {}", e.getMessage(), e);
-            return ResponseEntity.internalServerError().build();
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Files uploaded", savedPaths));
     }
 
     /**
@@ -205,22 +205,16 @@ public class FileController {
     }
 
     /**
-     * 파일 삭제 API
+     * 파일 삭제 API — 업로드한 본인 또는 글 작성자만 가능 (아니면 403)
      * @param fileId 삭제할 파일 ID
      * @return 성공 시 삭제 완료 메시지
      */
     @DeleteMapping("/api/files/{fileId}")
-    public ResponseEntity<ApiResponse<Void>> deleteFile(@PathVariable Long fileId) {
-        try {
-            log.info("파일 삭제 요청: fileId={}", fileId);
-            fileService.deleteFile(fileId);
-            return ResponseEntity.ok(ApiResponse.success("File deleted"));
-        } catch (IllegalArgumentException e) {
-            log.error("파일 삭제 실패: {}", e.getMessage());
-            return ResponseEntity.notFound().build();
-        } catch (Exception e) {
-            log.error("파일 삭제 에러: {}", e.getMessage(), e);
-            return ResponseEntity.internalServerError().build();
-        }
+    public ResponseEntity<ApiResponse<Void>> deleteFile(
+        @PathVariable Long fileId,
+        @AuthenticationPrincipal CustomUserAccount userAccount) {
+        log.info("파일 삭제 요청: fileId={}", fileId);
+        fileService.deleteFile(fileId, userAccount.getUsername());
+        return ResponseEntity.ok(ApiResponse.success("File deleted"));
     }
 }

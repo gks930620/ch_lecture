@@ -39,6 +39,9 @@ public class FileEntity {
     @Enumerated(EnumType.STRING)
     private Usage fileUsage;
 
+    // 업로드한 사용자 — 삭제 권한 확인에 사용 (이 컬럼이 생기기 전 데이터는 null)
+    private String uploaderUsername;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

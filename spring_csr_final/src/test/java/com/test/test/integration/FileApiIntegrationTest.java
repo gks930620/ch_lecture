@@ -33,6 +33,7 @@ class FileApiIntegrationTest extends ApiIntegrationTestSupport {
     @Test
     void files_upload_detail_content_delete_work() throws Exception {
         Tokens tokens = loginDefaultUser();
+        String refId = String.valueOf(createCommunity(tokens));
         String originalFilename = "integration-" + UUID.randomUUID().toString().substring(0, 8) + ".txt";
 
         MockMultipartFile multipartFile = new MockMultipartFile(
@@ -44,7 +45,7 @@ class FileApiIntegrationTest extends ApiIntegrationTestSupport {
 
         mockMvc.perform(multipart("/api/files")
                         .file(multipartFile)
-                        .param("refId", "1")
+                        .param("refId", refId)
                         .param("refType", "COMMUNITY")
                         .param("usage", "ATTACHMENT")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tokens.accessToken())))
@@ -53,7 +54,7 @@ class FileApiIntegrationTest extends ApiIntegrationTestSupport {
                 .andExpect(jsonPath("$.data").isArray());
 
         MvcResult detailResult = mockMvc.perform(get("/api/files")
-                        .param("refId", "1")
+                        .param("refId", refId)
                         .param("refType", "COMMUNITY")
                         .param("usage", "ATTACHMENT"))
                 .andExpect(status().isOk())

@@ -41,15 +41,20 @@ public abstract class ApiIntegrationTestSupport {
     }
 
     protected Tokens loginDefaultUser() throws Exception {
+        return login("gks930620");
+    }
+
+    /** 시드 계정으로 로그인 (gks930620, user4 ~ user12 의 비밀번호는 모두 1234) */
+    protected Tokens login(String username) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "username": "gks930620",
+                                  "username": "%s",
                                   "password": "1234"
                                 }
-                                """))
+                                """.formatted(username)))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -59,6 +64,17 @@ public abstract class ApiIntegrationTestSupport {
 
     protected String bearer(String accessToken) {
         return "Bearer " + accessToken;
+    }
+
+    /** 파일을 붙일 본인 글을 하나 만든다 (파일은 본인 글에만 붙일 수 있다) */
+    protected Long createCommunity(Tokens tokens) throws Exception {
+        String body = mockMvc.perform(post("/api/communities")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokens.accessToken()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"file-test\",\"content\":\"파일 테스트용 본문입니다.\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(body).path("data").asLong();
     }
 
     @AfterEach

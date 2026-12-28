@@ -83,10 +83,12 @@ public class JwtUtil {
     }
 
 
-    // JWT 검증 후 username 추출 (WebSocket 인터셉터 등에서 사용)
+    // Access Token 검증 후 username 추출 (WebSocket 인터셉터 등에서 사용)
+    // refresh 토큰은 재발급 전용이므로, 서명이 유효해도 여기서는 받아주지 않는다.
     public String validateAndExtractUsername(String token) {
         try {
             if (!validateToken(token)) return null;
+            if (!"access".equals(getTokenType(token))) return null;
             return extractUsername(token);
         } catch (Exception e) {
             return null;

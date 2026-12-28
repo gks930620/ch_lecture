@@ -246,7 +246,7 @@ h<!DOCTYPE html>
                     <p>클릭하여 파일을 첨부하세요</p>
                     <p style="font-size: 12px; margin-top: 8px;">모든 파일 형식 가능 (이미지, PDF, 문서 등)</p>
                 </div>
-                <input type="file" id="fileInput" class="file-input" multiple onchange="handleFileSelect(event)">
+                <input type="file" id="fileInput" class="file-input" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.zip" onchange="handleFileSelect(event)">
                 <div class="uploaded-files" id="uploadedFiles"></div>
             </div>
 
@@ -520,7 +520,8 @@ h<!DOCTYPE html>
                     });
 
                     if (!fileResponse.ok) {
-                        console.warn('⚠️ 파일 업로드 실패 (게시글은 등록됨)');
+                        const errorData = await fileResponse.json().catch(() => ({}));
+                        alert('게시글은 등록됐지만 첨부파일은 올리지 못했습니다.\n' + (errorData.message || ''));
                     } else {
                         console.log('✅ 첨부파일 업로드 성공!');
                     }

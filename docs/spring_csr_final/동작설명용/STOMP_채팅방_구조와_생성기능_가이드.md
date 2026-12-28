@@ -16,6 +16,7 @@ title: STOMP_채팅방_구조와_생성기능_가이드
 - 브라우저 클라이언트:
   - 전송: `/pub/room/{roomId}`
   - 구독: `/sub/room/{roomId}`
+- 위 두 주소가 아닌 곳으로 보내거나 구독하면 `JwtChannelInterceptor`가 막습니다. (`/sub/...`로 직접 보내면 서버의 발신자 지정을 건너뛸 수 있기 때문)
 
 ## 2) 채팅방 데이터가 DB인지
 
