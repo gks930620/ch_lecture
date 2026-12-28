@@ -118,6 +118,51 @@ public class BankAccountDemo {
 
 ---
 
+### B-5. 패키지로 나누고 import하기
+
+폴더 구조:
+
+```
+src/
+├── bank/BankAccount.java
+└── app/Main.java
+```
+
+```java
+// src/bank/BankAccount.java
+package bank;
+
+public class BankAccount {
+    private long balance;
+
+    public void deposit(long amount) {
+        if (amount <= 0) throw new IllegalArgumentException("금액은 양수여야 합니다");
+        balance += amount;
+    }
+
+    public long getBalance() { return balance; }
+}
+```
+
+```java
+// src/app/Main.java
+package app;
+
+import bank.BankAccount;
+
+public class Main {
+    public static void main(String[] args) {
+        BankAccount account = new BankAccount();
+        account.deposit(1000);
+        System.out.println(account.getBalance());   // 1000
+    }
+}
+```
+
+**핵심 포인트**: `BankAccount`에서 `public`을 빼면 같은 패키지(`bank`) 안에서만 쓸 수 있는 클래스가 되어, `Main`의 `import bank.BankAccount;`에서 컴파일 오류(`BankAccount is not public in bank; cannot be accessed from outside package`)가 난다. 패키지는 단순한 폴더가 아니라 **공개 범위를 나누는 경계**이기도 하다.
+
+---
+
 ## C. 생성자/this/static
 
 ### C-1 ~ C-3. 생성자 오버로딩 + `this(...)` 체이닝 + static 카운트

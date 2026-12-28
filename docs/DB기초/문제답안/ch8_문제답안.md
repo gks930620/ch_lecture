@@ -115,3 +115,44 @@ SELECT PRODUCT_ID FROM ORDERS;
 ```
 
 MINUS / INTERSECT 는 자동으로 중복을 제거해 주므로 ORDERS 에 같은 상품 주문이 여러 건 있어도 상품번호는 한 번씩만 나온다.
+
+## 8. WITH 로 평균보다 많이 팔린 상품
+
+```sql
+WITH SALES AS (
+    SELECT P.PRODUCT_NAME, SUM(P.PRICE * O.QUANTITY) AS 매출
+    FROM   ORDERS O
+    JOIN   PRODUCT P ON O.PRODUCT_ID = P.PRODUCT_ID
+    GROUP BY P.PRODUCT_NAME
+)
+SELECT PRODUCT_NAME, 매출
+FROM   SALES
+WHERE  매출 > (SELECT AVG(매출) FROM SALES);
+-- 결과: 노트북 6000000   (평균 1984000)
+```
+
+`SALES` 를 FROM 과 WHERE 에서 **두 번** 썼다. 인라인 뷰로 풀면 똑같은 집계 쿼리를 두 번 적어야 하는데, WITH 는 한 번만 적고 이름으로 다시 쓴다.
+다른 상품의 매출은 책상 1350000, 모니터 1050000, 의자 880000, 키보드 640000 이다. 마우스는 주문이 없어 SALES 에 나오지 않는다(내부 조인).
+
+## 9. MERGE 로 부서 정보 반영
+
+```sql
+MERGE INTO DEPT D
+USING (
+    SELECT 40 AS DEPT_ID, '마케팅팀' AS DEPT_NAME, '부산' AS LOC FROM DUAL
+    UNION ALL
+    SELECT 50, '연구팀', '대전' FROM DUAL
+) N
+ON (D.DEPT_ID = N.DEPT_ID)
+WHEN MATCHED THEN
+    UPDATE SET D.LOC = N.LOC
+WHEN NOT MATCHED THEN
+    INSERT (DEPT_ID, DEPT_NAME, LOC)
+    VALUES (N.DEPT_ID, N.DEPT_NAME, N.LOC);
+
+SELECT * FROM DEPT ORDER BY DEPT_ID;
+-- 40 마케팅팀 부산  (서울 → 부산)
+-- 50 연구팀   대전  (추가)
+
+ROLLBACK;
+```

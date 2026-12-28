@@ -12,7 +12,9 @@ description: 단일행/다중행 서브쿼리, IN/EXISTS, 인라인뷰, UNION/UN
 - 단일행 / 다중행 서브쿼리를 구분해서 쓸 수 있다.
 - IN, EXISTS 를 서브쿼리와 함께 쓸 수 있다.
 - FROM 절 서브쿼리(인라인 뷰)를 쓸 수 있다.
+- WITH 로 서브쿼리에 이름을 붙여 읽기 쉽게 쓸 수 있다.
 - UNION / UNION ALL / INTERSECT / MINUS 를 쓸 수 있다.
+- MERGE 로 "있으면 수정, 없으면 추가"를 한 문장으로 처리할 수 있다.
 
 ---
 
@@ -145,6 +147,53 @@ FROM   EMP E;
 
 SELECT 절 안의 서브쿼리는 행마다 **값 하나**를 돌려줘야 한다. 조인으로도 같은 결과를 만들 수 있으며, 보통 조인이 우선이다.
 
+### 5.2 WITH — 서브쿼리에 이름 붙이기
+
+인라인 뷰가 길어지면 안쪽부터 바깥으로 거꾸로 읽어야 해서 알아보기 어렵다. `WITH` 를 쓰면 서브쿼리를 **앞으로 꺼내 이름을 붙이고**, 위에서 아래로 읽을 수 있다.
+
+위 5번의 쿼리를 바꾸면 이렇다. 결과는 같다.
+
+```sql
+WITH DEPT_AVG AS (
+    SELECT DEPT_ID, ROUND(AVG(SALARY)) AS 평균월급
+    FROM   EMP
+    GROUP BY DEPT_ID
+)
+SELECT D.DEPT_NAME, A.평균월급
+FROM   DEPT_AVG A
+JOIN   DEPT D ON A.DEPT_ID = D.DEPT_ID
+WHERE  A.평균월급 >= 4500;
+```
+
+쉼표로 여러 개를 만들 수도 있다.
+
+```sql
+-- 평균 월급이 회사 전체 평균보다 높은 부서
+WITH DEPT_AVG AS (
+    SELECT DEPT_ID, ROUND(AVG(SALARY)) AS 평균월급
+    FROM   EMP
+    GROUP BY DEPT_ID
+),
+TOTAL_AVG AS (
+    SELECT ROUND(AVG(SALARY)) AS 전체평균 FROM EMP
+)
+SELECT D.DEPT_NAME, A.평균월급, T.전체평균
+FROM   DEPT_AVG A
+JOIN   DEPT D ON A.DEPT_ID = D.DEPT_ID
+CROSS JOIN TOTAL_AVG T
+WHERE  A.평균월급 > T.전체평균
+ORDER BY A.평균월급 DESC;
+```
+
+| DEPT_NAME | 평균월급 | 전체평균 |
+|---|---|---|
+| 인사팀 | 5833 | 4675 |
+| 개발팀 | 4750 | 4675 |
+
+- `WITH` 로 만든 이름은 **그 문장 안에서만** 쓸 수 있다. 저장해 두고 여러 쿼리에서 쓰려면 뷰(ch10)를 만든다.
+- 같은 이름을 한 문장에서 여러 번 쓸 수 있다. 인라인 뷰라면 똑같은 서브쿼리를 두 번 적어야 한다.
+- `WITH ... AS` 뒤에 세미콜론을 찍으면 안 된다. 마지막 SELECT 까지가 한 문장이다.
+
 ---
 
 ## 6. 집합 연산자 — UNION, INTERSECT, MINUS
@@ -198,12 +247,50 @@ SELECT MGR_ID FROM EMP;
 
 ---
 
+## 7. MERGE — 있으면 고치고, 없으면 넣기
+
+거래처에서 상품 목록을 받았다. **이미 있는 상품은 가격만 고치고, 새 상품은 추가**해야 한다.
+상품마다 "있나?" 조회하고 UPDATE 나 INSERT 를 고르는 대신, `MERGE` 한 문장으로 끝낼 수 있다.
+
+```sql
+MERGE INTO PRODUCT P                               -- 바꿀 테이블
+USING (                                            -- 새로 들어온 데이터
+    SELECT 2006 AS PRODUCT_ID, '마우스' AS PRODUCT_NAME, '전자' AS CATEGORY, 25000 AS PRICE FROM DUAL
+    UNION ALL
+    SELECT 2007, '스피커', '전자', 90000 FROM DUAL
+) N
+ON (P.PRODUCT_ID = N.PRODUCT_ID)                   -- 무엇이 같으면 "이미 있다"로 볼 것인가
+WHEN MATCHED THEN                                  -- 있으면
+    UPDATE SET P.PRICE = N.PRICE
+WHEN NOT MATCHED THEN                              -- 없으면
+    INSERT (PRODUCT_ID, PRODUCT_NAME, CATEGORY, PRICE)
+    VALUES (N.PRODUCT_ID, N.PRODUCT_NAME, N.CATEGORY, N.PRICE);
+```
+
+| PRODUCT_ID | PRODUCT_NAME | PRICE | 무슨 일이 있었나 |
+|---|---|---|---|
+| 2006 | 마우스 | 25000 | 이미 있어서 30000 → 25000 으로 수정 |
+| 2007 | 스피커 | 90000 | 없어서 새로 추가 |
+
+확인했으면 `ROLLBACK;` 으로 되돌리자. MERGE 도 DML 이라 COMMIT 전에는 취소할 수 있다.
+
+- `USING` 에는 테이블, 뷰, 서브쿼리 모두 올 수 있다. 실무에서는 업로드한 엑셀 내용을 임시 테이블에 넣고 그 테이블을 쓰는 경우가 많다.
+- `ON` 에 쓴 컬럼은 UPDATE 로 바꿀 수 없다. (`ORA-38104`)
+- 새 데이터에 같은 번호가 두 번 있으면 오류가 난다. 이미 있는 행이면 어느 값으로 고칠지 정할 수 없고(`ORA-30926`), 없는 행이면 같은 번호를 두 번 넣게 되어 기본키 중복이다(`ORA-00001`).
+
+> 다른 DB 에서는 문법이 다르다. MySQL/MariaDB 는 `INSERT ... ON DUPLICATE KEY UPDATE`, PostgreSQL 은 `INSERT ... ON CONFLICT` 를 주로 쓴다.
+> 이런 동작을 합쳐서 "업서트(UPSERT = UPDATE + INSERT)"라고 부른다.
+
+---
+
 ## 정리
 
 - 서브쿼리 = 괄호 친 안쪽 쿼리 결과를 바깥 쿼리가 이용. 값 하나면 `=`/`>` 비교, 여러 행이면 `IN`.
 - `NOT IN` 은 서브쿼리에 NULL 이 있으면 0건이 되는 함정이 있다 → `NOT EXISTS` 가 안전.
 - FROM 절 서브쿼리(인라인 뷰)는 집계 결과를 임시 테이블처럼 다시 가공할 때 쓴다.
+- `WITH 이름 AS (...)` 는 서브쿼리를 앞으로 꺼내 이름을 붙인 것. 길고 복잡한 쿼리를 위에서 아래로 읽게 해 준다.
 - 집합 연산자는 결과를 세로로: `UNION`(중복 제거) / `UNION ALL`(그대로, 빠름) / `INTERSECT` / `MINUS`.
+- `MERGE` = 기준(ON)에 맞는 행이 있으면 UPDATE, 없으면 INSERT.
 
 ---
 
@@ -221,5 +308,9 @@ SELECT MGR_ID FROM EMP;
 7. 집합 연산자로 다음 둘을 구하시오. (기준: PRODUCT 전체 상품번호)
    - 주문된 적이 **없는** 상품번호 (MINUS 사용)
    - 주문된 적이 **있는** 상품번호 (INTERSECT 사용)
+8. `WITH` 를 사용해 상품별 총 매출(가격 × 수량)을 구하고, 총 매출이 **상품별 매출의 평균보다 큰** 상품의 이름과 매출을 조회하시오.
+9. `MERGE` 로 다음 부서 정보를 DEPT 에 반영하시오. 결과를 확인한 뒤 ROLLBACK 하시오.
+   - 40번 마케팅팀: 지역이 '부산' 으로 이전
+   - 50번 연구팀: '대전' 에 신설
 
 → [답안 보기](문제답안/ch8_문제답안.md)

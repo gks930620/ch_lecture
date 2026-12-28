@@ -15,6 +15,7 @@ description: 클래스와 객체, 필드/메소드/생성자, 캡슐화, equals/
 - 클래스/객체/인스턴스의 차이를 정확히 설명할 수 있다.
 - 필드/생성자/메소드/접근제어의 역할을 설계 관점으로 이해할 수 있다.
 - 캡슐화, static 멤버, 객체 책임 분리를 코드에 적용할 수 있다.
+- 클래스를 패키지로 나누고, 다른 패키지의 클래스를 `import`해서 쓸 수 있다.
 
 ---
 
@@ -81,6 +82,59 @@ public void deposit(long amount) {
     this.balance += amount;
 }
 ```
+
+### 3.4 패키지와 import
+
+클래스가 많아지면 폴더로 나누듯 **패키지**로 묶는다. 패키지는 두 가지 일을 한다.
+
+1. **정리**: 관련 있는 클래스끼리 모은다. (Spring 프로젝트의 `controller`, `service`, `repository`가 전부 패키지다)
+2. **이름 구분**: 패키지가 다르면 클래스 이름이 같아도 된다. 클래스의 진짜 이름은 `패키지.클래스`이기 때문이다.
+
+```java
+package p5.basic;          // 파일의 맨 첫 줄. 폴더 위치(src/p5/basic)와 같아야 한다
+
+public class Calculator {
+    public int sum(int a, int b) { return a + b; }
+}
+```
+
+다른 패키지의 클래스는 `import`해서 쓴다.
+
+```java
+package p5;
+
+import p5.basic.Calculator;          // 이제 Calculator 라고만 써도 된다
+import java.time.LocalDate;          // 자바가 제공하는 클래스도 마찬가지
+
+public class Main {
+    public static void main(String[] args) {
+        Calculator cal = new Calculator();
+        System.out.println(cal.sum(2, 3));   // 5
+
+        // 이름이 같은 클래스를 함께 쓸 때는 하나만 import하고, 나머지는 전체 이름으로 쓴다
+        p5.engineer.Calculator eng = new p5.engineer.Calculator();
+        System.out.println(eng.pow(2, 3));   // 8
+    }
+}
+```
+
+알아 둘 규칙:
+
+- 순서는 `package` → `import` → `class`다.
+- **같은 패키지**의 클래스와 `java.lang` 패키지(`String`, `System`, `Math` 등)는 import 없이 쓴다.
+- 다른 패키지에서 쓰려면 클래스가 `public`이어야 한다. (바로 다음 4절의 접근 제어)
+- `import p5.*;`는 `p5`에 있는 클래스만 가져온다. **하위 패키지 `p5.basic`은 포함되지 않는다.**
+- 패키지 이름은 소문자로 쓰고, 실무에서는 겹치지 않도록 회사 도메인을 뒤집어 시작한다. 예: `com.example.shop`
+- `import`는 "짧은 이름으로 부르겠다"는 선언일 뿐이라, 많이 써도 프로그램이 느려지거나 커지지 않는다.
+
+> **import를 잘못 고르는 실수가 흔하다.** IntelliJ가 자동으로 제안할 때 이름만 보고 고르면 안 된다.
+> `Date`는 `java.util.Date`와 `java.sql.Date`가 있고, `List`도 컬렉션인 `java.util.List`와 화면 부품인 `java.awt.List`가 있다.
+> "분명히 맞게 썼는데 메소드가 없다"고 나오면 **import 줄부터** 확인하자.
+
+> `package` 줄이 없는 클래스는 "이름 없는 패키지(default package)"에 들어간다. 이 클래스는 **다른 패키지에서 import할 수 없다.**
+> 이 강의의 짧은 예제들은 편의상 그렇게 두었지만, 실제 프로젝트에서는 항상 패키지를 만든다.
+
+> 실습 소스: `src/p5` — `P5패키지와import`(전체 이름으로 구분하기), `P5import예제`(import, static import)
 
 ---
 
@@ -281,6 +335,7 @@ Repository/Service 같은 용어는 지금 다 이해할 필요 없다. "한 클
 
 - 객체지향 기초는 문법보다 "책임 있는 모델링"이 핵심이다.
 - 필드 은닉, 생성자 검증, 명확한 메소드 책임이 좋은 객체를 만든다.
+- 클래스의 진짜 이름은 `패키지.클래스`이고, `import`는 짧은 이름으로 부르겠다는 선언이다.
 - 이 기반이 있어야 상속, 인터페이스, 예외 설계를 제대로 이해할 수 있다.
 
 ---
@@ -309,6 +364,7 @@ Repository/Service 같은 용어는 지금 다 이해할 필요 없다. "한 클
 2. `deposit`, `withdraw` 메소드에 유효성 검증을 추가하시오.
 3. 잔액 부족, 음수 금액 입력 시 예외를 던지도록 구현하시오.
 4. 외부에서 필드 직접 수정이 불가능함을 코드로 확인하시오.
+5. `BankAccount`를 `bank` 패키지로 옮기고, `app` 패키지의 `Main`에서 `import`해 사용하시오. `BankAccount`에서 `public`을 빼면 어떤 일이 생기는지도 확인하시오.
 
 ---
 

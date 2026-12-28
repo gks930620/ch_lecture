@@ -119,6 +119,31 @@ public class A4 {
 
 ---
 
+### A-5. 가변 인자로 최댓값 구하기
+
+```java
+public class A5 {
+    static int max(int first, int... rest) {
+        int result = first;
+        for (int n : rest) {
+            if (n > result) result = n;
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(max(7));              // 7
+        System.out.println(max(3, 9, 5));        // 9
+        System.out.println(max(-5, -2, -8));     // -2
+        // max();                                // 컴파일 오류: 최소 1개가 필요하다
+    }
+}
+```
+
+**핵심 포인트**: `max(int... numbers)`로 만들면 `max()`도 컴파일되어 "값이 없을 때 최댓값은?"을 실행 중에 고민해야 한다. 첫 값을 따로 받으면 잘못된 호출을 컴파일러가 막아 준다. 최댓값의 초깃값을 `0`이 아니라 `first`로 두는 것도 중요하다. `0`으로 두면 모두 음수일 때 틀린다.
+
+---
+
 ## B. 스코프/호출 스택
 
 ### B-1. 지역 변수와 필드 이름이 같을 때 `this`로 구분
