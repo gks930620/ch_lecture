@@ -177,7 +177,6 @@ http.oauth2Login(oauth2 -> oauth2
 
 ![로그인과정 상세](spring_csr_jwt_oauth2_images/jwt설명2/img_2.png)
 
-![successHandler JWT 발급](spring_csr_jwt_oauth2_images/jwt설명1/img_6.png)
 
 이후 **OAuth2LoginSuccessHandler**에 의해 **Access Token + Refresh Token 발급**.
 
@@ -648,7 +647,6 @@ authorizationURL로 요청하면 카카오 로그인 화면이 나온다.
 ### 8-3. 로그인 → redirect-uri → JWT 발급
 
 ![redirect-uri 요청](spring_csr_jwt_oauth2_images/jwt설명2/img_5.png)
-![서버 로그 (인가코드 포함)](spring_csr_jwt_oauth2_images/jwt설명2/img_6.png)
 
 브라우저는 로그인 후 자동으로 redirect-uri(`/login/oauth2/code/kakao?code=...`)로 요청한다.  
 **이 요청을 받는 순간** 서버에서는 카카오 인증서버 + 리소스서버 요청 → DB 저장 → JWT 발급까지 전부 처리한다.
