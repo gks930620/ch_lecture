@@ -11,10 +11,12 @@
 --------------------------------------------------------------------------------
 
 -- 기존 테이블 삭제 (자식 테이블부터 삭제해야 FK 오류가 안 난다)
-DROP TABLE ORDERS;
-DROP TABLE PRODUCT;
-DROP TABLE EMP;
-DROP TABLE DEPT;
+-- CASCADE CONSTRAINTS: ch9에서 만든 BOARD, ORDER_ITEM 처럼 이 테이블들을 참조하는 FK가 남아 있어도
+--                      그 FK를 함께 지우고 삭제한다. (참조하던 테이블 자체는 남는다)
+DROP TABLE ORDERS CASCADE CONSTRAINTS;
+DROP TABLE PRODUCT CASCADE CONSTRAINTS;
+DROP TABLE EMP CASCADE CONSTRAINTS;
+DROP TABLE DEPT CASCADE CONSTRAINTS;
 
 --------------------------------------------------------------------------------
 -- 1. DEPT (부서)

@@ -207,4 +207,7 @@ CONSTRAINT_TYPE: `P`=기본키, `R`=외래키(Referential), `U`=UNIQUE, `C`=CHEC
 4. EMP 테이블에 걸려 있는 제약조건의 이름과 종류를 조회하는 SQL 을 작성하고 실행 결과를 확인하시오.
 5. (생각해보기) 회원 테이블의 이메일 컬럼에 UNIQUE 를 걸었다. 이메일이 NULL 인 회원이 2명 있어도 위반이 아닌 이유는?
 
+> **실습 뒤 정리**: 이 장에서 만든 `ORDER_ITEM` 은 다 쓰면 `DROP TABLE ORDER_ITEM;` 으로 지운다. `BOARD` 는 ch10 예제에서 다시 쓰므로 ch10 까지 마친 뒤 `DROP TABLE BOARD;` 로 지운다.  
+> 데이터를 초기화하려면 실습테이블.sql 을 다시 실행한다. (두 테이블이 남아 있어도 `CASCADE CONSTRAINTS` 덕분에 실행된다)
+
 → [답안 보기](문제답안/ch9_문제답안.md)
