@@ -108,7 +108,7 @@ https://my-app.com     →→→     https://api.my-app.com
 
 > 그래서 **CORS는 서버를 지키는 보안장치가 아니다.** 서버를 지키는 건 인증(JWT/세션)과 CSRF 방어다.
 > 자세한 비교표(설정별 · Simple/Preflight별 컨트롤러 실행 여부)는
-> [⑤ Spring 기본 — `공공데이터API, CORS 정리.md`](../../spring_ssr/공공데이터API,%20CORS%20정리.md)의
+> [⑤ Spring 기본 — `공공데이터API_CORS_정리.md`](../../spring_ssr/공공데이터API_CORS_정리.md)의
 > "Spring 설정별 CORS 동작 비교" 절에 있다.
 
 ### 🎯 누가 뭘 하나?

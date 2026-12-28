@@ -86,7 +86,7 @@ public class SecurityConfig {
 필터 순서 자체는 Spring Security가 정해 놓은 것이고, 우리가 쓴 `formLogin` / `logout` / `authorizeHttpRequests` 는 "그 자리에 어떤 설정으로 들어갈지"를 정할 뿐이다.
 
 > **CSRF가 무엇이고 왜 필요한지**는 spring_ssr 강의의
-> [공공데이터API, CORS 정리.md](../spring_ssr/공공데이터API,%20CORS%20정리.md#csrf) 문서에 정리되어 있습니다.
+> [공공데이터API_CORS_정리.md](../spring_ssr/공공데이터API_CORS_정리.md#csrf) 문서에 정리되어 있습니다.
 > (학습 편의를 위해 여기서는 `disable()` 해 두었지만, 실제 서비스에서는 켜 두는 것이 기본입니다.)
 
 > ⚠️ **`anyRequest().permitAll()`에 대한 참고 (중요)**

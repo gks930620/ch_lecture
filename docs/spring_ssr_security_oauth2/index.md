@@ -9,7 +9,7 @@ title: spring_ssr_security_oauth2
 
 ## 문서 목록
 
-- [`security oauth2 설명.md`](<security oauth2 설명.md>)
+- [`security_oauth2_설명.md`](security_oauth2_설명.md)
 - [`프로젝트_구조_정리.md`](프로젝트_구조_정리.md)
 
 ## 실행 전제 (로컬에서 따라 하려면)

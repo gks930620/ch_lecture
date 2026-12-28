@@ -274,7 +274,7 @@ public class RefreshEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     private UserEntity userEntity;
 
-    @Column(unique = true)
+    @Column(unique = true, length = 512)  // 기본값 255로는 아이디나 키가 길 때 토큰이 잘릴 수 있다
     private String token;
 }
 ```
@@ -490,6 +490,7 @@ public class JwtUtil {
     public String createRefreshToken(String username) {
         return Jwts.builder()
             .subject(username)
+            .id(UUID.randomUUID().toString())   // jti: 토큰 고유번호
             .claim("token_type", "refresh")
             .issuedAt(new Date())
             .expiration(new Date(System.currentTimeMillis() + expirationRefresh))
@@ -541,6 +542,14 @@ public class JwtUtil {
 }
 // jjwt 버전에 따라 구현방식이 다르다. 현재는 0.12.3 버전.
 ```
+
+> **refresh 토큰에 `jti`(고유번호)를 넣는 이유**
+>
+> JWT의 발급 시각(`iat`)과 만료 시각(`exp`)은 **초 단위**다. 아이디와 시각만 넣으면, 같은 초에 만든 토큰은 글자 하나까지 똑같다.
+> 로그인 버튼을 두 번 누르거나 두 기기에서 동시에 로그인하면 같은 토큰을 두 번 저장하게 되고,
+> `token` 컬럼의 `unique` 제약에 걸려 **500 에러**가 난다. 매번 다른 `jti`를 넣으면 토큰도 매번 달라진다.
+>
+> access 토큰은 DB에 저장하지 않으므로 똑같아도 문제가 없다.
 
 ---
 

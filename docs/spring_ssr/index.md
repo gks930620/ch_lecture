@@ -12,7 +12,7 @@ title: spring_ssr
 > - MariaDB가 `localhost:3406` 에 떠 있어야 함 (계정/비밀번호/DB명: `test`)
 > - 프로젝트 루트의 `.env.example` 을 복사해 `.env` 작성 (공공데이터 API 키 — 비워 둬도 서버는 기동됨)
 >
-> 자세한 방법은 [`공공데이터API, CORS 정리.md`](공공데이터API,%20CORS%20정리.md)의 "실행 전제" 절 참고.
+> 자세한 방법은 [`공공데이터API_CORS_정리.md`](공공데이터API_CORS_정리.md)의 "실행 전제" 절 참고.
 
 ## 문서 목록
 
@@ -33,4 +33,4 @@ title: spring_ssr
 - [`파일테이블설계_정리.md`](파일테이블설계_정리.md)
 - [`프로젝트_구조_정리.md`](프로젝트_구조_정리.md)
 - [`협업.md`](협업.md)
-- [`공공데이터API, CORS 정리.md`](공공데이터API,%20CORS%20정리.md)
+- [`공공데이터API_CORS_정리.md`](공공데이터API_CORS_정리.md)
