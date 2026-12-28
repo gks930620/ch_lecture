@@ -20,9 +20,12 @@ function isLoggedIn() {
 // ===== 인증이 필요한 API 호출 =====
 // Access Token을 헤더에 붙이고, 만료(TOKEN_EXPIRED)면 Refresh로 재발급 후 1번 재시도한다.
 // (JWT Access/Refresh 강의의 핵심 흐름을 함수 하나로 정리한 것)
+// options.headers에는 객체 대신 "객체를 돌려주는 함수"도 넣을 수 있다 — 보낼 때마다 다시 계산되므로
+// 재발급 뒤 재시도할 때도 최신 값이 실린다 (로그아웃의 RefreshToken 헤더 참고)
 async function apiFetch(url, options = {}) {
   const doFetch = () => {
-    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    const extra = typeof options.headers === "function" ? options.headers() : options.headers;
+    const headers = { "Content-Type": "application/json", ...(extra || {}) };
     const token = localStorage.getItem("accessToken");
     if (token) {
       headers["Authorization"] = "Bearer " + token;
@@ -102,11 +105,11 @@ function renderNav(el) {
       <a href="#" id="navLogout">로그아웃</a>`;
     el.querySelector("#navLogout").addEventListener("click", async (e) => {
       e.preventDefault();
-      const refreshToken = localStorage.getItem("refreshToken");
-      if (refreshToken) {
+      if (localStorage.getItem("refreshToken")) {
         await apiFetch("/api/logout", {
           method: "POST",
-          headers: { "RefreshToken": refreshToken },
+          // 함수로 넘긴다: 도중에 재발급되면 옛 토큰이 아니라 새 Refresh Token을 폐기해야 하기 때문
+          headers: () => ({ "RefreshToken": localStorage.getItem("refreshToken") }),
         }).catch(() => {});
       }
       clearTokens();

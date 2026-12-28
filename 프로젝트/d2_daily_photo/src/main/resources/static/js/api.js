@@ -27,9 +27,12 @@ function requireLogin() {
 // 1) Access Token을 Authorization 헤더에 붙여 요청
 // 2) 401(Access 만료)이면 → Refresh Token으로 재발급 시도 → 성공하면 원래 요청 1회 재시도
 // 3) 재발급도 실패(Refresh 만료·폐기)하면 → 토큰 지우고 로그인 페이지로
+// options.headers에는 객체 대신 "객체를 돌려주는 함수"도 넣을 수 있다 — 보낼 때마다 다시 계산되므로
+// 재발급 뒤 재시도할 때도 최신 값이 실린다 (로그아웃의 RefreshToken 헤더 참고)
 async function apiFetch(url, options = {}) {
     const doFetch = () => {
-        const headers = { ...(options.headers || {}) };
+        const extra = typeof options.headers === 'function' ? options.headers() : options.headers;
+        const headers = { ...(extra || {}) };
         headers['Authorization'] = 'Bearer ' + getAccessToken();
         // 주의: FormData(파일 업로드)일 때 Content-Type을 직접 지정하면 안 된다.
         // 브라우저가 boundary를 포함해 자동으로 넣어야 하기 때문.
@@ -128,7 +131,8 @@ async function initTopbar() {
             try {
                 await apiFetch('/api/logout', {
                     method: 'POST',
-                    headers: { 'RefreshToken': getRefreshToken() }
+                    // 함수로 넘긴다: 도중에 재발급되면 옛 토큰이 아니라 새 Refresh Token을 폐기해야 하기 때문
+                    headers: () => ({ 'RefreshToken': getRefreshToken() })
                 });
             } catch (e) { /* 무시 */ }
             clearTokens();

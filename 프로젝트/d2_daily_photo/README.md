@@ -65,7 +65,8 @@ gradlew.bat bootRun        # Windows
   사진 10개의 좋아요 수·내 좋아요 여부·댓글 수를 카드마다 조회하면 30번 쿼리가 나가지만,
   여기서는 `IN + GROUP BY` 로 묶어 **페이지 크기와 무관하게 쿼리 4번 고정**입니다. 콘솔 SQL 로그로 직접 세어 보세요.
 - **하루 1장 규칙** — `PhotoService.upload()`: "오늘 0시 ~ 내일 0시" 범위로 exists 조회.
-- **좋아요 토글의 멱등 처리** — `PhotoService.toggleLike()` + `(user_id, photo_id)` 유니크 제약.
+- **좋아요 중복 방지** — `PhotoService.toggleLike()` + `(user_id, photo_id)` 유니크 제약으로 1인 1회를 보장합니다.
+  토글 자체는 멱등이 아닙니다(두 번 보내면 취소됨). 멱등하게 만들려면 등록(PUT)/취소(DELETE)로 API를 나누면 됩니다.
 - **JWT Access/Refresh 재발급** — `spring_csr_jwt_access_refresh` 강의 그대로 (Rotation 포함).
   프론트 쪽 짝은 `static/js/api.js` 의 `apiFetch()` — 401이면 재발급 후 딱 한 번 재시도. 여러 요청이 동시에 만료를 만나도 `reissueOnce()`가 재발급을 한 번만 실행한다.
 - **무한 스크롤** — `static/index.html` 의 `IntersectionObserver` + `hasNext`.
@@ -73,10 +74,23 @@ gradlew.bat bootRun        # Windows
 
 ## 전환/확장하려면
 
-- **소셜 로그인 붙이기**: 이 구현에는 OAuth2 코드가 없고 `.env.example` 에 키 자리만 있습니다.
+- **소셜 로그인 붙이기 (선택 — 도전 과제)**: 이 구현에는 OAuth2 코드가 없고 `.env.example` 에 키 자리만 있습니다.
   `spring_csr_jwt_oauth2` / `spring_csr_final` 강의의 카카오 로그인 코드를 그대로 얹으면 됩니다
   (`build.gradle` 에 `spring-boot-starter-oauth2-client` 추가 + `application.yml` 에 registration 설정).
 - **데이터 유지 모드로 전환**: `application.yml` 에서 `ddl-auto: update`, `sql.init.mode: never` 로 바꾸면
   재시작해도 데이터가 유지됩니다 (H2 파일 모드라 파일은 이미 남아 있음).
-- **운영 DB(MariaDB 등) 전환**: `datasource` 만 교체하면 됩니다 (`spring_csr_final` 의 설정 참고).
+- **운영 DB(MariaDB) 전환**: 네 곳을 바꿉니다.
+  1. `build.gradle` — `runtimeOnly 'com.h2database:h2'` 를 `runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'` 로 교체
+  2. MariaDB에 데이터베이스 생성: `CREATE DATABASE daily_photo;`
+  3. `application.yml` — `datasource` 교체 (`h2.console` 블록은 지워도 됩니다)
+     ```yaml
+     datasource:
+       url: jdbc:mariadb://localhost:3306/daily_photo
+       driver-class-name: org.mariadb.jdbc.Driver
+       username: root
+       password: 비밀번호
+     ```
+  4. `data.sql` — H2 전용 문법을 MariaDB 문법으로 변경
+     - `DATEADD('DAY', -6, CURRENT_TIMESTAMP)` → `DATE_SUB(NOW(), INTERVAL 6 DAY)` (숫자는 각 줄에 맞게)
+     - `ALTER TABLE user_entity ALTER COLUMN id RESTART WITH 100;` → `ALTER TABLE user_entity AUTO_INCREMENT = 100;` (나머지 3개 테이블도 동일)
 - **배포(Docker/Railway)**: `spring_csr_final` 강의의 배포 문서를 참고하세요.

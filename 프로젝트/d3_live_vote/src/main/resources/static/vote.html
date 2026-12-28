@@ -124,6 +124,7 @@
       radio.type = "radio";
       radio.name = "option";
       radio.value = option.id;
+      radio.checked = option.id === selectedOptionId;  // 남의 투표로 다시 그려져도 내가 고른 표시를 유지
       radio.addEventListener("change", () => { selectedOptionId = option.id; });
       label.appendChild(radio);
       label.appendChild(document.createTextNode(option.text));  // textNode라 이스케이프 불필요
@@ -150,6 +151,14 @@
     });
   }
 
+  // 최신 집계로 교체하고 다시 그린다. 표는 늘기만 하고 마감은 되돌릴 수 없으므로,
+  // 그보다 이전 상태가 늦게 도착하면(REST 응답과 WebSocket 메시지의 순서가 뒤바뀐 경우) 버린다.
+  function applyVote(next) {
+    if (next.totalCount < vote.totalCount || (vote.closed && !next.closed)) return;
+    vote = next;
+    render();
+  }
+
   // ===== 투표하기 (비로그인 가능 — voterUuid로 1브라우저 1회) =====
   document.getElementById("voteBtn").addEventListener("click", async () => {
     const errorEl = document.getElementById("voteError");
@@ -174,13 +183,15 @@
       errorEl.textContent = await errorMessageOf(res);
       return;
     }
-    vote = await res.json();  // 응답 = 내 표가 반영된 최신 집계
     localStorage.setItem("voted_" + vote.id, "true");
-    render();
+    applyVote(await res.json());  // 응답 = 내 표가 반영된 최신 집계
+    render();                     // 더 최신 집계가 먼저 와 있었더라도 "참여함" 표시는 반영한다
     // 다른 사람들 화면은? → 서버가 /topic/vote/{id}로 브로드캐스트했으니 알아서 갱신된다
   });
 
   // ===== WebSocket(STOMP) 구독 — 채팅 강의와 같은 연결 방법 =====
+  let reconnectTimer = null;
+
   function connectWebSocket() {
     const socket = new SockJS("/ws-vote");   // http로 핸드셰이크 후 웹소켓 연결 (실패 시 폴백)
     const stompClient = Stomp.over(socket);
@@ -192,15 +203,25 @@
         document.getElementById("wsStatus").textContent = "실시간 연결됨";
         // 이 투표의 집계 채널 구독. 서버가 참여/마감 때마다 VoteResultDTO(JSON)를 보내준다.
         stompClient.subscribe("/topic/vote/" + vote.id, function (message) {
-          vote = JSON.parse(message.body);  // 최신 집계로 교체
-          render();                          // 상태만 바꾸고 다시 그린다
+          applyVote(JSON.parse(message.body));  // 상태만 바꾸고 다시 그린다
         });
+        // 연결이 끊겼던 동안(또는 첫 조회~구독 사이)의 변화는 메시지로 오지 않는다 → REST로 한 번 더 맞춘다
+        refreshVote();
       },
       function () {
         document.getElementById("wsStatus").textContent =
-          "실시간 연결 실패 — 새로고침하면 최신 결과를 볼 수 있습니다";
+          "실시간 연결이 끊겼습니다 — 다시 연결하는 중…";
+        clearTimeout(reconnectTimer);  // 에러 콜백이 연달아 와도 재연결은 한 번만
+        reconnectTimer = setTimeout(connectWebSocket, 3000);  // 3초 뒤 재연결
       }
     );
+  }
+
+  async function refreshVote() {
+    try {
+      const res = await fetch("/api/votes/" + encodeURIComponent(code));
+      if (res.ok) applyVote(await res.json());
+    } catch (e) { /* 네트워크가 다시 끊긴 경우 — 다음 재연결 때 다시 맞춘다 */ }
   }
 
   init();

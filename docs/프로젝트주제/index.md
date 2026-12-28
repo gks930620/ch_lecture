@@ -90,7 +90,7 @@ title: 구간별 미니 프로젝트 주제
 
 ## 구간 C — SSR 채팅(⑧)까지 마치고 (서버 렌더링 웹 서비스)
 
-조건: Spring Boot SSR + DB(JPA) + Spring Security(세션 로그인, 소셜 로그인 1개 이상) 사용. 수업에서 만든 프로젝트의 코드를 복사하지 말고 새 프로젝트에서 시작.
+조건: Spring Boot SSR + DB(JPA) + Spring Security(세션 로그인, 소셜 로그인 1개 이상 — C-3은 선택) 사용. 수업에서 만든 프로젝트의 코드를 복사하지 말고 새 프로젝트에서 시작.
 
 ### C-1. 동네 중고거래 마켓 "우리동네마켓" ⭐필수
 
@@ -122,7 +122,9 @@ title: 구간별 미니 프로젝트 주제
 
 ## 구간 D — CSR 최종(⑫)까지 마치고 (REST API + 분리된 프론트)
 
-조건: 백엔드는 REST API만 제공(화면 없음), 프론트는 별도로 작성. 인증은 JWT Access/Refresh + 소셜 로그인 1개 이상. 가능하면 배포(Docker/Railway)까지.
+조건: 백엔드는 REST API만 제공(화면 없음), 프론트는 별도로 작성. 인증은 JWT Access/Refresh. 가능하면 배포(Docker/Railway)까지.
+
+**선택(도전 과제)**: 소셜 로그인 1개 이상. 구간 D 참고 구현 3개에는 소셜 로그인 코드가 들어 있지 않으니, 도전한다면 `spring_csr_jwt_oauth2` / `spring_csr_final` 강의 코드를 참고하세요.
 
 ### D-1. 미니 굿즈 쇼핑몰 "개발자 굿즈샵" ⭐필수
 
@@ -137,9 +139,9 @@ title: 구간별 미니 프로젝트 주제
 ### D-2. 사진 한 장 SNS "하루한장"
 
 - **고정 상황**: 하루에 사진 1장만 업로드할 수 있다(규칙 고정). 피드는 최신순 무한 스크롤(페이지당 10개 고정).
-- **필수 기능**: JWT+소셜 로그인, 사진 업로드(이미지+한 줄 문구), 전체 피드(무한 스크롤), 좋아요 토글(개수 표시), 댓글 작성/삭제, 내 프로필(내가 올린 사진 모아보기)
+- **필수 기능**: JWT 로그인(소셜 로그인은 선택), 사진 업로드(이미지+한 줄 문구), 전체 피드(무한 스크롤), 좋아요 토글(개수 표시), 댓글 작성/삭제, 내 프로필(내가 올린 사진 모아보기)
 - **필수 규칙**: 오늘 이미 올렸으면 업로드 API가 거절(에러 메시지 고정: "내일 다시 올릴 수 있어요"), 좋아요는 1인 1회, 내 댓글만 삭제 가능
-- **쓰게 되는 것**: 페이징 API 설계(무한 스크롤), 파일 업로드 API, 좋아요 토글의 멱등 처리, 연관 데이터 조회 최적화
+- **쓰게 되는 것**: 페이징 API 설계(무한 스크롤), 파일 업로드 API, 좋아요 중복 방지(1인 1회 유니크 제약), 연관 데이터 조회 최적화
 - **만들다 보면 부딪히는 것들**: 피드 목록에서 글마다 좋아요 수·내 좋아요 여부를 가져오면 쿼리가 폭발(→ N+1 체감), 무한 스크롤 중 새 글이 올라오면 목록이 밀리는 문제, 이미지 용량·리사이즈
 
 ### D-3. 실시간 투표 서비스 "번개투표"
@@ -151,6 +153,28 @@ title: 구간별 미니 프로젝트 주제
 - **필수 규칙**: 한 사람(브라우저) 1회만 투표, 마감된 투표는 결과만 보임, 결과 갱신에 새로고침이 필요 없어야 함
 - **쓰게 되는 것**: WebSocket 브로드캐스트 응용, 비로그인 사용자 식별 전략, REST + WebSocket 혼합 설계, 배포 시 wss 설정
 - **만들다 보면 부딪히는 것들**: "1인 1표"를 비로그인에서 어떻게 판별할지(완벽한 답이 없다는 것 자체가 배움), 새로 접속한 사람에게 현재까지의 집계를 어떻게 줄지(초기 상태 REST + 이후 WebSocket), 배포하면 로컬에선 되던 WebSocket이 안 되는 경험
+
+---
+
+## 참고 구현 (모범답안) — 먼저 만들어 본 뒤에 열어 보세요
+
+주제마다 참고 구현이 GitHub 저장소의 `프로젝트/` 폴더에 있습니다. 실행 방법과 설계 설명은 각 폴더의 README를 보세요.
+유일한 정답이 아니라 **비교용**입니다. 내 코드와 다른 부분이 왜 다른지 생각해 보는 용도로 쓰세요.
+
+| 주제 | 참고 구현 |
+|---|---|
+| A-1 | [편의점 POS + 재고 관리](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/a1_convenience_pos) |
+| A-2 | [은행 계좌 관리](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/a2_bank_account) |
+| A-3 | [도서관 대출 관리](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/a3_library) |
+| B-1 | [문구점 장바구니](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/b1_stationery_cart) |
+| B-2 | [오늘의 할 일 보드](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/b2_todo_board) |
+| B-3 | [날씨 대시보드](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/b3_weather_dashboard) |
+| C-1 | [우리동네마켓](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/c1_town_market) |
+| C-2 | [모여라 스터디](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/c2_study_recruit) |
+| C-3 | [강의실 예약 시스템](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/c3_room_reservation) |
+| D-1 | [개발자 굿즈샵](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/d1_goods_shop) |
+| D-2 | [하루한장](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/d2_daily_photo) |
+| D-3 | [번개투표](https://github.com/gks930620/ch_lecture/tree/master/프로젝트/d3_live_vote) |
 
 ---
 

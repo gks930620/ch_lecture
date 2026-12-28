@@ -34,6 +34,18 @@ java -Dfile.encoding=UTF-8 -cp out library.Main
 [ 6] 모던 자바 인 액션 — 대출 가능
 ```
 
+## 연체 확인하기
+
+데이터가 메모리에만 있어서 평소 실행으로는 연체(15일째부터)를 볼 수 없습니다. 실행할 때 `demo`를 붙이면 20일 전에 빌린 책 1권이 들어간 상태로 시작합니다.
+
+```bash
+java -Dfile.encoding=UTF-8 -cp out library.Main demo
+```
+
+- 메뉴 5: `HTTP 완벽 가이드 — 박민수, 6일 연체`
+- 메뉴 3 → 도서번호 7: 반납하면서 연체일이 출력됩니다.
+- IntelliJ에서는 실행 구성(Edit Configurations)의 Program arguments에 `demo`를 입력하세요.
+
 ## 클래스 구성
 
 | 클래스 | 역할 |

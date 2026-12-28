@@ -12,6 +12,12 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         Library library = new Library();
 
+        // 연체 확인용: "java ... library.Main demo"로 실행하면 이미 연체된 대출 1건을 넣고 시작한다.
+        // (데이터가 메모리에만 있어서, 평소 실행으로는 14일을 기다리지 않는 한 연체를 볼 수 없다)
+        if (args.length > 0 && args[0].equals("demo")) {
+            library.addOverdueSample();
+        }
+
         System.out.println("=== 도서관 대출 관리 프로그램 ===");
         System.out.println("(회원: 1 김철수, 2 이영희, 3 박민수)");
         while (true) {

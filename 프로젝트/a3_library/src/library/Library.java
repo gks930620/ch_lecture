@@ -31,6 +31,13 @@ public class Library {
         members.add(new Member(3, "박민수"));
     }
 
+    /** 연체 시연용 데이터: 박민수가 20일 전에 "HTTP 완벽 가이드"를 빌린 상태(6일 연체)를 만든다 */
+    public void addOverdueSample() {
+        Book book = findBook(7);
+        book.setLoaned(true);
+        loans.add(new Loan(book, findMember(3), LocalDate.now().minusDays(20)));
+    }
+
     /** 1) 도서 검색 (제목 일부로) */
     public void search(String keyword) {
         // [문법 메모] .toList()는 Java 16+ 문법이고, 결과가 읽기 전용(불변) 리스트라 add/remove 하면 예외가 난다.

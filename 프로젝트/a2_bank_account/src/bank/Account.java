@@ -13,6 +13,10 @@ import java.util.List;
  * double은 0.1 + 0.2 != 0.3 같은 오차가 있어 돈 계산에 쓰면 안 된다.
  */
 public abstract class Account {
+    // 1회 거래 한도(1조 원). long도 끝이 있어서, 한도가 없으면 "amount + fee"가 넘쳐 음수가 되고
+    // 잔액이 0원인데도 출금 검사를 통과해 버린다.
+    public static final long MAX_AMOUNT = 1_000_000_000_000L;
+
     private final String accountNumber;
     private final String owner;
     private long balance;
@@ -56,6 +60,10 @@ public abstract class Account {
     private void validateAmount(long amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("금액은 1원 이상이어야 합니다.");
+        }
+        if (amount > MAX_AMOUNT) {
+            throw new IllegalArgumentException(
+                    String.format("1회 거래 한도는 %,d원입니다.", MAX_AMOUNT));
         }
     }
 
