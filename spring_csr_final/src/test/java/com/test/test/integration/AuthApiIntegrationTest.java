@@ -14,6 +14,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AuthApiIntegrationTest extends ApiIntegrationTestSupport {
 
     @Test
+    void repeated_login_in_same_second_succeeds() throws Exception {
+        // 더블클릭·두 기기 동시 로그인: 같은 초에 발급돼도 refresh 토큰은 매번 달라야 한다
+        java.util.Set<String> refreshTokens = new java.util.HashSet<>();
+        for (int i = 0; i < 5; i++) {
+            refreshTokens.add(loginDefaultUser().refreshToken());
+        }
+        org.assertj.core.api.Assertions.assertThat(refreshTokens).hasSize(5);
+    }
+
+    @Test
     void login_api_returns_access_and_refresh_tokens() throws Exception {
         mockMvc.perform(post("/api/login")
                         .contentType(MediaType.APPLICATION_JSON)

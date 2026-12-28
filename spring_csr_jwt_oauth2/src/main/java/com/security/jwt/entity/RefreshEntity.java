@@ -25,6 +25,6 @@ public class RefreshEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     private UserEntity userEntity;
 
-    @Column(unique = true)
+    @Column(unique = true, length = 512)  // 기본값 255로는 아이디나 키가 길 때 토큰이 잘릴 수 있다
     private String token;
 }

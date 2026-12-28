@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
+import java.util.UUID;
 @Component
 public class JwtUtil {
 
@@ -41,6 +42,8 @@ public class JwtUtil {
     public String   createRefreshToken(String username) {
         return Jwts.builder()
             .subject(username)
+            // jti(토큰 고유번호): 시각은 초 단위라, 없으면 같은 초에 만든 토큰이 완전히 똑같아져 DB unique 제약에 걸린다
+            .id(UUID.randomUUID().toString())
             .issuedAt(new Date())
             .claim("token_type" ,"refresh")
             .expiration(new Date(System.currentTimeMillis() + expirationRefresh))
