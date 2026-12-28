@@ -879,6 +879,9 @@ app.use((req, res, next) => {
 소스 폴더 `javascript_basic/ch8_HTTP통신/`에서 직접 열어보며 실습하세요.
 - `part01_HTTP실습_Storage와FetchAPI.html` — 8.5~8.8, 8.10~8.12 (LocalStorage·SessionStorage·쿠키, Fetch로 GET/POST/PUT/DELETE, 상태 코드 확인, 저장소 비교)
 
+> ⚠️ **쿠키 실습은 파일을 더블클릭해서 열면(주소가 `file://`) 동작하지 않습니다.** 쿠키는 HTTP 서버와 주고받는 데이터라서 Chrome은 `file://` 페이지의 쿠키를 저장하지 않습니다.
+> VS Code의 **Live Server** 확장이나 IntelliJ의 브라우저 열기 버튼으로 `http://localhost...` 주소로 여세요. (나머지 실습은 더블클릭으로도 됩니다)
+
 ---
 
 ## 🎯 강의 진행 팁
@@ -930,6 +933,9 @@ class APIClient {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
             
+            // 204 No Content(삭제 성공 등)는 본문이 없어서 json()을 호출하면 에러가 난다
+            if (response.status === 204) return null;
+
             return await response.json();
             
         } catch (error) {

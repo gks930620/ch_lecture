@@ -160,7 +160,7 @@ const boxArray2 = [...boxes];  // 스프레드 연산자
 
 ![HTMLCollection(Live) vs NodeList(Static) — 요소를 추가했을 때의 length 변화]({{ '/javascript_basic/javascript_basic_images/ch5/live-vs-static-collection.svg' | relative_url }})
 
-그림의 두 줄기를 코드로 확인해 보면 이렇습니다.
+그림의 두 줄기를 코드로 확인해 보면 이렇습니다. (한 페이지에서 이어서 실행하므로 Static 쪽은 3개에서 시작합니다.)
 
 ```javascript
 // HTMLCollection (Live) - getElementsBy~
@@ -175,13 +175,13 @@ console.log(liveBoxes.length);  // 3 (자동 업데이트!)
 
 // NodeList (Static) - querySelectorAll
 const staticBoxes = document.querySelectorAll('.box');
-console.log(staticBoxes.length);  // 2
+console.log(staticBoxes.length);  // 3 (위에서 하나 추가했으므로 지금은 3개)
 
 // 요소 추가해도 반영 안 됨
 const newBox2 = document.createElement('div');
 newBox2.className = 'box';
 document.body.appendChild(newBox2);
-console.log(staticBoxes.length);  // 2 (그대로)
+console.log(staticBoxes.length);  // 3 (그대로 — 같은 순간 liveBoxes.length는 4)
 ```
 
 ### 선택자 선택 가이드

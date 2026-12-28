@@ -235,7 +235,7 @@
 
             const start = performance.now();
 
-            // ❌ 개별 style 변경 (여러 번 리플로우)
+            // ❌ 개별 style 변경 (레이아웃을 여러 번 무효화 — 중간에 크기를 읽으면 그때마다 리플로우)
             target.style.width = '200px';
             target.style.height = '200px';
             target.style.backgroundColor = '#e74c3c';
@@ -246,7 +246,7 @@
             void target.offsetWidth;
 
             const end = performance.now();
-            el.textContent = `❌ 개별 style 변경: ${(end - start).toFixed(4)}ms\n\n각 속성 변경마다 리플로우/리페인트가 발생할 수 있습니다.\n(offsetWidth를 읽어 실제 레이아웃을 강제한 시간)`;
+            el.textContent = `❌ 개별 style 변경: ${(end - start).toFixed(4)}ms\n\n브라우저는 보통 변경을 모아 한 번에 계산하지만, 중간에 크기를 읽으면 그때마다 리플로우가 발생합니다.\n(offsetWidth를 읽어 실제 레이아웃을 강제한 시간)`;
         }
 
         function testFastStyle() {

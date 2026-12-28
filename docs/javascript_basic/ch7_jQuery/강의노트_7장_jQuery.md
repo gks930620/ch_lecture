@@ -318,6 +318,9 @@ $('a[href$=".pdf"]').prepend('📄 ');
 - Vanilla JS보다 훨씬 간편함
 - 위치, 상태 기반 선택 가능
 
+> ⚠️ 위치 기반 필터(`:first`, `:last`, `:eq()`, `:even`, `:odd`, `:gt()`, `:lt()`)는 **jQuery 3.4부터 deprecated**입니다.
+> 옛 코드를 읽기 위해 알아 두고, 새로 쓸 때는 메소드로 쓰세요: `$('li').first()`, `.last()`, `.eq(2)`, `.even()`, `.odd()` (even/odd는 3.5부터), `.slice(0, 2)`
+
 ### 위치 기반 필터
 
 ```javascript

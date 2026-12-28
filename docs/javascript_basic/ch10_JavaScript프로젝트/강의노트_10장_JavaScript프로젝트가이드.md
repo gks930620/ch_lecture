@@ -840,13 +840,14 @@ function addTodo(text) {
 | Dog API | dog.ceo/api | 랜덤 강아지 이미지 |
 | Cat Facts | catfact.ninja | 고양이 상식 |
 | Joke API | v2.jokeapi.dev | 랜덤 개그 |
-| 공공데이터포털 | data.go.kr | 한국 공공 데이터 |
+| Open-Meteo | open-meteo.com | 날씨 (현재 날씨·예보) |
 | PokeAPI | pokeapi.co | 포켓몬 데이터 |
 
 ## API 키 필요 (무료 발급)
 
 | API | URL | 용도 | 무료 제한 |
 |-----|-----|------|-----------|
+| 공공데이터포털 | data.go.kr | 한국 공공 데이터 | API마다 다름 · 회원가입 후 활용신청을 하고 인증키(serviceKey)를 발급받아야 함 |
 | OpenWeatherMap | openweathermap.org | 날씨 | 60회/분 |
 | TMDB | themoviedb.org | 영화/TV | 무제한 |
 | NewsAPI | newsapi.org | 뉴스 | 100회/일 · ⚠️ **프록시 필수** (무료 플랜은 localhost 개발용만 허용, 배포 사이트에서 브라우저 직접 호출 차단) |
@@ -965,6 +966,9 @@ async function api(endpoint, options = {}) {
             throw new Error(`HTTP ${response.status}`);
         }
         
+        // 204 No Content(삭제 성공 등)는 본문이 없어서 json()을 호출하면 에러가 난다
+        if (response.status === 204) return null;
+
         return await response.json();
     } catch (error) {
         console.error('API 에러:', error);

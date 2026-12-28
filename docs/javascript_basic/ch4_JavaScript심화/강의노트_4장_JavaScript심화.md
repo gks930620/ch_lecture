@@ -186,10 +186,12 @@ counter();  // 3
 // inner 함수가 outer 함수의 변수(count)를 기억!
 ```
 
-**클로저의 3가지 조건**:
-1. 내부 함수가 외부 함수의 변수에 접근
-2. 외부 함수가 내부 함수를 반환
-3. 외부 함수 실행이 끝나도 내부 함수가 외부 변수를 기억
+**클로저 정리**:
+1. 내부 함수가 외부 함수의 변수를 사용한다
+2. 외부 함수 실행이 끝난 뒤에도 내부 함수가 그 변수를 기억한다
+
+> 위 예제처럼 내부 함수를 **반환**하는 것이 가장 흔한 형태지만 필수 조건은 아닙니다.
+> 아래 반복문 예제처럼 `setTimeout`이나 이벤트 리스너에 **콜백으로 넘긴** 함수도 바깥 변수를 기억하는 클로저입니다.
 
 ### 실용적인 클로저 예제
 
@@ -754,6 +756,26 @@ const set = new Set([1, 2, 2, 3, 3, 3]);
 console.log([...set]);  // [1, 2, 3] (중복 제거)
 ```
 
+### 4.15 옵셔널 체이닝 (`?.`)
+```javascript
+const user = { name: "홍길동", address: { city: "서울" } };
+
+// 없는 속성의 속성을 읽으면 에러
+// console.log(user.phone.number);     // ❌ TypeError (user.phone이 undefined)
+
+// ?. 앞이 null/undefined면 에러 대신 undefined를 돌려준다
+console.log(user.phone?.number);       // undefined
+console.log(user.address?.city);       // "서울"
+
+// 메소드와 배열에도 사용
+console.log(user.greet?.());           // undefined (greet가 없으면 호출하지 않음)
+console.log(user.hobbies?.[0]);        // undefined
+
+// ??(3장)와 함께 쓰면 기본값까지 한 줄로
+console.log(user.phone?.number ?? "번호 없음");  // "번호 없음"
+```
+**주의**: 반드시 있어야 하는 값에까지 `?.`를 붙이면 버그가 에러 없이 숨습니다. "없을 수도 있는 값"에만 쓰세요.
+
 ---
 
 ## 🧪 실습 파일
@@ -763,7 +785,7 @@ console.log([...set]);  // [1, 2, 3] (중복 제거)
 - `part02_클로저.html` — 4.3 (카운터, 데이터 은닉, 함수 팩토리, 반복문 클로저 함정)
 - `part03_this바인딩과call_apply_bind.html` — 4.4~4.5 (호출 방식별 this, call·apply·bind)
 - `part04_프로토타입과클래스.html` — 4.6~4.7 (프로토타입 체인, ES6 class, 은행 계좌 예제)
-- `part05_ES6+최신문법.html` — 4.8~4.15 (구조 분해, 스프레드·Rest, 템플릿 리터럴, 화살표 함수, Map·Set)
+- `part05_ES6+최신문법.html` — 4.9~4.15 (구조 분해, 스프레드·Rest, 템플릿 리터럴, 화살표 함수, Map·Set, `?.`·`??`) ※ 4.8 모듈과 4.13 Symbol은 실습 파일에 없습니다
 
 > 💡 각 파일 아래쪽의 **실행 로그** 영역에 결과가 찍히니, 코드를 고쳐가며 값이 어떻게 달라지는지 확인해 보세요.
 
