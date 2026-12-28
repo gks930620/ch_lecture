@@ -74,11 +74,10 @@ spring:
         registration:
           kakao:
             client-id: ${KAKAO_CLIENT_ID}  # 카카오 REST API 키
-            #client-secret: ${KAKAO_CLIENT_SECRET}  # 선택 (일반적으로 필요 없음)
-            client-authentication-method: none  # ★ 카카오는 client_secret 불필요 → none으로 설정
-                                                 # 기본값 client_secret_basic은 Authorization 헤더로 전송 → 카카오 401 에러
-                                                 # none: client_id를 POST body로 전송 → 카카오 정상 동작
-                                                 # Spring Boot 3.4+ 에서는 secret 없으면 자동 none이지만 명시적으로 설정 권장
+            client-secret: ${KAKAO_CLIENT_SECRET:}  # 카카오 앱은 Client Secret이 기본으로 활성화되어 있다
+            client-authentication-method: client_secret_post  # ★ 카카오는 secret을 POST body로 받는다
+                                                 # 안 적으면 기본값 client_secret_basic(Authorization 헤더) → 카카오 401 에러
+                                                 # 콘솔에서 시크릿을 끈 앱이면 client-secret 줄을 지우고 none으로 변경
             redirect-uri: http://localhost:8080/login/oauth2/code/kakao # 카카오 로그인 후 리디렉트될 주소
             authorization-grant-type: authorization_code  # OAuth2 인증 방식 (코드 방식)
             scope:

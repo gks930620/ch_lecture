@@ -209,7 +209,8 @@ spring:
         registration:
           kakao:
             client-id: ${KAKAO_CLIENT_ID}
-            client-authentication-method: none   # ★ 카카오는 secret 불필요 → none
+            client-secret: ${KAKAO_CLIENT_SECRET:}
+            client-authentication-method: client_secret_post   # ★ 카카오는 secret을 POST body로 받는다
                                                   # 기본값 client_secret_basic은 401 에러 발생
             redirect-uri: http://localhost:8080/login/oauth2/code/kakao
             authorization-grant-type: authorization_code
@@ -239,20 +240,15 @@ spring:
 
 | 값 | 동작 | 용도 |
 |---|---|---|
-| `client_secret_basic` (구글 등 일반 기본값) | client_id:secret을 **Authorization 헤더**로 전송 | 구글 등 |
-| `client_secret_post` | client_id, secret을 **POST body**로 전송 | - |
-| `none` | 인증 없이 client_id만 **POST body**로 전송 | **카카오** (secret 불필요) |
+| `client_secret_basic` (secret이 있을 때의 기본값) | client_id:secret을 **Authorization 헤더**로 전송 | 구글 등 |
+| `client_secret_post` | client_id, secret을 **POST body**로 전송 | **카카오** |
+| `none` | 인증 없이 client_id만 **POST body**로 전송 | 시크릿을 끈 카카오 앱 |
 
-> 카카오는 이 프로젝트 기준 client_secret이 없어 인증방식이 `none`이어야 한다. 만약 `client_secret_basic`이
-> 적용되면 카카오 토큰 엔드포인트는 Authorization 헤더 인증을 지원하지 않아 **401 에러**가 난다.  
-> 다만 "안 적으면 401"은 아니다 — client-secret이 없으면 Spring Security가 알아서 `none`으로 잡아준다
-> (Spring Security 6.3·6.4에서 확인). `none` 명시는 "왜 이렇게 되는지"를 눈에 보이게 하려는 것이다.
-
-> ※ **강의마다 이 값이 다른 이유** — 카카오 콘솔(**카카오 로그인 > 보안**)에서 **Client Secret 사용 여부**를 켜고 끌 수 있기 때문이다.
-> - **사용 안 함**(기본): secret 없음 → `none` — 이 프로젝트(그리고 `spring_ssr_security_oauth2_chat`)가 이 경우.
-> - **사용함**: secret을 같이 보내야 함 → **`client_secret_post`** — `spring_csr_final`이 이 경우(`KAKAO_CLIENT_SECRET`도 함께 설정).
->   카카오는 Basic 헤더 인증을 지원하지 않으므로 이때 `client_secret_basic`을 쓰면 401이 난다.
-> - `spring_csr_jwt_oauth2`처럼 **아무것도 안 적은** 경우: secret이 없으니 위 규칙대로 자동으로 `none`이 되어 정상 동작한다.
+> ※ **Client Secret을 넣는 이유** — 카카오 개발자 콘솔에서 새로 만든 앱은 **클라이언트 시크릿이 활성화된 상태**로 생성된다
+> ([카카오 공식 문서](https://developers.kakao.com/docs/ko/kakaologin/prerequisite)). 이때 secret을 보내지 않으면 토큰 발급이 실패한다.
+> - 값 확인: 콘솔의 **앱 > 플랫폼 키 > REST API 키 > 클라이언트 시크릿**
+> - 카카오는 Basic 헤더 인증을 지원하지 않으므로 **`client_secret_post`를 반드시 적는다.** 안 적으면 기본값 `client_secret_basic`이 적용돼 401이 난다.
+> - 예전에 만들어 시크릿이 **비활성화**된 앱이라면 `client-secret` 줄을 지우고 `client-authentication-method: none`으로 바꾼다.
 
 ---
 
