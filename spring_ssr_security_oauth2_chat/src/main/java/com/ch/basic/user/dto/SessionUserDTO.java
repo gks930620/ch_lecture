@@ -3,6 +3,8 @@ package com.ch.basic.user.dto;
 import com.ch.basic.user.UserEntity;
 import lombok.*;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.List;
 
 /**
@@ -26,7 +28,12 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class SessionUserDTO {
+public class SessionUserDTO implements Serializable {
+
+    // 세션에 저장되는 객체는 직렬화할 수 있어야 한다.
+    // (서버 재시작 때 세션을 파일로 보관하거나 Redis에 저장할 때 바이트로 바꿔 쓰기 때문)
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private Long id;              // 사용자 PK (DB 식별용)
     private String username;      // 로그인 ID

@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;  // SecurityConfig에서 등록한 BCryptPasswordEncoder Bean
+    private final PasswordEncoder passwordEncoder;  // PasswordEncoderConfig에서 등록한 BCryptPasswordEncoder Bean
 
     /**
      * 회원 가입

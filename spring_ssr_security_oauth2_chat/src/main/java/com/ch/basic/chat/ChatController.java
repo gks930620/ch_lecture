@@ -3,14 +3,17 @@ package com.ch.basic.chat;
 import com.ch.basic.chat.dto.ChatRoomCreateRequest;
 import com.ch.basic.chat.dto.ChatRoomResponse;
 import com.ch.basic.user.CustomUserAccount;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -51,7 +54,14 @@ public class ChatController {
      */
     @PostMapping("/rooms")
     public String createRoom(@AuthenticationPrincipal CustomUserAccount userDetails,
-                             ChatRoomCreateRequest request) {
+                             @Valid ChatRoomCreateRequest request,
+                             BindingResult bindingResult,
+                             RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            // addFlashAttribute: 리다이렉트한 다음 화면에서 한 번만 쓰이고 사라지는 값
+            redirectAttributes.addFlashAttribute("error", bindingResult.getFieldErrors().get(0).getDefaultMessage());
+            return "redirect:/chat/rooms";
+        }
         chatService.createRoom(request, userDetails.getNickname());
         return "redirect:/chat/rooms";
     }

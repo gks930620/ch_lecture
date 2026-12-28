@@ -1,7 +1,9 @@
 package com.ch.basic.user;
 
 import com.ch.basic.user.dto.SessionUserDTO;
+import org.springframework.security.core.CredentialsContainer;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
@@ -20,15 +22,11 @@ import java.util.Map;
  * SessionUserDTO를 재사용하여 중복 제거 (composition 패턴)
  *   - SessionUserDTO: id, username, email, nickname, roles, provider (세션 저장용)
  *   - CustomUserAccount: SessionUserDTO + password + attributes (Security 인증 정보)
- *
- * ※ security_oauth2 프로젝트와의 차이점 (프로젝트_구조_정리.md 원칙 적용):
- *   - security_oauth2: Entity를 직접 세션에 저장 (CustomUserAccount가 UserEntity 직접 보유)
- *   - 이 프로젝트: SessionUserDTO를 composition으로 사용 (Entity 세션 저장 금지 원칙)
  */
-public class CustomUserAccount implements UserDetails, OAuth2User {
+public class CustomUserAccount implements UserDetails, OAuth2User, CredentialsContainer {
 
     private final SessionUserDTO sessionUser;          // 세션 사용자 정보 (id, username, email, nickname, roles, provider)
-    private final String password;                      // Security 인증용 (UserDetails.getPassword() 구현 필요)
+    private String password;   // 비밀번호 비교에만 필요 — 인증이 끝나면 eraseCredentials()로 지운다
     private final Map<String, Object> attributes;       // OAuth2 전용 (폼 로그인 시 null)
 
     /**
@@ -74,6 +72,15 @@ public class CustomUserAccount implements UserDetails, OAuth2User {
     }
 
     /**
+     * 비밀번호 비교가 끝나면 Security가 자동으로 호출한다 (CredentialsContainer).
+     * 이 객체는 세션에 저장되므로, 지우지 않으면 비밀번호 해시가 로그아웃할 때까지 세션에 남는다.
+     */
+    @Override
+    public void eraseCredentials() {
+        this.password = null;
+    }
+
+    /**
      * 사용자 권한 목록 반환 — UserDetails + OAuth2User 공통
      * SecurityConfig의 hasAuthority("ADMIN")은 이 컬렉션에서 확인
      */
@@ -81,7 +88,7 @@ public class CustomUserAccount implements UserDetails, OAuth2User {
     public Collection<? extends GrantedAuthority> getAuthorities() {
         Collection<GrantedAuthority> collection = new ArrayList<>();
         for (String role : sessionUser.getRoles()) {
-            collection.add(() -> role);
+            collection.add(new SimpleGrantedAuthority(role));  // 람다(() -> role)는 직렬화되지 않아 세션 저장에 실패한다
         }
         return collection;
     }

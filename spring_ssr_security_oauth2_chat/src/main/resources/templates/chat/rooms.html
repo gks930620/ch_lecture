@@ -84,6 +84,7 @@
         </h1>
 
         <!-- 채팅방 생성 폼 -->
+        <p th:if="${error}" th:text="${error}" style="color: #c62828; margin-bottom: 8px;"></p>
         <form class="create-form" action="/chat/rooms" method="post">
             <input type="text" name="roomName" placeholder="새 채팅방 이름을 입력하세요" required maxlength="50">
             <button type="submit" class="btn-create">

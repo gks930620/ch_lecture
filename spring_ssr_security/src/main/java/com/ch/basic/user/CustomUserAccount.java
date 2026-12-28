@@ -1,6 +1,7 @@
 package com.ch.basic.user;
 
 import com.ch.basic.user.dto.SessionUserDTO;
+import org.springframework.security.core.CredentialsContainer;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -22,10 +23,10 @@ import java.util.List;
  * Entity → DTO 변환을 DTO 측에서 하는 프로젝트 원칙 준수:
  *   SessionUserDTO.from(entity) 재사용 + password 추가
  */
-public class CustomUserAccount implements UserDetails {
+public class CustomUserAccount implements UserDetails, CredentialsContainer {
 
     private final SessionUserDTO sessionUser;  // 세션 사용자 정보 (id, username, email, nickname, roles)
-    private final String password;              // Security 인증용 (UserDetails.getPassword() 구현 필요)
+    private String password;   // 비밀번호 비교에만 필요 — 인증이 끝나면 eraseCredentials()로 지운다
 
     /**
      * Entity → CustomUserAccount 변환 (정적 팩토리 메서드)
@@ -53,6 +54,15 @@ public class CustomUserAccount implements UserDetails {
     @Override
     public String getPassword() {
         return password;
+    }
+
+    /**
+     * 비밀번호 비교가 끝나면 Security가 자동으로 호출한다 (CredentialsContainer).
+     * 이 객체는 세션에 저장되므로, 지우지 않으면 비밀번호 해시가 로그아웃할 때까지 세션에 남는다.
+     */
+    @Override
+    public void eraseCredentials() {
+        this.password = null;
     }
 
     /**

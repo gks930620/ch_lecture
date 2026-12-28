@@ -24,10 +24,6 @@ import java.util.Map;
  *   3) 이 클래스에서 OAuth2User의 attributes → UserEntity로 변환 (OAuthProvider enum)
  *   4) DB에 없으면 저장 (첫 로그인 = 자동 회원가입)
  *   5) CustomUserAccount(SessionUserDTO + attributes) 반환 → Security가 세션에 저장
- *
- * ※ security_oauth2 프로젝트와의 차이점 (프로젝트_구조_정리.md 원칙 적용):
- *   - security_oauth2: new CustomUserAccount(userEntity, attributes) → Entity 직접 보유
- *   - 이 프로젝트: CustomUserAccount.of(entity, attributes) → 내부에서 SessionUserDTO로 변환
  */
 @Service
 @RequiredArgsConstructor
@@ -63,8 +59,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         }
 
         // 5) CustomUserAccount 반환 — Entity가 아닌 SessionUserDTO를 내부에서 사용
-        //    security_oauth2: new CustomUserAccount(userEntity, attributes)  → Entity 직접 보유
-        //    이 프로젝트: CustomUserAccount.of(entity, attributes) → SessionUserDTO로 변환
         return CustomUserAccount.of(existingUser, attributes);
     }
 }

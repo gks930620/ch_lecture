@@ -225,7 +225,8 @@ kakao:
 
 | 파일 | 역할 |
 |------|------|
-| `SecurityConfig` | URL 접근 권한, 폼/OAuth2 로그인 설정, `PasswordEncoder` Bean |
+| `SecurityConfig` | URL 접근 권한, 폼/OAuth2 로그인 설정 |
+| `PasswordEncoderConfig` | `PasswordEncoder`(BCrypt) Bean — 순환참조를 피하려고 분리 |
 | `CustomUserAccount` | **UserDetails + OAuth2User 통합** — `SessionUserDTO` composition |
 | `CustomUserDetailsService` | 폼 로그인 처리 — username으로 DB 조회 후 `UserDetails` 반환 |
 | `CustomOAuth2UserService` | OAuth2 로그인 처리 — 유저정보 → Entity 변환 → DB 저장 → 세션 저장 |

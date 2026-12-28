@@ -200,7 +200,7 @@ Entity를 직접 담지 않는다 — Controller까지 Entity가 올라가면 �
 ```java
 public class CustomUserAccount implements UserDetails {
     private final SessionUserDTO sessionUser;  // Entity 대신 DTO 사용 (세션 저장용)
-    private final String password;              // Security 인증용
+    private String password;                    // 비밀번호 비교에만 사용 — 인증이 끝나면 지운다
 
     // Entity → CustomUserAccount 변환 (정적 팩토리 메서드)
     // SessionUserDTO.from()을 재사용하여 일반 필드 변환 후, password만 추가
@@ -272,6 +272,13 @@ Security는 권한을 **`Collection<GrantedAuthority>`**(컬렉션)로 관리한
 
 > 즉 `hasAuthority`는 `==` 비교가 아니라 **컬렉션 포함 여부**를 확인한다.  
 > `roles = ["ADMIN", "USER"]`이면 `hasAuthority("ADMIN")`도 true, `hasAuthority("USER")`도 true.
+
+> **세션에 비밀번호를 남기지 않으려면** — 이 객체는 로그인 뒤 세션에 저장된다. DTO에서 비밀번호를 빼도, `password` 필드에
+> BCrypt 해시가 들어 있으면 결국 세션에 남는다. 그래서 `CredentialsContainer`를 함께 구현한다. 비밀번호 비교가 끝나면
+> Security가 `eraseCredentials()`를 자동으로 호출해 필드를 `null`로 지운다.
+>
+> **`SessionUserDTO`가 `Serializable`인 이유** — 서버를 재시작할 때 세션을 파일로 보관하거나 Redis에 저장하려면
+> 객체를 바이트로 바꿀 수 있어야 한다. 권한도 람다(`() -> role`) 대신 `SimpleGrantedAuthority`를 쓴다(람다는 직렬화되지 않는다).
 
 ---
 
@@ -427,8 +434,8 @@ implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
 ```
 
 > `sec:authentication="name"`은 `Authentication.getName()` 값을 표시한다.  
-> `@AuthenticationPrincipal`의 커스텀 필드를 Thymeleaf에서 사용하려면  
-> **Controller에서 model에 직접 담아야** 한다.
+> 커스텀 필드(`nickname` 등)는 `sec:authentication="principal.nickname"`으로도 꺼낼 수 있지만,
+> 이 프로젝트는 아래처럼 Controller에서 model에 담아 쓴다.
 
 ### ✅ 이 프로젝트에서 사용하는 방식 — model에 담은 CustomUserAccount 사용
 

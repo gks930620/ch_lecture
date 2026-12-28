@@ -49,6 +49,7 @@ public class ChatMessageController {
         // 발신자는 서버가 정한다 — 클라이언트가 보낸 sender를 그대로 쓰면 남의 이름으로 말할 수 있다
         CustomUserAccount user = (CustomUserAccount) ((Authentication) principal).getPrincipal();
         message.setSender(user.getNickname());
+        message.setSenderUsername(user.getUsername());
 
         if (ChatMessageDTO.MessageType.ENTER.equals(message.getType())) {
             message.setMessage(message.getSender() + "님이 입장했습니다.");

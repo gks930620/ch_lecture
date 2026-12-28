@@ -32,7 +32,8 @@ public class ChatMessageDTO {
 
     private MessageType type;   // 메시지 타입
     private Long roomId;        // 채팅방 ID
-    private String sender;      // 발신자 닉네임
+    private String sender;      // 발신자 닉네임 (서버가 채움)
+    private String senderUsername;  // 발신자 아이디 (서버가 채움) — 닉네임은 겹칠 수 있어 "내 메시지"인지는 이 값으로 구분
     private String message;     // 메시지 내용
 }
 

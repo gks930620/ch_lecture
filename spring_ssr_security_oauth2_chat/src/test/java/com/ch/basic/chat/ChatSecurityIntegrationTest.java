@@ -46,7 +46,7 @@ class ChatSecurityIntegrationTest {
         client.send("/pub/chat/message", "{\"type\":\"TALK\",\"roomId\":" + 1 + ",\"sender\":\"위조된이름\",\"message\":\"hi-1\"}");
 
         String frame = client.awaitContaining("hi-1");
-        assertThat(frame).isNotNull().contains("홍길동").doesNotContain("위조된이름");
+        assertThat(frame).isNotNull().contains("홍길동").contains("\"senderUsername\":\"user1\"").doesNotContain("위조된이름");
     }
 
     @Test

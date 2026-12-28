@@ -94,7 +94,7 @@
     <script th:inline="javascript">
         // ── 서버에서 전달받은 값 (Thymeleaf → JS) ──
         const roomId = [[${room.id}]];           // 채팅방 ID (Long → number)
-        const nickname = [[${user.nickname}]];    // 로그인한 사용자 닉네임 (String → "문자열")
+        const myUsername = [[${user.username}]];  // 로그인한 내 아이디 — 닉네임은 다른 사람과 겹칠 수 있어 아이디로 비교
 
         // ── DOM 요소 ──
         const chatMessages = document.getElementById('chatMessages');
@@ -182,7 +182,7 @@
                 // 시스템 메시지 (입장/퇴장)
                 msgDiv.className = 'msg msg-system';
                 msgDiv.textContent = chatMessage.message;
-            } else if (chatMessage.sender === nickname) {
+            } else if (chatMessage.senderUsername === myUsername) {
                 // 내가 보낸 메시지
                 msgDiv.className = 'msg msg-mine';
                 msgDiv.textContent = chatMessage.message;

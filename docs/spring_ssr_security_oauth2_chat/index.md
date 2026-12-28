@@ -26,6 +26,8 @@ title: spring_ssr_security_oauth2_chat
    - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (구글 OAuth 클라이언트)
    - 프로젝트 루트의 `.env.example`을 복사해 `.env`로 만들고 값을 채우면 됩니다.
    - 소셜 로그인을 쓰지 않고 폼 로그인만 테스트한다면 이 키가 없어도 앱은 뜨지만, 카카오/구글 버튼은 동작하지 않습니다.
+3. **실행** — `./gradlew bootRun` (Windows: `.\gradlew.bat bootRun`) 후 `http://localhost:8080`
+4. **테스트 계정** — 비밀번호는 모두 `test1234` 입니다. `admin`(ADMIN,USER), `user1` ~ `user15`(USER)
 
 > 카카오/구글 개발자 콘솔의 redirect URI는 `application.yml`과 동일하게
 > `http://localhost:8080/login/oauth2/code/{kakao|google}`로 등록해야 합니다.

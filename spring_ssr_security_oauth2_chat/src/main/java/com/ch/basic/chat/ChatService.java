@@ -52,11 +52,11 @@ public class ChatService {
      *
      * @param roomId 채팅방 ID
      * @return 채팅방 응답 DTO
-     * @throws IllegalArgumentException 존재하지 않는 채팅방
+     * @throws ChatRoomNotFoundException 존재하지 않는 채팅방 (404)
      */
     public ChatRoomResponse getRoomById(Long roomId) {
         ChatRoomEntity entity = chatRoomRepository.findById(roomId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 채팅방입니다. id=" + roomId));
+                .orElseThrow(() -> new ChatRoomNotFoundException(roomId));
         return ChatRoomResponse.from(entity);
     }
 }
