@@ -502,7 +502,7 @@ int n = random.nextInt(30);          // 0~29 (끝값 30은 포함되지 않는�
 int lottoNum = random.nextInt(45) + 1;  // 1~45
 ```
 
-`(int) (Math.random() * N) + 시작값` 공식은 ch4 문제 F-3(숫자 맞히기)에서 그대로 쓰인다.
+`(int) (Math.random() * N) + 시작값` 공식은 ch4 문제 F-3(로또 번호 생성)에서 그대로 쓰인다.
 
 중복 없이 여러 개를 뽑아야 한다면 "이미 뽑은 번호" 표시용 배열을 함께 쓴다(`수학복권만들기Main.java`).
 

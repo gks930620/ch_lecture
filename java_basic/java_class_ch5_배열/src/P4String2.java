@@ -29,8 +29,10 @@ public class P4String2 {
         System.out.println(lastStrDitto);
 
         //문자열분리
-        String[] dittos = ditto.split("ditto");
-        System.out.println("ditto 개수 : " + (dittos.length-1));
+        //split은 기본적으로 뒤쪽의 빈 문자열을 버린다. split("ditto")면 길이가 3이라 개수가 2로 잘못 나옴
+        //두번째 인자로 -1을 주면 빈 문자열도 남겨서  조각 수 - 1 = 구분자 개수가 맞는다
+        String[] dittos = ditto.split("ditto", -1);
+        System.out.println("ditto 개수 : " + (dittos.length-1));   //3
         int count = 0;
         int dittoIndex = ditto.indexOf("ditto");
         while (dittoIndex != -1) {

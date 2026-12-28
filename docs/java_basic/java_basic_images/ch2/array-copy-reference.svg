@@ -12,7 +12,7 @@
 
   <rect x="290" y="190" width="230" height="110" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
   <text x="405" y="230" text-anchor="middle" font-size="24" font-family="Courier New" fill="#7f1d1d">[1, 2, 3]</text>
-  <text x="405" y="260" text-anchor="middle" font-size="14" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#7f1d1d">a[0]과 b[0]이 같은 배열을 바꿋다</text>
+  <text x="405" y="260" text-anchor="middle" font-size="14" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif" fill="#7f1d1d">a[0]과 b[0]이 같은 배열을 바꿨다</text>
 
   <g stroke="#7f1d1d" stroke-width="2.5" fill="none" marker-end="url(#arrowRed)">
     <line x1="240" y1="191" x2="288" y2="220"/>

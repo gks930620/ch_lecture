@@ -53,8 +53,47 @@ try (Connection conn = DriverManager.getConnection(url, user, password)) {
 }
 ```
 
-이 코드가 동작하려면 DB 드라이버가 필요하다. Gradle 기준 `runtimeOnly 'com.h2database:h2:2.2.224'` (MySQL이면 `com.mysql:mysql-connector-j`)를 의존성에 추가한다.  
-드라이버 jar가 클래스패스에 있어야 DriverManager가 URL에 맞는 드라이버를 찾는다.
+이 코드가 동작하려면 DB 드라이버가 필요하다.  
+드라이버 jar가 클래스패스에 있어야 DriverManager가 URL에 맞는 드라이버를 찾는다. 없으면 `No suitable driver found` 오류가 난다.
+
+### 2.1 H2 드라이버 추가하기 (IntelliJ, Gradle 없이)
+
+이 강의는 **H2**를 기본 DB로 쓴다. jar 파일 하나가 드라이버이자 DB라서 따로 설치할 것이 없다.
+
+1. [h2-2.2.224.jar](https://repo1.maven.org/maven2/com/h2database/h2/2.2.224/h2-2.2.224.jar)를 내려받는다. (Maven Central 공식 배포 파일)
+2. `java_class_ch15_JDBC/src/필요한파일/` 폴더에 넣는다. (다른 곳에 두어도 되지만 찾기 쉽게 한 폴더에 모은다)
+3. IntelliJ에서 `File > Project Structure > Modules`를 열고 ch15 모듈을 선택한 뒤 `Dependencies` 탭으로 간다.
+4. `+ > JARs or Directories...`를 눌러 방금 넣은 jar를 고르고 `OK`.
+
+> jar 파일은 `.gitignore`에 걸려 있어 저장소에 올라가지 않는다. 저장소를 새로 받았다면 위 순서를 다시 해야 한다.
+
+Gradle 프로젝트라면 jar를 직접 받을 필요 없이 의존성에 `runtimeOnly 'com.h2database:h2:2.2.224'` 한 줄을 추가하면 된다.
+
+### 2.2 실습 테이블 만들기
+
+`jdbc:h2:mem:testdb`는 **메모리에만 있는 DB**다. 연결을 닫으면 테이블과 데이터가 함께 사라진다.  
+그래서 실습 소스 `src/quest`의 Q2~Q4는 연결하자마자 필요한 테이블을 직접 만들고 시작한다.
+
+```sql
+-- Q2, Q3 에서 사용
+CREATE TABLE student (
+    id    BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name  VARCHAR(50) NOT NULL,
+    score INT         NOT NULL
+);
+
+-- Q3 의 조회용 데이터
+INSERT INTO student(name, score) VALUES ('Kim', 95), ('Lee', 88);
+
+-- Q4 에서 사용
+CREATE TABLE account (
+    id      BIGINT PRIMARY KEY,
+    balance INT NOT NULL
+);
+INSERT INTO account(id, balance) VALUES (1, 10000), (2, 5000);
+```
+
+> 프로그램을 껐다 켜도 데이터를 남기고 싶으면 URL을 `jdbc:h2:./testdb`(파일 DB)로 바꾼다. 이때는 테이블이 남아 있으므로, 두 번째 실행부터는 `CREATE TABLE`이 "이미 있는 테이블" 오류가 난다.
 
 ---
 
@@ -197,12 +236,56 @@ SQL 접근을 분리하면 테스트/유지보수성이 크게 향상된다.
 
 ---
 
+## 13. Oracle로 해 보는 예제 (선택)
+
+[DB기초](../DB기초/index.md)에서 쓰던 오라클에 자바로 접속해 보는 예제다. 오라클이 없다면 건너뛰어도 된다.
+
+> 실습 소스: `src/P1JDBC개요`, `src/P2JDBC기본`(연결 → INSERT → SELECT → 바인딩 → DTO 매핑 순서), `src/DAO` + `src/DTO`(회원 DAO), `src/P3Dao확인`(DAO 실행)  
+> 테이블 생성 SQL: `src/필요한파일/`의 `member.sql`, `member_insert더미데이터.sql`, `free_board.sql`, `free_board_insert더미데이터.sql`
+
+### 13.1 오라클 드라이버 추가
+
+1. [ojdbc11-23.2.0.0.jar](https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc11/23.2.0.0/ojdbc11-23.2.0.0.jar)를 내려받는다. (오라클이 Maven Central에 올린 공식 드라이버)
+2. `java_class_ch15_JDBC/src/필요한파일/` 폴더에 `ojdbc11.jar`라는 이름으로 넣는다.
+3. 2.1절의 3~4번과 똑같이 ch15 모듈의 `Dependencies`에 추가한다.
+
+추가하지 않고 실행하면 `ClassNotFoundException: oracle.jdbc.driver.OracleDriver`가 난다.
+
+### 13.2 테이블 준비
+
+`member.sql`이 만드는 테이블 이름은 `MEMBER`다. **DB기초 ch2·ch9에서 만든 `MEMBER`와 이름이 같으므로**, 같은 계정에 남아 있다면 먼저 지운다. 지우지 않으면 `ORA-00955: name is already used by an existing object`가 난다.
+
+```sql
+DROP TABLE MEMBER;   -- DB기초에서 만든 MEMBER 가 남아 있을 때만
+```
+
+그 다음 SQL Developer에서 순서대로 실행한다.
+
+1. `member.sql` — 시퀀스 `seq_member`와 테이블 `MEMBER` 생성
+2. `member_insert더미데이터.sql` — INSERT를 여러 번 실행한다. 아이디가 `a001`, `a002`, … 로 늘어난다. (`Update메인`과 `Delete메인`이 `a009`를 쓰므로 9번 이상 실행해 둔다)
+3. `COMMIT;` — 빼먹으면 자바에서 데이터가 보이지 않는다. (DB기초 ch3)
+
+`FreeBoardDAO`는 빈 뼈대만 있다. `free_board.sql`을 실행한 뒤 `MemberDAO`를 참고해 직접 채워 보는 과제다.
+
+### 13.3 접속 정보 바꾸기
+
+소스의 접속 주소는 자리만 잡아 둔 것이다. 본인 환경에 맞게 바꾼다.
+
+```java
+// jdbc:oracle:thin:@주소:포트:SID
+DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:xe", "내계정", "내비밀번호");
+```
+
+---
+
 
 # 문제
 
 `ch15` 범위(Connection/PreparedStatement/ResultSet/Transaction/DAO) 문제입니다.
 
 > 정답 예시: [ch15 문제 답안](문제답안/ch15_문제답안.md)
+
+> 실습 소스 `src/quest`의 Q1~Q4는 일부 문항의 예시 답안입니다 — Q1: A1(연결), Q2: B1(INSERT), Q3: A2·A3(조회 + record 매핑), Q4: C1(트랜잭션). H2 드라이버만 추가하면(2.1절) 바로 실행됩니다.
 
 ---
 

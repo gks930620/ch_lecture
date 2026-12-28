@@ -10,7 +10,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 // F-1. 주문 처리 큐 (Producer + Consumer 스레드풀 + 재시도/로그)
-// BlockingQueue가 생산자-소비자 사이의 완충 지대 역할을 하고, put/poll이 대기를 알아서 처리한다.
+// BlockingQueue가 생산자-소비자 사이의 완충 지대 역할을 하고, put/take를 쓰면 대기까지 알아서 처리해 준다.
+// 아래에서 쓴 poll()은 기다리지 않고, 큐가 비어 있으면 바로 null을 돌려준다.
 // 실패를 "재시도 가능/불가"로 구분하고 재시도 횟수를 주문 데이터에 담아 무한 재시도를 막는 것이 실무 패턴이다.
 public class SolutionF1 {
 
