@@ -17,7 +17,7 @@ description: Java, JavaScript, Web, Spring 실전 강의 문서 모음
 ### 🧩 기초 다지기
 
 - ⓪ [GitHub 정적사이트 만들기]({{ '/github_pages/' | relative_url }}) — Git/GitHub 기초와 Pages 배포 흐름을 익힙니다.
-- ① [Java 기초]({{ '/java_basic/' | relative_url }}) — 자바 문법·객체지향·API·컬렉션 등 프로그래밍 기초를 다집니다.
+- ① [Java 기초]({{ '/java_basic/' | relative_url }}) — 자바 문법·객체지향·API·컬렉션 등 프로그래밍 기초를 다집니다. 단, ch15 JDBC 는 SQL 을 알아야 하므로 ② DB 기초를 마친 뒤에 봅니다.
 - ② [DB 기초]({{ '/DB기초/' | relative_url }}) — 관계형 데이터베이스 개념과 SQL 기본, CRUD 쿼리를 실습합니다.
 - ③ [웹 기초 + JavaScript]({{ '/javascript_basic/' | relative_url }}) — HTML/CSS 화면 구성부터 DOM·이벤트·비동기 처리까지 배웁니다 (HTML/CSS 포함).
 

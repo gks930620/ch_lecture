@@ -79,6 +79,8 @@ public class CommunityEntity {
 }
 ```
 
+> **DB기초 ch7에서는 이름을 복사해 두지 말라고 했는데?** 맞다. `username`·`nickname`은 users 테이블에 이미 있는 값이라, 게시글에 복사해 두면 회원이 닉네임을 바꿨을 때 예전 글에는 옛 닉네임이 그대로 남는다. 여기서는 조인 없이 목록을 보여 주려고 **일부러 단순하게** 저장한 것이다(이 프로젝트에는 닉네임 변경 기능이 없어 문제가 드러나지 않는다). users를 외래키로 연결하고 조인해서 가져오는 구조는 `spring_csr_final`에서 쓴다.
+
 ### 주요 어노테이션 정리
 
 | 어노테이션 | 설명 |
@@ -318,6 +320,8 @@ CommunityRepository (인터페이스)
 
 > 실제 `CommunityRepositoryImpl.java`를 단순화한 버전이다.  
 > (실제 코드에는 댓글 수 IN 쿼리 조회(N+1 방지), `total == null` 처리, 검색 조건에 trim된 키워드를 적용하는 부분 등이 추가로 있음)
+
+> **N+1 문제란?** 목록을 1번 조회한 뒤, 행마다 쿼리를 1번씩 더 보내는 것이다. 글 10개의 댓글 수를 글마다 따로 세면 쿼리가 1 + 10 = 11번 나간다. 글 id를 모아 `WHERE community_id IN (…) GROUP BY community_id`로 한꺼번에 세면 2번이면 된다.
 
 ```java
 @Repository

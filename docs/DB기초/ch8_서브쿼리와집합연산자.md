@@ -94,6 +94,15 @@ WHERE  DEPT_ID IN (SELECT DEPT_ID FROM DEPT WHERE LOC = '서울');
 
 ANY/ALL 은 시험에는 나오지만 실무에서는 MAX/MIN 서브쿼리로 쓰는 경우가 많다.
 
+컬럼 두 개를 괄호로 묶어 **짝으로** 비교할 수도 있다. "그룹마다 가장 큰(작은) 행"을 찾을 때 쓴다.
+
+```sql
+-- 직급별로 월급이 가장 적은 사원
+SELECT JOB, EMP_NAME, SALARY
+FROM   EMP
+WHERE  (JOB, SALARY) IN (SELECT JOB, MIN(SALARY) FROM EMP GROUP BY JOB);
+```
+
 > **NOT IN + NULL 함정**: 서브쿼리 결과에 NULL 이 하나라도 있으면 NOT IN 은 전체가 0건이 된다.  
 > 예를 들어 `WHERE EMP_ID NOT IN (SELECT MGR_ID FROM EMP)` 는 MGR_ID 에 NULL 이 있어서 0건.  
 > `SELECT MGR_ID FROM EMP WHERE MGR_ID IS NOT NULL` 처럼 NULL 을 걸러 줘야 한다.
@@ -117,6 +126,24 @@ WHERE  NOT EXISTS (SELECT 1 FROM ORDERS O WHERE O.PRODUCT_ID = P.PRODUCT_ID);
 - 바깥 행 하나마다 "조건에 맞는 행이 서브쿼리에 존재하는가?"만 본다. `SELECT 1` 의 1은 아무 의미 없는 자리채움이다.
 - 바깥 테이블(P)의 컬럼을 서브쿼리 안에서 참조하는 것을 **상관 서브쿼리**라 한다.
 - IN 과 결과가 같은 경우가 많다. NOT 계열에서는 NULL 함정이 없는 `NOT EXISTS` 가 안전하다.
+
+### 4.1 UPDATE / DELETE 의 조건에도 쓸 수 있다
+
+서브쿼리는 SELECT 에서만 쓰는 것이 아니다. **다른 테이블을 보고** 고치거나 지울 대상을 정할 때도 똑같이 쓴다.
+
+```sql
+-- 부산에 있는 부서의 사원만 월급 10% 인상 (4명)
+UPDATE EMP
+SET    SALARY = SALARY * 1.1
+WHERE  DEPT_ID IN (SELECT DEPT_ID FROM DEPT WHERE LOC = '부산');
+
+-- 한 번도 안 팔린 상품 삭제 (1건, 마우스)
+DELETE FROM PRODUCT P
+WHERE  NOT EXISTS (SELECT 1 FROM ORDERS O WHERE O.PRODUCT_ID = P.PRODUCT_ID);
+
+-- 연습이 끝났으면 되돌린다
+ROLLBACK;
+```
 
 ---
 
@@ -145,7 +172,8 @@ SELECT E.EMP_NAME,
 FROM   EMP E;
 ```
 
-SELECT 절 안의 서브쿼리는 행마다 **값 하나**를 돌려줘야 한다. 조인으로도 같은 결과를 만들 수 있으며, 보통 조인이 우선이다.
+SELECT 절 안의 서브쿼리는 행마다 **값 하나**를 돌려줘야 한다. 맞는 행이 없으면 NULL 이 되므로, 부서가 없는 신동엽도 나온다(12행).  
+`LEFT JOIN` 으로도 같은 결과를 만들 수 있으며, 보통 조인이 우선이다. 그냥 `JOIN` 으로 바꾸면 신동엽이 빠져 11행이 되니 주의하자.
 
 ### 5.2 WITH — 서브쿼리에 이름 붙이기
 
@@ -193,6 +221,7 @@ ORDER BY A.평균월급 DESC;
 - `WITH` 로 만든 이름은 **그 문장 안에서만** 쓸 수 있다. 저장해 두고 여러 쿼리에서 쓰려면 뷰(ch10)를 만든다.
 - 같은 이름을 한 문장에서 여러 번 쓸 수 있다. 인라인 뷰라면 똑같은 서브쿼리를 두 번 적어야 한다.
 - `WITH ... AS` 뒤에 세미콜론을 찍으면 안 된다. 마지막 SELECT 까지가 한 문장이다.
+- `CROSS JOIN` 은 연결 조건(`ON`) 없이 **모든 조합**을 만드는 조인이다. ch7 §6 에서 실수로 만난 카티션 곱을 일부러 쓰는 것이다. 여기서는 `TOTAL_AVG` 가 1행뿐이라 행이 늘지 않고, 부서마다 `전체평균` 칸만 옆에 붙는다.
 
 ---
 
@@ -217,7 +246,7 @@ SELECT 문장2;
 
 ![집합 연산자 4종 — UNION · UNION ALL · INTERSECT · MINUS 가 각각 남기는 결과](DB기초_images/set-operators-venn.svg)
 
-한 번도 주문되지 않은 2006(마우스) 한 건이 네 연산자의 차이를 만든다. 아래 예제도 같은 원리다.
+한 번도 주문되지 않은 2006(마우스) 한 건이 `UNION`·`INTERSECT`·`MINUS` 의 차이를 만들고, 양쪽에 겹치거나 여러 번 나온 번호(중복)가 `UNION` 과 `UNION ALL` 의 차이를 만든다. 아래 예제도 같은 원리다.
 
 ```sql
 -- 사원 이름과 고객 이름을 명단 하나로
@@ -287,6 +316,7 @@ WHEN NOT MATCHED THEN                              -- 없으면
 
 - 서브쿼리 = 괄호 친 안쪽 쿼리 결과를 바깥 쿼리가 이용. 값 하나면 `=`/`>` 비교, 여러 행이면 `IN`.
 - `NOT IN` 은 서브쿼리에 NULL 이 있으면 0건이 되는 함정이 있다 → `NOT EXISTS` 가 안전.
+- 서브쿼리는 SELECT 뿐 아니라 UPDATE/DELETE 의 WHERE 에도 쓸 수 있다.
 - FROM 절 서브쿼리(인라인 뷰)는 집계 결과를 임시 테이블처럼 다시 가공할 때 쓴다.
 - `WITH 이름 AS (...)` 는 서브쿼리를 앞으로 꺼내 이름을 붙인 것. 길고 복잡한 쿼리를 위에서 아래로 읽게 해 준다.
 - 집합 연산자는 결과를 세로로: `UNION`(중복 제거) / `UNION ALL`(그대로, 빠름) / `INTERSECT` / `MINUS`.

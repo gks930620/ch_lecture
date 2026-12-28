@@ -101,3 +101,19 @@ SELECT DEPT_ID, COUNT(*)
 FROM   EMP
 GROUP BY DEPT_ID;
 ```
+
+## 7. WHERE 와 HAVING 을 함께
+
+```sql
+SELECT PRODUCT_ID,
+       SUM(QUANTITY) AS 총수량
+FROM   ORDERS
+WHERE  QUANTITY >= 2
+GROUP BY PRODUCT_ID
+HAVING SUM(QUANTITY) >= 4;
+```
+
+결과: 2003(키보드) 8, 2004(의자) 4 — **두 상품**이다.
+
+문제 4에서 총수량 4로 통과했던 2001(노트북)이 빠졌다. 노트북 주문은 1개, 2개, 1개짜리 3건인데, 1개짜리 2건이 **묶이기 전에 WHERE 에서** 걸러져 총수량이 2가 되었기 때문이다.  
+WHERE 는 행을, HAVING 은 묶은 결과를 거른다. 그래서 같은 데이터라도 WHERE 조건에 따라 HAVING 을 통과하는 그룹이 달라진다.

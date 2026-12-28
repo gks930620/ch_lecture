@@ -16,6 +16,9 @@ description: JDBC 연결, PreparedStatement, 트랜잭션, 커넥션 풀
 - `Connection`, `PreparedStatement`, `ResultSet`를 안전하게 사용할 수 있다.
 - 트랜잭션, 커넥션 풀, DAO 분리 등 실무 핵심 패턴을 적용할 수 있다.
 
+> **먼저 볼 것**: 이 장의 코드에는 SQL(`CREATE TABLE`, `INSERT`, `SELECT`, `UPDATE`)과 트랜잭션이 나온다. SQL이 처음이라면 [DB기초](../DB기초/index.md) ch1~ch4와 ch12를 먼저 보고 돌아오자.  
+> 로드맵 순서(① Java 기초 → ② DB 기초)대로 공부하는 중이라면 이 장은 건너뛰고, DB기초를 마친 뒤에 돌아와서 봐도 된다.
+
 ---
 
 ## 1. JDBC란
@@ -92,6 +95,8 @@ CREATE TABLE account (
 );
 INSERT INTO account(id, balance) VALUES (1, 10000), (2, 5000);
 ```
+
+> DB기초에서 배운 오라클과 모양이 조금 다르다. `AUTO_INCREMENT`(번호 자동 생성), `VARCHAR`, 여러 행 INSERT, 문제에 나오는 `LIMIT … OFFSET …` 등은 [부록 — 다른 DB 로 넘어갈 때](../DB기초/부록_다른DB로_넘어가기.md)에 정리해 두었다.
 
 > 프로그램을 껐다 켜도 데이터를 남기고 싶으면 URL을 `jdbc:h2:./testdb`(파일 DB)로 바꾼다. 이때는 테이블이 남아 있으므로, 두 번째 실행부터는 `CREATE TABLE`이 "이미 있는 테이블" 오류가 난다.
 
@@ -222,7 +227,7 @@ SQL 접근을 분리하면 테스트/유지보수성이 크게 향상된다.
 ## 11. 보안/성능 체크포인트
 
 1. 문자열 연결 SQL 금지 (항상 바인딩)
-2. N+1 쿼리 패턴 점검
+2. N+1 쿼리 패턴 점검 (목록을 1번 조회한 뒤 행마다 쿼리를 1번씩 더 보내, 쿼리가 N번 늘어나는 문제. 조인하거나 id를 모아 `IN`으로 한 번에 가져와 막는다)
 3. 인덱스 전략 확인
 4. 대량 처리 시 배치(`addBatch/executeBatch`) 검토
 
@@ -269,12 +274,22 @@ DROP TABLE MEMBER;   -- DB기초에서 만든 MEMBER 가 남아 있을 때만
 
 ### 13.3 접속 정보 바꾸기
 
-소스의 접속 주소는 자리만 잡아 둔 것이다. 본인 환경에 맞게 바꾼다.
+소스의 접속 주소는 자리만 잡아 둔 것이다. `DB주소`, `DB유저ID`, `DB비밀번호`를 본인 환경에 맞게 바꾼다.
 
 ```java
-// jdbc:oracle:thin:@주소:포트:SID
-DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:xe", "내계정", "내비밀번호");
+// jdbc:oracle:thin:@주소:포트/서비스이름
+DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521/XEPDB1", "내계정", "내비밀번호");
 ```
+
+주소의 끝부분은 설치한 오라클에 따라 다르다. (DB기초 ch1 §4.0에서 접속할 때 쓴 것과 같다)
+
+| 설치한 오라클 | 주소 |
+|---|---|
+| XE 18c·21c | `jdbc:oracle:thin:@localhost:1521/XEPDB1` |
+| Oracle Database Free | `jdbc:oracle:thin:@localhost:1521/FREEPDB1` |
+| 11g XE | `jdbc:oracle:thin:@localhost:1521:xe` (`/`가 아니라 `:`) |
+
+> 계정과 비밀번호가 맞는데도 `ORA-01017`(사용자명/비밀번호가 부적합)이 나면 이 주소부터 확인한다. 18c·21c XE에 `:xe`로 접속하면, 내 실습 계정이 없는 다른 공간에 연결되기 때문이다.
 
 ---
 

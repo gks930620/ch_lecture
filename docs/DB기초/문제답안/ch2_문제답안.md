@@ -19,6 +19,7 @@ CREATE TABLE MEMBER (
 );
 ```
 
+- `JOIN_DATE` 에는 시각까지 저장된다. 기본 화면에 날짜만 보일 뿐이다. 시각까지 보는 법(TO_CHAR)은 ch5 에서 배운다.
 - `MEMBER_NAME` 은 한글 10글자가 목표이므로 `VARCHAR2(10 CHAR)`(글자 수 단위) 또는 UTF-8 기준 바이트로 넉넉하게 `VARCHAR2(30)` 이면 된다. `VARCHAR2(10)` 은 한글 3글자밖에 못 넣으므로 오답.
 
 확인:
@@ -26,7 +27,7 @@ CREATE TABLE MEMBER (
 ```sql
 DESC MEMBER;
 INSERT INTO MEMBER (MEMBER_ID, LOGIN_ID, MEMBER_NAME) VALUES (1, 'hong123', '홍길동');
-SELECT * FROM MEMBER;   -- POINT 1000, JOIN_DATE 현재시각이 자동으로 들어갔는지 확인
+SELECT * FROM MEMBER;   -- POINT 1000, JOIN_DATE 오늘 날짜가 자동으로 들어갔는지 확인
 ```
 
 ## 2. VARCHAR2(10) 에 한글 6글자

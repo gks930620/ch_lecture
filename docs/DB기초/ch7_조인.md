@@ -47,9 +47,9 @@ FROM   EMP E
 JOIN   DEPT D ON E.DEPT_ID = D.DEPT_ID;
 ```
 
-- `EMP E` — 테이블에도 별칭을 붙인다. 이후 `E.컬럼` 으로 사용.
+- `EMP E` — 테이블에도 별칭을 붙인다. 이후 `E.컬럼` 으로 사용. 단, 컬럼 별칭과 달리 오라클의 테이블 별칭에는 `AS` 를 쓸 수 없다. (`FROM EMP AS E` 는 `ORA-00933` 오류)
 - `ON E.DEPT_ID = D.DEPT_ID` — **조인 조건**: 사원의 부서번호와 부서의 부서번호가 같은 행끼리 연결.
-- 양쪽 다 DEPT_ID 컬럼이 있으므로, 그냥 `DEPT_ID` 라고 쓰면 "column ambiguously defined" 오류. **어느 테이블 것인지 항상 명시**한다.
+- 양쪽 다 DEPT_ID 컬럼이 있으므로, 그냥 `DEPT_ID` 라고 쓰면 `ORA-00918: column ambiguously defined`(열의 정의가 애매합니다) 오류가 난다. **어느 테이블 것인지 항상 명시**한다.
 - `INNER JOIN` 이라고 써도 같다 (INNER 는 생략 가능).
 
 결과는 **11명**이다. 12명이 아니다!  
@@ -119,6 +119,22 @@ WHERE  O.ORDER_ID IS NULL;
 -- 마우스 (주문과 짝이 안 맞아 NULL 로 채워진 행 = 주문이 없는 상품)
 ```
 
+### 3.1 오른쪽 테이블의 조건은 ON 에 쓴다
+
+LEFT JOIN 에서 오른쪽 테이블에 거는 조건은 **ON 에 쓰느냐 WHERE 에 쓰느냐에 따라 결과가 달라진다.** (바로 위의 `WHERE O.ORDER_ID IS NULL` 은 예외다. 짝이 없는 행만 골라내려고 일부러 WHERE 에 쓴 것이라 ON 으로 옮기면 안 된다)
+
+```sql
+-- 상품별로 '나민호' 가 주문한 건수. 안 산 상품은 0 으로 나온다 → 6행
+SELECT P.PRODUCT_NAME, COUNT(O.ORDER_ID) AS 주문수
+FROM   PRODUCT P
+LEFT JOIN ORDERS O ON O.PRODUCT_ID = P.PRODUCT_ID
+                  AND O.CUSTOMER_NAME = '나민호'
+GROUP BY P.PRODUCT_NAME;
+```
+
+이 조건을 `WHERE O.CUSTOMER_NAME = '나민호'` 로 옮기면 3행만 남는다. WHERE 는 조인이 끝난 뒤에 행을 거르기 때문이다. 다른 고객만 산 의자·책상도, 주문이 없어 NULL 로 채워진 마우스도 여기서 빠지므로 LEFT JOIN 을 쓴 뜻이 없어진다.  
+게시판의 "글 목록 + 댓글 수"를 만들 때 바로 만나는 상황이다. WHERE 로 거르면 댓글이 없는 글이 목록에서 사라진다.
+
 ---
 
 ## 4. 3개 테이블 조인
@@ -183,18 +199,22 @@ LEFT JOIN DEPT D ON E.DEPT_ID = D.DEPT_ID;
 
 - `FROM A, B WHERE A.x = B.x` — WHERE 에 조인 조건을 쓰는 옛 방식 (INNER JOIN 과 동일).
 - `(+)` 가 붙은 쪽이 NULL 로 채워지는 쪽이다.
-- 유지보수 중인 옛 코드에 많아서 **읽을 줄은 알아야** 하지만, 새로 작성할 때는 ANSI JOIN 문법을 쓰자.
+- 유지보수 중인 옛 코드에 많아서 **읽을 줄은 알아야** 하지만, 새로 작성할 때는 ANSI JOIN 문법(앞에서 배운 `JOIN … ON`. 오라클 전용이 아니라 표준 SQL 문법이다)을 쓰자.
 
 > 참고: `FROM A, B` 에서 WHERE 조인 조건을 빼먹으면 A 행수 × B 행수의 모든 조합(카티션 곱)이 나온다.  
 > EMP × DEPT = 12 × 4 = 48행. 조인 결과가 이상하게 뻥튀기됐다면 조인 조건 누락부터 의심하자.
+
+> **조인 조건이 맞아도 행은 늘어날 수 있다.** 사원 1명이 주문을 여러 건 담당하면 그 사원의 행이 주문 수만큼 반복된다(1:N 관계).  
+> `EMP E JOIN ORDERS O ON O.EMP_ID = E.EMP_ID` 는 판매 사원이 3명뿐인데 10행이 나온다. 이 상태에서 `SUM(E.SALARY)` 를 구하면 세 사람의 실제 합계 11000 이 아니라 36100 이 된다.  
+> 조인한 뒤에 합계나 개수를 구할 때는 "지금 결과의 한 행이 무엇 1건인가"를 먼저 확인하자.
 
 ---
 
 ## 정리
 
 - 조인 = 쪼개 놓은 테이블을 조회 시점에 다시 연결. `JOIN 테이블 ON 연결조건`.
-- INNER JOIN 은 양쪽에 짝이 있는 행만, OUTER JOIN 은 짝 없는 행도 NULL 로 채워서 남긴다. 기본은 LEFT JOIN.
-- "짝이 없는 행 찾기" = LEFT JOIN + `WHERE 오른쪽키 IS NULL`.
+- INNER JOIN 은 양쪽에 짝이 있는 행만, OUTER JOIN 은 짝 없는 행도 NULL 로 채워서 남긴다. `JOIN` 이라고만 쓰면 INNER JOIN 이고, OUTER JOIN 이 필요할 때는 주로 LEFT JOIN 을 쓴다.
+- "짝이 없는 행 찾기" = LEFT JOIN + `WHERE 오른쪽키 IS NULL`. 그 밖에 오른쪽 테이블에 거는 조건은 WHERE 가 아니라 ON 에 쓴다.
 - 3개 조인은 JOIN 을 이어 붙이고, 셀프 조인은 같은 테이블에 별칭 두 개.
 - 옛 코드의 `WHERE A.x = B.x(+)` 는 OUTER JOIN 이다. 읽을 줄 알되, 새 코드는 ANSI 문법으로.
 

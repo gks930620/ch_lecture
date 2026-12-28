@@ -90,7 +90,7 @@
   <text x="709" y="369" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="'D2Coding','Consolas','Courier New',monospace">1012</text>
 
   <rect x="40" y="404" width="800" height="222" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
-  <text x="60" y="430" font-size="14" font-weight="bold" fill="#0f172a">네 함수가 각각 세는 칸 — 색 테두리 안이 분모다</text>
+  <text x="60" y="430" font-size="14" font-weight="bold" fill="#0f172a">네 함수가 각각 세는 칸 — 색칠된 칸만 세고 빗금 칸은 안 센다</text>
 
   <rect x="188" y="444" width="551" height="34" rx="8" fill="none" stroke="#334155" stroke-width="2"/>
   <text x="56" y="460" font-size="11" font-weight="bold" fill="#334155" font-family="'D2Coding','Consolas','Courier New',monospace">COUNT(*)</text>

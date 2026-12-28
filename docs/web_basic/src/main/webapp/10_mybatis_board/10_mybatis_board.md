@@ -50,6 +50,16 @@ title: 10_mybatis_board
 5) 실습 전략: In-memory vs MyBatis 실제 DB
 - 수업 초반에는 DB 설치 부담을 줄이기 위해 `InMemoryBoardDao`를 제공해 흐름을 실습. **현재 프로젝트는 이 In-memory DAO만 배선되어 동작합니다**(`BoardController`가 `InMemoryBoardDao`를 직접 생성). MyBatis/JDBC 의존성과 `mybatis-config`의 environments·SqlSessionFactory는 **주석 처리 상태**이며, `BoardMapper.xml`은 "앞으로 MyBatis로 전환할 때 쓸 참고 매퍼"입니다.
 - 이후 MyBatis로 전환(**수강생 직접 구현 과제**): MyBatis 기반 DAO 구현체를 작성하고, 주석 처리된 의존성/`environments`/`SqlSessionFactory`를 활성화한 뒤 `BoardMapper.xml`의 SQL로 실제 DB에 연동. (바로 실행되는 완성본이 아니라 직접 구현해야 하는 단계임에 주의.)
+  - **DB 준비**: 제공된 `sql/board_schema.sql`과 `BoardMapper.xml`은 MySQL 문법이라, DB기초에서 쓰던 오라클에서는 실행되지 않습니다(`AUTO_INCREMENT`, `TEXT`, `LIMIT`가 없음). MySQL을 새로 설치하지 않으려면 Java ch15에서 쓴 **H2**를 쓰면 됩니다. H2에 맞추려고 SQL과 매퍼를 고칠 필요는 없습니다. 단, 목록 화면은 `selectList(null)`을 호출하므로, 아래 '계약 주의'에 적은 처리는 H2에서도 해야 합니다.
+    1. `pom.xml`: `mybatis` 의존성의 주석을 풀고, MySQL 드라이버 대신 `com.h2database` / `h2` / `2.2.224`를 추가합니다.
+    2. `mybatis-config.xml`: `environments`의 주석을 풀고 `driver`는 `org.h2.Driver`, `url`은 `jdbc:h2:mem:web_basic;DB_CLOSE_DELAY=-1`, `username`은 `sa`, `password`는 빈 값으로 바꿉니다.
+    3. `SqlSessionFactory`를 만든 직후 아래를 한 번 실행해 테이블을 만듭니다. (메모리 DB라 서버를 끄면 데이터도 사라집니다)
+       ```java
+       Resources.setCharset(StandardCharsets.UTF_8);
+       try (SqlSession session = factory.openSession(true)) {
+           new ScriptRunner(session.getConnection()).runScript(Resources.getResourceAsReader("sql/board_schema.sql"));
+       }
+       ```
 - 전환 시 포인트: SqlSessionFactory 설정, 트랜잭션 처리, 매퍼 네임스페이스 일치 여부.
 - 계약 주의: 현재 `BoardMapper.xml`의 `selectList`는 항상 `LIMIT #{offset},#{limit}`를 요구하지만, DAO 인터페이스와 컨트롤러는 `selectList(null)`처럼 offset/limit 없이도 호출합니다. 실제 MyBatis로 전환하면 이 경우 바인딩 오류가 나므로, 파라미터가 없을 때의 분기(동적 SQL 또는 기본값)를 함께 구현해야 합니다.
 

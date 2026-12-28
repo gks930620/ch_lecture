@@ -41,7 +41,8 @@ CREATE TABLE MEMO (
 DESC MEMO;          -- DESCRIBE 의 줄임. 컬럼명/NULL허용/자료형이 보인다
 ```
 
-`DESC` 는 SQL 문장이 아니라 SQL*Plus / SQL Developer 가 제공하는 **클라이언트 명령**이다. 그래서 Java 코드(JDBC)에서는 실행되지 않는다.
+`DESC` 는 SQL 문장이 아니라 SQL*Plus / SQL Developer 가 제공하는 **클라이언트 명령**이다. 그래서 Java 코드(JDBC)에서는 실행되지 않는다.  
+`DESC` 가 안 되는 도구라면 대신 이 SQL 을 쓴다: `SELECT COLUMN_NAME, DATA_TYPE, DATA_LENGTH, NULLABLE FROM USER_TAB_COLUMNS WHERE TABLE_NAME = 'MEMO';`
 
 ### 1.1 이름 규칙
 
@@ -62,7 +63,7 @@ DESC MEMO;          -- DESCRIBE 의 줄임. 컬럼명/NULL허용/자료형이 �
 | **핵심** | `VARCHAR2(n)` | 가변 길이 문자열 (최대 n 바이트) | 이름, 이메일, 제목 |
 | **핵심** | `NUMBER(p, s)` | 숫자 (전체 p자리, 소수점 이하 s자리) | 금액, 수량, 비율 |
 | **핵심** | `DATE` | 날짜 + 시각 (년월일시분초) | 입사일, 주문일 |
-| **핵심** | `CLOB` | 아주 긴 문자열 (최대 수 TB — 사실상 무제한) | 게시글 본문 |
+| **핵심** | `CLOB` | 아주 긴 문자열 (최대 수십 TB — 사실상 무제한) | 게시글 본문 |
 | 참고 | `CHAR(n)` | 고정 길이 문자열 (항상 n 바이트) | 'Y'/'N' 플래그 정도 |
 | 참고 | `TIMESTAMP` | DATE + 소수점 초 | 로그 기록 시각 |
 | 참고 | `BLOB` | 이진 데이터 | 이미지, 파일 |
@@ -117,7 +118,7 @@ CREATE TABLE BOARD (
 - `DEFAULT 값` — INSERT 할 때 값을 안 주면 대신 들어갈 값.
 - `SYSDATE` — 현재 날짜/시각을 돌려주는 오라클 내장 함수.
 
-제약조건은 종류가 더 많다(UNIQUE, CHECK, FOREIGN KEY). ch9 에서 제대로 다루고, 지금은 위 세 개면 충분하다.
+제약조건은 종류가 더 많다(UNIQUE, CHECK, FOREIGN KEY). ch9 에서 제대로 다루고, 지금은 `NOT NULL` 과 `PRIMARY KEY` 두 개면 충분하다. (`DEFAULT` 는 제약조건이 아니라, 값을 안 줬을 때 대신 넣을 값을 정해 두는 설정이다)
 
 ---
 
@@ -158,7 +159,7 @@ CREATE TABLE DEPT (
 ```
 
 - `CONSTRAINT PK_DEPT PRIMARY KEY` — 제약조건에 `PK_DEPT` 라는 이름을 붙인 것. 이름을 생략해도 되지만(오라클이 `SYS_C…` 라는 임의 이름을 붙임), 이름이 있어야 오류 메시지를 읽기 쉽다. ch9 에서 자세히.
-- EMP 테이블의 `FOREIGN KEY ... REFERENCES DEPT(DEPT_ID)` — "EMP.DEPT_ID 에는 DEPT 에 실제로 있는 부서번호만 들어갈 수 있다"는 제약. 역시 ch9 에서.
+- EMP 테이블의 `FOREIGN KEY ... REFERENCES DEPT(DEPT_ID)` — "EMP.DEPT_ID 에 부서번호를 넣으려면 DEPT 에 실제로 있는 번호여야 한다"는 제약. 비워 두는 것(NULL)은 허용된다. 아직 부서가 없는 1012번 신동엽이 그 예다. 역시 ch9 에서.
 
 ---
 

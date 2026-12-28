@@ -16,6 +16,8 @@ description: SELECT, WHERE 조건(비교/LIKE/IN/BETWEEN/NULL), ORDER BY, DISTIN
 
 SQL 의 절반은 SELECT 다. 실무에서 가장 많이 쓰고, 이후 모든 챕터의 기반이 된다.
 
+> **시작하기 전에** [실습테이블.sql](실습테이블.sql) 을 다시 실행해 초기화하자. ch3 에서 바꾼 값(추가한 사원, 2배로 올린 보너스 등)이 남아 있으면 앞으로 나오는 예제의 결과가 설명과 달라진다.
+
 ---
 
 ## 1. SELECT 기본
@@ -65,7 +67,7 @@ SELECT DISTINCT JOB FROM EMP;
 
 ```sql
 SELECT 1 + 1 FROM DUAL;        -- 2
-SELECT SYSDATE FROM DUAL;      -- 현재 날짜/시각
+SELECT SYSDATE FROM DUAL;      -- 현재 날짜/시각 (화면에는 26/12/29 처럼 날짜만 보인다. 시각까지 보는 법은 ch5 §4.1)
 ```
 
 함수 연습할 때(ch5) 계속 쓰게 된다.
@@ -101,8 +103,14 @@ SELECT * FROM EMP WHERE DEPT_ID = 20 AND SALARY >= 5000;
 -- 부장 또는 과장
 SELECT * FROM EMP WHERE JOB = '부장' OR JOB = '과장';
 
--- 인사팀(10) 이거나 영업팀(30) 이면서 월급 3000 이상?  괄호에 따라 뜻이 달라진다
-SELECT * FROM EMP WHERE (DEPT_ID = 10 OR DEPT_ID = 30) AND SALARY >= 3000;
+-- 인사팀(10) 또는 영업팀(30) 이면서, 월급 5000 이상 → 4명
+SELECT * FROM EMP WHERE (DEPT_ID = 10 OR DEPT_ID = 30) AND SALARY >= 5000;
+
+-- 괄호를 빼면 뜻이 달라진다: 인사팀은 전원 + 영업팀은 5000 이상만 → 5명 (월급 3000 인 강호동도 나온다)
+SELECT * FROM EMP WHERE DEPT_ID = 10 OR DEPT_ID = 30 AND SALARY >= 5000;
+
+-- NOT 은 뒤의 조건을 뒤집는다: 개발팀이 아닌 사원 → 7명 (DEPT_ID <> 20 과 같다)
+SELECT * FROM EMP WHERE NOT (DEPT_ID = 20);
 ```
 
 AND 가 OR 보다 먼저 계산된다. 섞어 쓸 때는 **괄호로 의도를 명확히** 하자.
@@ -138,8 +146,10 @@ SELECT * FROM EMP WHERE EMP_NAME LIKE '%수';     -- '수' 로 끝나는 이름 
 
 ### 2.5 NULL 비교 — IS NULL / IS NOT NULL
 
-NULL 은 "값이 없음"이라는 특별한 상태다. 0도 아니고 빈 문자열도 아니다.  
+NULL 은 "값이 없음"이라는 특별한 상태다. 숫자 0 이나 공백 한 칸 `' '` 과는 다르다.  
 **NULL 은 `=` 로 비교할 수 없다.**
+
+> **오라클은 빈 문자열 `''` 을 NULL 로 다룬다.** 그래서 `WHERE JOB = ''` 로는 아무것도 못 찾고, `WHERE JOB IS NULL` 로 찾아야 한다. MySQL 같은 다른 DB 는 `''` 와 NULL 을 구분하므로 옮겨 갈 때 주의하자.
 
 ```sql
 SELECT * FROM EMP WHERE BONUS = NULL;       -- 0건! (문법 오류는 아니지만 결과가 '알 수 없음'이라 한 행도 통과 못 함)
@@ -209,7 +219,7 @@ FROM (어느 테이블에서) → WHERE (행 거르고) → SELECT (열 고르�
 
 ## 문제
 
-실습테이블 기준. **문제를 풀기 전에** 실습테이블.sql 을 다시 실행해 초기화하고 시작하자. (ch3 에서 넣어 본 사원 1013 박보검 · 1014 아이유 가 남아 있으면 결과 건수가 답안과 달라진다. 특히 아이유의 이메일도 `lee` 로 시작해서 4번 답이 2건이 된다.)
+실습테이블 기준. 이 챕터를 시작할 때 초기화하지 않았다면 **지금** 실습테이블.sql 을 다시 실행하고 풀자. (ch3 에서 넣어 본 사원 1013 박보검 · 1014 아이유 가 남아 있으면 결과 건수가 답안과 달라진다. 특히 아이유의 이메일도 `lee` 로 시작해서 4번 답이 2건이 된다.)
 
 1. EMP 에서 이름, 직급, 월급, 연봉(월급×12)을 조회하시오. 컬럼 제목은 각각 이름/직급/월급/연봉 으로 나오게 하시오.
 2. 월급이 3000 이상 5500 이하인 사원의 이름과 월급을, 월급 많은 순으로 조회하시오. (BETWEEN 사용)

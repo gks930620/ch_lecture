@@ -30,9 +30,10 @@ title: 11_paging_search
   ORDER BY id DESC
   LIMIT #{offset}, #{limit}
   ```
+- `CONCAT`과 `LIMIT`는 MySQL 문법입니다. DB기초에서 배운 오라클의 `||`와 `OFFSET … FETCH`에 해당합니다. (→ [부록 — 다른 DB 로 넘어갈 때](../../../../../DB기초/부록_다른DB로_넘어가기.md))
 - 성능 팁
-  - OFFSET이 큰 경우 성능 저하가 있으므로 keyset pagination 고려(예: WHERE id < last_id LIMIT size)
-  - 인덱스 설계: 검색 대상 컬럼에 대한 적절한 인덱스 필요(복합 인덱스 고려)
+  - OFFSET이 큰 경우 성능 저하가 있으므로 keyset pagination 고려(예: `WHERE id < 마지막으로_본_id ORDER BY id DESC LIMIT 10`. `ORDER BY`를 빼면 이어지는 글이 아니라 엉뚱한 글이 나옵니다)
+  - 인덱스 설계: 정렬이나 `=`·범위 조건에 자주 쓰는 컬럼에 인덱스를 만듭니다(예: `created_at`). 단, **위 예시처럼 앞에 `%`가 붙은 `LIKE '%검색어%'`는 제목에 인덱스를 만들어도 쓰지 못합니다**(DB기초 ch10 §2.4). 글이 아주 많아져 검색이 느려지면 앞부분 일치(`LIKE '검색어%'`)로 바꾸거나 전문 검색(MySQL의 FULLTEXT 인덱스 등)을 검토합니다.
 
 4) 검색과 페이징 연동
 - 검색어가 있는 경우 전체 카운트(total)를 재계산해야 정확한 페이지 수를 산출.

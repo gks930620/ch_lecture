@@ -137,8 +137,9 @@ public class CommunityService {
 @Transactional(isolation = Isolation.READ_COMMITTED)  // 지정하지 않으면 DB의 기본값을 쓴다
 ```
 
-> **격리 수준을 올려도 "갱신 유실"은 따로 막아야 한다.**
-> 두 사람이 동시에 글을 조회할 때 `읽기(10) → 자바에서 +1 → 저장(11)`을 각자 하면, 조회수는 12가 아니라 11이 된다.
+> **읽고 → 자바에서 계산하고 → 저장하는 방식은 격리 수준과 상관없이 조심해야 한다.**
+> 두 사람이 동시에 글을 조회할 때 `읽기(10) → 자바에서 +1 → 저장(11)`을 각자 하면, 조회수는 12가 아니라 11이 된다. 이것을 "갱신 유실"이라고 한다.
+> 격리 수준을 `SERIALIZABLE`로 올리면 늦은 쪽 저장이 오류로 실패한다(MariaDB 11.6.2부터는 기본값인 `REPEATABLE_READ`에서도 그렇다). 조용히 사라지지는 않지만, 다시 시도하는 코드가 따로 필요하다.
 > 그래서 이 프로젝트는 `update ... set viewCount = viewCount + 1`처럼 **DB가 직접 더하게** 한다(`CommunityRepository.increaseViewCount`).
 
 ---

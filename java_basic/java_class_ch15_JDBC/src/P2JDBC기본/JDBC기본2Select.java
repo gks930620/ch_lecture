@@ -17,7 +17,7 @@ public class JDBC기본2Select {
         Statement stmt=null;
         ResultSet rs=null;
         try {
-            conn= DriverManager.getConnection("jdbc:oracle:thin:@DB주소:1521:xe","DB유저ID","DB비밀번호");  //2.연결 (DB주소·유저ID·비밀번호는 본인 환경에 맞게 변경)
+            conn= DriverManager.getConnection("jdbc:oracle:thin:@DB주소:1521/XEPDB1","DB유저ID","DB비밀번호");  //2.연결 (DB주소·유저ID·비밀번호는 본인 환경에 맞게 변경)
             //3.쿼리실행및 데이터처리
             stmt = conn.createStatement();  //이 stmt는 위의 주소에서 쿼리 실행하는 객체
             String sql= """

@@ -63,7 +63,7 @@
   <text x="64" y="340" font-size="11" fill="#475569">진하게 칠한 마지막 줄에서 갈린다 — RANK 만 3등을 건너뛰고 4등으로 간다.</text>
 
   <rect x="40" y="380" width="800" height="190" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
-  <text x="64" y="404" font-size="14" font-weight="bold" fill="#0f172a">등수 자리 채우기 — 건너뛴 3등을 빈칸으로 그려 보면</text>
+  <text x="64" y="398" font-size="14" font-weight="bold" fill="#0f172a">등수 자리 채우기 — 건너뛴 3등을 빈칸으로 그려 보면</text>
 
   <text x="275" y="414" font-size="10.5" fill="#64748b" text-anchor="middle">1등</text>
   <text x="415" y="414" font-size="10.5" fill="#64748b" text-anchor="middle">2등</text>

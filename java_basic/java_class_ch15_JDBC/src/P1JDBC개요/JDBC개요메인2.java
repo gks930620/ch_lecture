@@ -15,7 +15,9 @@ public class JDBC개요메인2 {
         //이건 전부 interface.
     
         // oracle->mysql DB변경을 하고 싶을 때
-        //이론적으로  Class.forName()의 driver와 DriverManger.getConnection만 바꾸면 됨
+        //자바 코드는 Class.forName()의 driver와 DriverManager.getConnection()의 주소만 바꾸면 됨
+        //단, 쿼리문(SQL)은 따로 고쳐야 함. 시퀀스.NEXTVAL, SYSDATE, || 처럼 오라클 문법으로 쓴 부분은
+        //다른 DB에서 오류가 나거나 결과가 달라짐
         
         Connection conn = null;
         Statement stmt = null;

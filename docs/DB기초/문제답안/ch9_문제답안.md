@@ -69,3 +69,36 @@ WHERE  TABLE_NAME = 'EMP';
 UNIQUE 는 "**값이 있다면** 중복 금지"라는 규칙이다.  
 NULL 은 '값 없음'이어서 비교 자체가 성립하지 않고(NULL = NULL 도 참이 아니다), 오라클은 단일 컬럼 UNIQUE 에서 NULL 을 개수 제한 없이 허용한다.  
 "이메일은 중복도 안 되고 반드시 있어야 한다"가 요구사항이라면 UNIQUE 와 **NOT NULL 을 함께** 걸어야 한다.
+
+## 6. 별점 테이블 (연결 테이블 + 묶음 UNIQUE)
+
+```sql
+CREATE TABLE PRODUCT_RATING (
+    EMP_ID      NUMBER(4) NOT NULL
+        CONSTRAINT FK_RATING_EMP REFERENCES EMP(EMP_ID),
+    PRODUCT_ID  NUMBER(4) NOT NULL
+        CONSTRAINT FK_RATING_PRODUCT REFERENCES PRODUCT(PRODUCT_ID),
+    SCORE       NUMBER(1) NOT NULL
+        CONSTRAINT CK_RATING_SCORE CHECK (SCORE BETWEEN 1 AND 5),
+    CONSTRAINT UQ_PRODUCT_RATING UNIQUE (EMP_ID, PRODUCT_ID)
+);
+```
+
+확인:
+
+```sql
+INSERT INTO PRODUCT_RATING (EMP_ID, PRODUCT_ID, SCORE) VALUES (1002, 2001, 5);
+
+-- 같은 사원이 같은 상품에 한 번 더
+INSERT INTO PRODUCT_RATING (EMP_ID, PRODUCT_ID, SCORE) VALUES (1002, 2001, 3);
+-- ORA-00001: unique constraint (UQ_PRODUCT_RATING) violated
+
+-- 별점 6
+INSERT INTO PRODUCT_RATING (EMP_ID, PRODUCT_ID, SCORE) VALUES (1003, 2001, 6);
+-- ORA-02290: check constraint (CK_RATING_SCORE) violated
+```
+
+- `UNIQUE (EMP_ID, PRODUCT_ID)` 는 두 컬럼을 묶는 제약이라 테이블 레벨로만 쓸 수 있다.
+- `PRIMARY KEY (EMP_ID, PRODUCT_ID)` 로 만들어도 정답이다. 기본키도 중복을 막는다.
+- `SCORE` 에 NOT NULL 을 빼면 별점이 NULL 인 행이 들어간다. CHECK 는 NULL 을 막지 않는다(§1).
+- 별점을 고치는 것은 INSERT 가 아니라 `UPDATE PRODUCT_RATING SET SCORE = 3 WHERE EMP_ID = 1002 AND PRODUCT_ID = 2001;` 이다.

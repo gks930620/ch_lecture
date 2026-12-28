@@ -61,7 +61,7 @@ SELECT AVG(NVL(BONUS, 0))  FROM EMP;   -- 전원 기준 평균 (안 받는 사�
 
 ![COUNT/AVG 의 분모 — EMP.BONUS 12칸 중 값 7칸과 NULL 5칸을 함수별로 어떻게 세는지 비교](DB기초_images/count-avg-denominator.svg)
 
-분자(보너스 합계 2750)는 넷 다 같다. **달라지는 건 분모뿐**이다 — 그래서 392.86 과 229.17 로 갈린다.
+`COUNT` 는 칸 수를 세기만 하고, 나누기를 하는 것은 두 `AVG` 다. 두 `AVG` 의 분자(보너스 합계 2750)는 같다. **달라지는 건 분모(7 과 12)뿐**이다 — 그래서 392.86 과 229.17 로 갈린다.
 
 ### 1.2 COUNT(DISTINCT 컬럼)
 
@@ -209,5 +209,6 @@ FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY
    FROM   EMP
    GROUP BY DEPT_ID;
    ```
+7. 문제 4를 고쳐, **수량이 2개 이상인 주문만** 대상으로 상품별 총 수량이 4개 이상인 상품을 다시 조회하시오. 결과가 3개 상품에서 2개로 줄어드는 이유를 WHERE 와 HAVING 의 실행 순서로 설명하시오.
 
 → [답안 보기](문제답안/ch6_문제답안.md)

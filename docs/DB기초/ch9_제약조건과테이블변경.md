@@ -1,7 +1,7 @@
 ---
 layout: default
 title: ch9_제약조건과테이블변경
-description: PK/FK/UNIQUE/CHECK/NOT NULL 제약조건, ALTER TABLE, 데이터 딕셔너리
+description: PK/FK/UNIQUE/CHECK/NOT NULL 제약조건, 다대다 연결 테이블, ALTER TABLE, 데이터 딕셔너리
 ---
 
 # ch9_제약조건과테이블변경
@@ -11,6 +11,7 @@ description: PK/FK/UNIQUE/CHECK/NOT NULL 제약조건, ALTER TABLE, 데이터 �
 ## 학습 목표
 - 5가지 제약조건(NOT NULL, UNIQUE, PRIMARY KEY, FOREIGN KEY, CHECK)을 설명하고 걸 수 있다.
 - 외래키(FK)가 부모-자식 테이블을 어떻게 보호하는지 안다.
+- 다대다(N:M) 관계를 연결 테이블로 만들고, "한 사람이 한 번만"이라는 규칙을 UNIQUE 로 지키게 할 수 있다.
 - ALTER TABLE 로 만들어진 테이블을 변경할 수 있다.
 - USER_CONSTRAINTS 로 제약조건을 조회할 수 있다.
 
@@ -26,8 +27,10 @@ description: PK/FK/UNIQUE/CHECK/NOT NULL 제약조건, ALTER TABLE, 데이터 �
 | `NOT NULL` | NULL 금지 | 이름은 반드시 있어야 |
 | `UNIQUE` | 중복 금지 (NULL 은 허용) | 이메일 중복 불가 |
 | `PRIMARY KEY` | 중복 금지 + NULL 금지, 테이블당 1개 | 사원번호 |
-| `FOREIGN KEY` | 다른 테이블(부모)에 있는 값만 허용 | 부서번호는 DEPT 에 있는 것만 |
-| `CHECK` | 지정한 조건을 만족하는 값만 | 월급은 0 이상 |
+| `FOREIGN KEY` | 다른 테이블(부모)에 있는 값만 허용 (NULL 은 허용) | 부서번호는 DEPT 에 있는 것만 |
+| `CHECK` | 지정한 조건을 만족하는 값만 (NULL 은 허용) | 월급은 0 이상 |
+
+> NULL 을 막는 것은 `NOT NULL` 과 `PRIMARY KEY` 뿐이다. FK 나 CHECK 를 걸어도 값을 비워 두면 그대로 들어간다. 부서가 없는 신동엽이 EMP 에 들어 있는 이유다. 반드시 값이 있어야 하면 `NOT NULL` 을 함께 건다.
 
 한 번에 다 걸어 보면:
 
@@ -52,12 +55,13 @@ CREATE TABLE MEMBER (
 ```
 
 - `CONSTRAINT 이름 규칙` 형태. 이름을 생략하면 오라클이 `SYS_C0012345` 같은 이름을 자동으로 붙인다.
-- **이름을 붙이는 이유**: 오류 메시지에 제약조건 이름이 나온다. `PK_MEMBER violated` 는 바로 알아보지만 `SYS_C0012345 violated` 는 찾아봐야 한다.
+- **이름을 붙이는 이유**: 오류 메시지에 제약조건 이름이 나온다. `PK_MEMBER violated` 는 바로 알아보지만 `SYS_C0012345 violated` 는 찾아봐야 한다. 단, `NOT NULL` 위반(`ORA-01400`)은 제약조건 이름 대신 테이블·컬럼 이름이 나오므로 이름을 생략해도 불편이 없다.
 - 관례: `PK_테이블`, `FK_테이블_참조`, `UQ_`, `CK_`, `NN_`.
+- **외래키는 쓰는 자리에 따라 모양이 다르다.** 컬럼 바로 뒤에 쓸 때는 어느 컬럼인지 이미 정해져 있으므로 `FOREIGN KEY` 를 빼고 `REFERENCES 부모테이블(컬럼)` 만 쓴다. 아래 §1.1 처럼 따로 모아 쓸 때만 `FOREIGN KEY (내컬럼) REFERENCES 부모테이블(컬럼)` 로 쓴다. 컬럼 뒤에 `FOREIGN KEY` 를 붙이면 `ORA-02253`(제약조건 이름 없이 썼다면 `ORA-00907`) 오류가 난다.
 
 ### 1.1 테이블 레벨 정의
 
-컬럼 뒤에 쓰는 대신, 컬럼 정의를 다 끝내고 모아서 쓸 수도 있다. **두 컬럼 이상을 묶는 제약은 이 방식만 가능**하다.
+컬럼 뒤에 쓰는 대신, 컬럼 정의를 다 끝내고 모아서 쓸 수도 있다. **두 컬럼 이상을 묶는 제약은 이 방식만 가능**하다. 반대로 `NOT NULL` 은 컬럼 뒤에만 쓸 수 있다. (모아 쓰는 자리에 `NOT NULL (컬럼)` 이라고 쓰면 `ORA-00904` 오류가 난다)
 
 ```sql
 CREATE TABLE ORDER_ITEM (
@@ -106,7 +110,10 @@ DELETE FROM DEPT WHERE DEPT_ID = 20;
 
 ![FK 양방향 차단 — 없는 부서번호 INSERT 는 ORA-02291, 참조 중인 부모 DELETE 는 ORA-02292 로 막히고, ON DELETE 옵션으로 뒷처리를 정할 수 있다](DB기초_images/fk-constraint-blocking.svg)
 
-같은 20번 부서를 두고 방향만 다를 뿐이다. 02291 은 **자식 쪽 값**을, 02292 는 **부모 쪽 행**을 손봐야 풀린다.
+같은 외래키 `FK_EMP_DEPT` 에 걸린 오류지만 막힌 방향이 반대다. 그래서 푸는 방법도 다르다.
+
+- `ORA-02291` — **없는 부모**(99번 부서)를 먼저 넣거나, 사원의 부서번호를 있는 번호로 고친다.
+- `ORA-02292` — 20번을 쓰는 **자식 쪽 행**(사원)을 먼저 지우거나 다른 부서로 옮긴다. 부모 행을 고쳐서는 풀리지 않는다.
 
 ### 2.1 ON DELETE 옵션
 
@@ -122,6 +129,36 @@ FOREIGN KEY (DEPT_ID) REFERENCES DEPT(DEPT_ID) ON DELETE SET NULL
 
 기본값(아무것도 안 씀)은 "자식 있으면 삭제 거부"다. CASCADE 는 편하지만 연쇄 삭제 사고 위험이 있어서 신중히 쓴다.
 
+### 2.2 다대다(N:M) — 연결 테이블과 두 컬럼 UNIQUE
+
+사원이 상품에 "좋아요"를 누르는 기능을 만든다고 하자. 사원 1명이 상품 여러 개를 누르고, 상품 1개를 사원 여러 명이 누른다. 이런 관계를 **다대다(N:M)** 라고 한다.
+
+외래키 컬럼 하나로는 담을 수 없다. EMP 에 상품번호 칸을 두면 상품을 1개밖에 못 적고, PRODUCT 에 사원번호 칸을 두면 사원을 1명밖에 못 적는다. 그래서 **둘을 잇는 테이블을 따로 만든다.** 이 테이블의 한 행이 "누가 무엇을 눌렀다" 1건이다.
+
+```sql
+CREATE TABLE PRODUCT_LIKE (
+    EMP_ID      NUMBER(4) NOT NULL
+        CONSTRAINT FK_LIKE_EMP REFERENCES EMP(EMP_ID),
+    PRODUCT_ID  NUMBER(4) NOT NULL
+        CONSTRAINT FK_LIKE_PRODUCT REFERENCES PRODUCT(PRODUCT_ID),
+    REG_DATE    DATE DEFAULT SYSDATE,
+    CONSTRAINT UQ_PRODUCT_LIKE UNIQUE (EMP_ID, PRODUCT_ID)   -- 사원 1명이 상품 1개에 한 번만
+);
+```
+
+```sql
+INSERT INTO PRODUCT_LIKE (EMP_ID, PRODUCT_ID) VALUES (1002, 2001);   -- 이영희 → 노트북
+INSERT INTO PRODUCT_LIKE (EMP_ID, PRODUCT_ID) VALUES (1002, 2003);   -- 이영희 → 키보드 (다른 상품이라 된다)
+INSERT INTO PRODUCT_LIKE (EMP_ID, PRODUCT_ID) VALUES (1003, 2001);   -- 박민수 → 노트북 (다른 사원이라 된다)
+
+INSERT INTO PRODUCT_LIKE (EMP_ID, PRODUCT_ID) VALUES (1002, 2001);   -- 이영희 → 노트북을 한 번 더
+-- ORA-00001: unique constraint (UQ_PRODUCT_LIKE) violated
+```
+
+- 두 컬럼을 묶은 `UNIQUE` 는 **조합이 겹치면 안 된다**는 뜻이다. 이영희도, 노트북도 각각은 여러 번 나올 수 있다.
+- "한 사람이 한 번만"을 프로그램에서만 검사하면, 버튼을 빠르게 두 번 눌렀을 때 둘 다 검사를 통과할 수 있다. DB 의 UNIQUE 가 마지막에 막아 준다.
+- 장바구니(회원–상품), 수강신청(학생–강의), 투표(회원–투표)도 모두 같은 모양이다.
+
 ---
 
 ## 3. ALTER TABLE — 만든 테이블 고치기
@@ -132,7 +169,7 @@ FOREIGN KEY (DEPT_ID) REFERENCES DEPT(DEPT_ID) ON DELETE SET NULL
 -- 컬럼 추가
 ALTER TABLE MEMBER ADD PHONE VARCHAR2(20);
 
--- 컬럼 자료형/크기 변경 (데이터가 이미 있으면 줄이기는 제한됨)
+-- 컬럼 자료형/크기 변경 (데이터가 이미 있으면 문자 → 숫자·날짜 같은 자료형 변경은 ORA-01439 로 막히고, 줄이기도 제한됨)
 ALTER TABLE MEMBER MODIFY PHONE VARCHAR2(30);
 
 -- 컬럼 이름 변경
@@ -189,6 +226,7 @@ CONSTRAINT_TYPE: `P`=기본키, `R`=외래키(Referential), `U`=UNIQUE, `C`=CHEC
 - 제약조건은 DB 차원의 데이터 검증: NOT NULL / UNIQUE / PK(유일+필수) / FK(부모에 있는 값만) / CHECK(조건).
 - 제약조건에는 이름을 붙이자(`PK_테이블` 등) — 오류 메시지가 읽기 쉬워진다.
 - FK 는 "없는 부모값 입력"과 "참조되는 부모 삭제"를 막는다. ON DELETE CASCADE/SET NULL 로 동작 변경 가능.
+- 다대다(N:M)는 외래키 2개를 가진 연결 테이블로 만든다. "한 사람이 한 번만"이라는 규칙은 두 컬럼을 묶은 `UNIQUE (A, B)` 로 지키게 한다.
 - 운영 테이블 변경은 `ALTER TABLE ADD / MODIFY / RENAME COLUMN / DROP COLUMN / ADD CONSTRAINT`.
 - 내 테이블/제약 확인: `USER_TABLES`, `USER_CONSTRAINTS`.
 
@@ -206,8 +244,13 @@ CONSTRAINT_TYPE: `P`=기본키, `R`=외래키(Referential), `U`=UNIQUE, `C`=CHEC
 3. BOARD 에 `WRITER_ID = 9999, TITLE = '아무말', CATEGORY = '자유'` 인 글을 INSERT 하면 어떻게 되는가? (BOARD_ID 는 1로) 오류가 난다면 어떤 제약조건 때문인가?
 4. EMP 테이블에 걸려 있는 제약조건의 이름과 종류를 조회하는 SQL 을 작성하고 실행 결과를 확인하시오.
 5. (생각해보기) 회원 테이블의 이메일 컬럼에 UNIQUE 를 걸었다. 이메일이 NULL 인 회원이 2명 있어도 위반이 아닌 이유는?
+6. 사원이 상품에 별점을 매기는 테이블 `PRODUCT_RATING` 을 만드시오. (제약조건 이름 포함)
+   - `EMP_ID`, `PRODUCT_ID` : 숫자 4자리, 각각 EMP 와 PRODUCT 를 참조하는 외래키 (FK_RATING_EMP, FK_RATING_PRODUCT), NULL 금지
+   - `SCORE` : 숫자 1자리, 1~5 만 허용 (CK_RATING_SCORE), NULL 금지
+   - 사원 1명은 상품 1개에 별점을 한 번만 매길 수 있다 (UQ_PRODUCT_RATING)
+   - 만든 뒤, 같은 사원이 같은 상품에 별점을 두 번 넣을 때와 별점 6을 넣을 때 각각 어떤 오류가 나는지 확인하시오.
 
-> **실습 뒤 정리**: 이 장에서 만든 `ORDER_ITEM` 은 다 쓰면 `DROP TABLE ORDER_ITEM;` 으로 지운다. `BOARD` 는 ch10 예제에서 다시 쓰므로 ch10 까지 마친 뒤 `DROP TABLE BOARD;` 로 지운다.  
-> 데이터를 초기화하려면 실습테이블.sql 을 다시 실행한다. (두 테이블이 남아 있어도 `CASCADE CONSTRAINTS` 덕분에 실행된다)
+> **실습 뒤 정리**: 이 장에서 만든 `ORDER_ITEM`, `PRODUCT_LIKE`, `PRODUCT_RATING` 은 다 쓰면 `DROP TABLE ORDER_ITEM;` 처럼 하나씩 지운다. `BOARD` 는 ch10 예제에서 다시 쓰므로 ch10 까지 마친 뒤 `DROP TABLE BOARD;` 로 지운다.  
+> 데이터를 초기화하려면 실습테이블.sql 을 다시 실행한다. (이 테이블들이 남아 있어도 `CASCADE CONSTRAINTS` 덕분에 실행된다)
 
 → [답안 보기](문제답안/ch9_문제답안.md)
