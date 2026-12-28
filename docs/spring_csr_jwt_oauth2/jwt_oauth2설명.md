@@ -51,12 +51,19 @@ title: jwt_oauth2설명
 Security가 **302 redirect**로 브라우저를 카카오 로그인페이지로 보내주고,  
 그 사이 필요한 정보(OAuth2AuthorizationRequest)는 **세션**에 담아둔다.
 
-이 프로젝트는 그 두 가지 전제가 모두 깨진다.
-1. **세션이 없다** — `SessionCreationPolicy.STATELESS`라서 OAuth2 요청 정보를 담아둘 세션이 없다. 직접 보관해야 한다.
-2. **302를 줘도 화면이 안 넘어간다** — CSR 프론트는 `fetch`로 요청하는데, fetch는 302를 받으면 **자바스크립트가 알아서 따라가 버리고**(응답만 바뀔 뿐) 브라우저 주소창은 그대로다. 즉 사용자를 카카오 로그인 화면으로 보낼 수가 없다.
+이 프로젝트는 세션을 쓰지 않으므로(`SessionCreationPolicy.STATELESS`) 이 정보를 담아둘 곳을 직접 만들어야 한다.
 
-그래서 **서버는 로그인 URL을 JSON으로 알려주고, 이동은 프론트가 직접**(`window.location.href = authorizationUrl`) 하는 구조를 쓴다.  
-이 일을 하는 게 Custom Controller다.
+그리고 로그인 페이지로 보내는 방법이 두 가지 있다.
+
+| 방법 | 어떻게 | 특징 |
+|---|---|---|
+| Spring 기본 URL로 이동 | `window.location.href = '/oauth2/authorization/kakao'` | 브라우저가 302를 따라가 카카오 화면이 열린다. CSR에서도 쓸 수 있다 |
+| **URL을 JSON으로 받기** (이 프로젝트) | `fetch`로 URL을 받고 `window.location.href = authorizationUrl` | 앱 등 여러 클라이언트가 같은 API를 쓰기 좋다 |
+
+> 주의: 기본 URL을 `fetch`로 호출하면 안 된다. fetch가 302를 받으면 **브라우저가 뒤에서 알아서 따라가 버려** 화면은 그대로이고,
+> 카카오 페이지를 fetch로 읽으려다 CORS 오류가 난다. 화면을 옮기려면 `location.href`로 **이동**해야 한다.
+
+이 프로젝트는 두 번째 방법을 골랐고, 그 일을 하는 게 Custom Controller다.
 
 Controller에서 해야 할 일:
 1. **OAuth2AuthorizationRequest 객체 저장** (세션 대신 직접 보관 — 로그인 요청 클라이언트 식별용)
@@ -378,7 +385,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 - Refresh Token은 **서버 DB(RefreshEntity)에도 저장**하여 폐기(로그아웃) 관리
 - 재발급 시 기존 Refresh Token 삭제 후 새 토큰 발급 (**Refresh Token Rotation**)
 
-> **JWT secret 키 길이 주의** — 이 프로젝트는 HS256 서명(`Keys.hmacShaKeyFor`)을 쓴다.  
+> **JWT secret 키 길이 주의** — 이 프로젝트는 HMAC 서명(`Keys.hmacShaKeyFor`)을 쓴다. 키 길이에 따라 HS256/384/512가 자동으로 선택된다.  
 > HS256은 **최소 256bit(=영문/숫자 32자 이상)** 키가 필요하며, 너무 짧으면 기동 시 `WeakKeyException`이 발생한다.  
 > `JWT_SECRET_KEY` 환경변수(`.env`)에 32자 이상의 문자열을 넣자.
 
@@ -505,15 +512,23 @@ public class JwtAccessTokenCheckAndSaveUserInfoFilter extends OncePerRequestFilt
         }
 
         // access token 만료 시
+        // 만료된 토큰은 종류(access)를 읽을 수 있지만, 위조되거나 깨진 토큰은 읽을 수 없어 null이다
         if (!jwtUtil.validateToken(token)) {
-            request.setAttribute("ERROR_CAUSE", "토큰만료");
+            request.setAttribute("ERROR_CAUSE", tokenType == null ? "토큰무효" : "토큰만료");
             chain.doFilter(request, response);   // 인증필요한 url이면 → security가 authenticationException 발생
             return;
         }
 
         // ✅ 유효한 access token → SecurityContext에 인증정보 저장 → 로그인 상태!
         String username = jwtUtil.extractUsername(token);
-        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+        UserDetails userDetails;
+        try {
+            userDetails = userDetailsService.loadUserByUsername(username);
+        } catch (UsernameNotFoundException e) {
+            // 토큰은 유효하지만 탈퇴 등으로 사용자가 없는 경우 → 잡지 않으면 500이 된다
+            chain.doFilter(request, response);
+            return;
+        }
         UsernamePasswordAuthenticationToken authenticationToken =
             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
@@ -569,19 +584,26 @@ public class RefreshController {
                 .body(Map.of("error", "Refresh Token expired"));
         }
 
-        // 기존 refresh 토큰 삭제 (Rotation)
-        refreshService.deleteRefresh(token);
-
-        // ✅ 새 토큰 발급
         String username = jwtUtil.extractUsername(token);
         String newAccessToken = jwtUtil.createAccessToken(username);
         String newRefreshToken = jwtUtil.createRefreshToken(username);
 
-        refreshService.saveRefresh(newRefreshToken);
+        // 기존 refresh 토큰을 폐기하고 새 토큰으로 교체 (Rotation). 이미 쓰인 토큰이면 false
+        if (!refreshService.rotate(token, newRefreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                Map.of("error", "Refresh Token discarded"));
+        }
         return ResponseEntity.ok(Map.of("access_token", newAccessToken, "refresh_token", newRefreshToken));
     }
 }
 ```
+
+> **왜 `rotate()` 하나로 묶었나?** 삭제와 저장을 따로 호출하면 두 가지 문제가 생긴다.
+> 1. **같은 토큰으로 동시에 요청하면 둘 다 성공한다.** 둘 다 "DB에 있네" 확인을 통과한 뒤 각자 새 토큰을 받는다. "한 번 쓰면 폐기"라는 규칙이 깨진다.
+> 2. **삭제는 됐는데 저장이 실패하면** 사용자는 아무 잘못 없이 로그아웃된다.
+>
+> `deleteByTokenAndCount()`는 `delete` 쿼리를 바로 실행하고 **실제로 지운 행 수**를 돌려준다. DB는 같은 행을 한 번만 지울 수 있으므로
+> 동시에 와도 1을 받는 쪽은 하나뿐이고, 나머지는 0을 받아 `Refresh Token discarded`로 끝난다.
 
 ### 로그아웃 (LogoutController)
 
@@ -598,7 +620,7 @@ public class LogoutController {
         @AuthenticationPrincipal CustomUserAccount customUserAccount) {
 
         // 남의 refresh 토큰을 지우지 못하도록, 토큰의 주인과 인증된 사용자가 같은지 확인
-        if (!jwtUtil.validateToken(refreshToken)) {
+        if (!jwtUtil.validateToken(refreshToken) || !"refresh".equals(jwtUtil.getTokenType(refreshToken))) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", "Refresh Token invalid"));
         }
@@ -648,6 +670,16 @@ public class RefreshService {
         refreshEntity.setUserEntity(userRepository.findByUsername(username));
         refreshEntity.setToken(token);
         refreshRepository.save(refreshEntity);
+    }
+
+    // 토큰 교체(Rotation): 기존 토큰 삭제와 새 토큰 저장을 한 트랜잭션으로 묶는다
+    @Transactional
+    public boolean rotate(String oldToken, String newToken) {
+        if (refreshRepository.deleteByTokenAndCount(oldToken) == 0) {
+            return false;   // 이미 다른 요청이 사용한 토큰
+        }
+        saveRefresh(newToken);
+        return true;
     }
 
     @Transactional
@@ -825,6 +857,12 @@ public class SecurityConfig {
                         response.getWriter().write("{\"error\": \"인증이 필요합니다.\"}");
                         return;
                     }
+                    if (errorCause.equals("토큰무효")) {   // 위조되거나 깨진 토큰
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"error\": \"Access Token invalid\"}");
+                        return;
+                    }
                     if (errorCause.equals("토큰만료")) {
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                         response.setContentType("application/json;charset=UTF-8");
@@ -917,6 +955,7 @@ authorizationURL로 요청하면 카카오 로그인 화면이 나온다.
 | 로그인 — 아이디/비번 틀림 | 401 | `{"error": "아이디 비번 틀림."}` |
 | 인증 필요한 곳에 토큰 없이 접근 | 401 | `{"error": "인증이 필요합니다."}` |
 | Access Token 만료 | 401 | `{"error": "Access Token expired"}` |
+| Access Token 위조·훼손 | 401 | `{"error": "Access Token invalid"}` |
 | Refresh Token 폐기됨/만료 | 401 | `{"error": "Refresh Token discarded"}` / `{"error": "Refresh Token expired"}` |
 | 로그아웃 — 내 토큰이 아님 | 403 | `{"error": "본인의 Refresh Token이 아닙니다."}` |
 

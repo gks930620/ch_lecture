@@ -45,19 +45,22 @@ public enum OAuthProvider {
         }
         @Override
         public String extractUsername(Map<String, Object> attributes) {
-            Long id = (Long) attributes.get("id");  //카카오는 id가 Long.
-            return getRegistrationId() + id;
+            // JSON 숫자는 크기에 따라 Integer로도 Long으로도 온다 → 캐스팅하지 않고 문자열로 이어 붙인다
+            return getRegistrationId() + attributes.get("id");
         }
         @Override
         public String extractEmail(Map<String, Object> attributes) {
+            // 사용자가 이메일 제공에 동의하지 않으면 값이 없다 → null
             Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
-            return (String) kakaoAccount.get("email");
+            return kakaoAccount == null ? null : (String) kakaoAccount.get("email");
         }
         @Override
         public String extractNickname(Map<String, Object> attributes) {
+            // 닉네임 제공에 동의하지 않으면 kakao_account나 profile 자체가 없을 수 있다 → 기본 닉네임
             Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
-            Map<String, Object> profile = (Map<String, Object>) kakaoAccount.get("profile");
-            return (String) profile.get("nickname");
+            Map<String, Object> profile = kakaoAccount == null ? null : (Map<String, Object>) kakaoAccount.get("profile");
+            String nickname = profile == null ? null : (String) profile.get("nickname");
+            return nickname != null ? nickname : "카카오사용자";
         }
     };
 

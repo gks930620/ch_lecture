@@ -185,7 +185,7 @@ logging:
 > 참고(보안 습관): `jwt.secret`은 `.env`의 `JWT_SECRET_KEY`에서 읽어온다.  
 > 이 프로젝트의 `.env`는 이미 레포 루트 `.gitignore`의 `.env` 규칙으로 저장소에서 제외되어 있다(git에 올라가지 않음).  
 > 이렇게 **비밀키가 담긴 `.env`는 저장소에 올리지 않는 것**이 실서비스에서도 지켜야 할 원칙이다.  
-> (참고로 HS256 서명은 키가 32바이트 이상이어야 하므로 키 길이는 충분히 길게 둔다.)
+> (키는 32바이트 이상이어야 한다. `signWith(key)`는 키 길이에 맞는 알고리즘을 고른다 — 32바이트부터 HS256, 48바이트부터 HS384, 64바이트부터 HS512)
 
 ---
 
@@ -345,6 +345,11 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 public interface RefreshRepository extends JpaRepository<RefreshEntity, Long> {
     public void deleteByToken(String token);
     public RefreshEntity findByToken(String token);
+
+    // 삭제한 행 수를 돌려준다 (동시에 요청해도 1을 받는 쪽은 하나뿐)
+    @Modifying
+    @Query("delete from RefreshEntity r where r.token = :token")
+    int deleteByTokenAndCount(@Param("token") String token);
 }
 ```
 
@@ -470,6 +475,12 @@ public class JwtUtil {
 
     @Value("${jwt.expiration_refresh}")
     private long expirationRefresh;
+
+    // 키가 짧으면 첫 로그인 때가 아니라 서버를 켤 때 바로 실패하게 한다 (WeakKeyException)
+    @PostConstruct
+    void validateKey() {
+        getSigningKey();
+    }
 
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secretKey.getBytes());
@@ -623,6 +634,12 @@ public class SecurityConfig {
                         response.getWriter().write("{\"error\": \"인증이 필요합니다.\"}");
                         return;
                     }
+                    if (errorCause.equals("토큰무효")) {   // 위조되거나 깨진 토큰
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"error\": \"Access Token invalid\"}");
+                        return;
+                    }
                     if (errorCause.equals("토큰만료")) {
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                         response.setContentType("application/json;charset=UTF-8");
@@ -638,11 +655,12 @@ public class SecurityConfig {
 ```
 
 `exceptionHandling.authenticationEntryPoint`는 **인증이 안 된 채로 인증이 필요한 곳에 접근했을 때** security가 부르는 자리다.  
-이 프로젝트에서는 다음 2가지 상황이 여기로 온다:
+이 프로젝트에서는 다음 3가지 상황이 여기로 온다:
 - 토큰 없이 인증 필요한 url에 접근했을 때 → `{"error": "인증이 필요합니다."}`
-- access token 만료 → `{"error": "Access Token expired"}`
+- access token 만료 → `{"error": "Access Token expired"}` → 클라이언트는 refresh 토큰으로 재발급을 시도하면 된다
+- 위조되거나 깨진 토큰 → `{"error": "Access Token invalid"}` → 재발급해도 소용없다
 
-둘의 구분은 토큰 검사 필터가 `request.setAttribute("ERROR_CAUSE", "토큰만료")`로 남긴 값으로 한다.
+구분은 토큰 검사 필터가 `request.setAttribute("ERROR_CAUSE", ...)`로 남긴 값으로 한다.
 
 > **로그인 실패(아이디/비번 틀림)는 왜 여기 없나?**  
 > 로그인 실패는 `/login` 요청을 처리하던 `JwtLoginFilter`가 **그 자리에서 직접 401 JSON을 응답**한다(아래 9장).  
@@ -751,7 +769,7 @@ public class JwtLoginFilter extends UsernamePasswordAuthenticationFilter {
 처리 흐름:
 1. **토큰 없음** → 그냥 통과 (인증 필요한 곳이면 security가 `authenticationEntryPoint`로 보냄)
 2. **refresh 토큰** → 그냥 통과 (`/api/refresh/reissue`는 permitAll이므로 무사 통과)
-3. **access 토큰 만료** → `ERROR_CAUSE` 세팅 후 통과 → `authenticationEntryPoint`로
+3. **access 토큰이 만료됐거나 위조됨** → `ERROR_CAUSE`에 이유를 남기고 통과 → `authenticationEntryPoint`로
 4. **access 토큰 유효** → SecurityContext에 사용자 정보 저장 → 인증된 상태로 통과
 
 ```java
@@ -780,16 +798,23 @@ public class JwtAccessTokenCheckAndSaveUserInfoFilter extends OncePerRequestFilt
             return;
         }
 
-        // access token 만료 체크
+        // 만료된 토큰은 종류(access)를 읽을 수 있지만, 위조되거나 깨진 토큰은 읽을 수 없어 null이다
         if (!jwtUtil.validateToken(token)) {
-            request.setAttribute("ERROR_CAUSE", "토큰만료");
+            request.setAttribute("ERROR_CAUSE", tokenType == null ? "토큰무효" : "토큰만료");
             chain.doFilter(request, response);
             return;
         }
 
         // 유효한 access token → SecurityContext에 인증정보 저장
         String username = jwtUtil.extractUsername(token);
-        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+        UserDetails userDetails;
+        try {
+            userDetails = userDetailsService.loadUserByUsername(username);
+        } catch (UsernameNotFoundException e) {
+            // 토큰은 유효하지만 탈퇴 등으로 사용자가 없는 경우 → 잡지 않으면 500이 된다
+            chain.doFilter(request, response);
+            return;
+        }
         UsernamePasswordAuthenticationToken authenticationToken =
             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
@@ -849,6 +874,16 @@ public class RefreshService {
         refreshRepository.save(refreshEntity);
     }
 
+    // 토큰 교체(Rotation): 기존 토큰 삭제와 새 토큰 저장을 한 트랜잭션으로 묶는다
+    @Transactional
+    public boolean rotate(String oldToken, String newToken) {
+        if (refreshRepository.deleteByTokenAndCount(oldToken) == 0) {
+            return false;   // 이미 다른 요청이 사용한 토큰
+        }
+        saveRefresh(newToken);
+        return true;
+    }
+
     @Transactional
     public void deleteRefresh(String token) {
         refreshRepository.deleteByToken(token);
@@ -890,19 +925,27 @@ public class RefreshController {
                 Map.of("error", "Refresh Token expired"));
         }
 
-        // 3. 기존 refresh 토큰 삭제 (Rotation: 한 번 쓴 refresh는 폐기하고 새로 발급)
-        refreshService.deleteRefresh(token);
-
-        // 4. 새 토큰 발급
+        // 3. 새 토큰을 만들고 기존 토큰과 교체
         String username = jwtUtil.extractUsername(token);
         String newAccessToken = jwtUtil.createAccessToken(username);
         String newRefreshToken = jwtUtil.createRefreshToken(username);
 
-        refreshService.saveRefresh(newRefreshToken);   // 새 refresh 토큰만 DB에 저장
+        // 기존 refresh 토큰을 폐기하고 새 토큰으로 교체 (Rotation). 이미 쓰인 토큰이면 false
+        if (!refreshService.rotate(token, newRefreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                Map.of("error", "Refresh Token discarded"));
+        }
         return ResponseEntity.ok(Map.of("access_token", newAccessToken, "refresh_token", newRefreshToken));
     }
 }
 ```
+
+> **왜 `rotate()` 하나로 묶었나?** 삭제와 저장을 따로 호출하면 두 가지 문제가 생긴다.
+> 1. **같은 토큰으로 동시에 요청하면 둘 다 성공한다.** 둘 다 "DB에 있네" 확인을 통과한 뒤 각자 새 토큰을 받는다. "한 번 쓰면 폐기"라는 규칙이 깨진다.
+> 2. **삭제는 됐는데 저장이 실패하면** 사용자는 아무 잘못 없이 로그아웃된다.
+>
+> `deleteByTokenAndCount()`는 `delete` 쿼리를 바로 실행하고 **실제로 지운 행 수**를 돌려준다. DB는 같은 행을 한 번만 지울 수 있으므로
+> 동시에 와도 1을 받는 쪽은 하나뿐이고, 나머지는 0을 받아 `Refresh Token discarded`로 끝난다.
 
 > **`replace("Bearer ", "")` 대신 `startsWith` + `substring(7)`**  
 > `replace`는 문자열 **어디에 있든** 다 지우기 때문에, 토큰 값 안에 우연히 같은 글자가 있으면 토큰이 망가진다.  
@@ -937,7 +980,7 @@ public class LogoutController {
         @AuthenticationPrincipal CustomUserAccount customUserAccount) {
 
         // 남의 refresh 토큰을 지우지 못하도록, 토큰의 주인과 인증된 사용자가 같은지 확인
-        if (!jwtUtil.validateToken(refreshToken)) {
+        if (!jwtUtil.validateToken(refreshToken) || !"refresh".equals(jwtUtil.getTokenType(refreshToken))) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
                 Map.of("error", "Refresh Token invalid"));
         }
@@ -966,8 +1009,14 @@ public class LogoutController {
 
 ## 13. 실행결과
 
-### 로그인전 /my/info
-![로그인전 /my/info](spring_csr_jwt_access_refresh_images/refresh_token도있을때설명/img_6.png)
+### 로그인전 /api/my/info
+
+```http
+GET /api/my/info
+
+HTTP/1.1 401
+{"error": "인증이 필요합니다."}
+```
 
 ### 회원가입전 로그인시도
 ![회원가입전 로그인시도](spring_csr_jwt_access_refresh_images/refresh_token도있을때설명/img_7.png)
@@ -979,10 +1028,25 @@ public class LogoutController {
 ![회원가입 후 로그인시도](spring_csr_jwt_access_refresh_images/refresh_token도있을때설명/img_9.png)
 
 ### access token으로 /api/my/info 요청
-![access token으로 요청](spring_csr_jwt_access_refresh_images/refresh_token도있을때설명/img_10.png)
+
+```http
+GET /api/my/info
+Authorization: Bearer <accessToken>
+
+HTTP/1.1 200
+{"username":"user1","roles":["USER"]}
+```
+
+> 응답에 비밀번호는 (해시라도) 넣지 않는다. 화면에 필요 없는 값은 애초에 내려주지 않는 것이 원칙이다.
 
 ### access token 만료시 /api/my/info
-![access token 만료시](spring_csr_jwt_access_refresh_images/refresh_token도있을때설명/img_11.png)
+
+```http
+HTTP/1.1 401
+{"error": "Access Token expired"}
+```
+
+위조되거나 깨진 토큰이면 `{"error": "Access Token invalid"}`가 온다.
 
 ### refresh 토큰 재발급 /api/refresh/reissue
 ![refresh 토큰 재발급](spring_csr_jwt_access_refresh_images/refresh_token도있을때설명/img_12.png)

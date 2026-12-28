@@ -108,6 +108,12 @@ public class SecurityConfig {
                         return;
                     }
                     // JwtAccessTokenCheckAndSaveUserInfoFilter  토큰체크하는부분
+                    if (errorCause.equals("토큰무효")) {   //위조되거나 깨진 토큰 — 재발급해도 소용없으므로 만료와 구분해서 알려준다
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"error\": \"Access Token invalid\"}");
+                        return;
+                    }
                     if (errorCause.equals("토큰만료")) {
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401 응답
                         response.setContentType("application/json;charset=UTF-8");

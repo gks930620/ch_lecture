@@ -30,7 +30,8 @@ public class LogoutController {
         @AuthenticationPrincipal CustomUserAccount customUserAccount) {
 
         //남의 refresh 토큰을 지우지 못하도록, 토큰의 주인과 인증된 사용자가 같은지 확인
-        if (!jwtUtil.validateToken(refreshToken)) {
+        //access 토큰을 잘못 넣었는데 성공으로 응답하면 refresh 토큰이 살아 있는 줄 모르게 되므로 종류까지 확인한다.
+        if (!jwtUtil.validateToken(refreshToken) || !"refresh".equals(jwtUtil.getTokenType(refreshToken))) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
                 Map.of("error", "Refresh Token invalid"));
         }

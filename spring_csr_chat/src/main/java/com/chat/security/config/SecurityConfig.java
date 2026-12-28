@@ -5,6 +5,7 @@ import com.chat.security.filter.JwtAccessTokenCheckAndSaveUserInfoFilter;
 import com.chat.security.filter.JwtLoginFilter;
 import com.chat.security.service.CustomUserDetailsService;
 import com.chat.security.service.RefreshService;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -56,6 +57,9 @@ public class SecurityConfig {
 
         http   //경로와 인증/인가 설정.
             .authorizeHttpRequests(auth -> auth
+                // 컨트롤러에서 예외가 나면 /error로 다시 디스패치되는데, 이때는 JWT 필터가 실행되지 않아 인증 정보가 없다.
+                // 허용해 두지 않으면 404나 500이 전부 401로 바뀌어 보인다.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(
                     "/login", "/loginPage" ,  "/api/refresh/reissue" , "/home" , "/" , "/rooms" ,"/room/**"
                               ,"/ws-chat" , "/ws-chat/**",
@@ -66,6 +70,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/me").authenticated()
                 .requestMatchers("/api/rooms", "/api/room/**").authenticated()
                 .requestMatchers("/api/logout").authenticated()  //security 기본 로그아웃 url인 /logout은 사용X
+                .anyRequest().authenticated()   //나머지는 기본으로 막는다
             );
 
 
@@ -95,6 +100,12 @@ public class SecurityConfig {
                         return;
                     }
                     // JwtAccessTokenCheckAndSaveUserInfoFilter  토큰체크하는부분
+                    if (errorCause.equals("토큰무효")) {   //위조되거나 깨진 토큰 — 재발급해도 소용없으므로 만료와 구분해서 알려준다
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"error\": \"Access Token invalid\"}");
+                        return;
+                    }
                     if (errorCause.equals("토큰만료")) {
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401 응답
                         response.setContentType("application/json");

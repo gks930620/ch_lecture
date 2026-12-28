@@ -42,17 +42,17 @@ public class RefreshController {
                 Map.of("error","Refresh Token expired"));
         }
 
-        //기존 refresh 토큰 삭제 (Rotation)
-        refreshService.deleteRefresh(token);
-
-        //만료 안되었을 때 ,  폐기된 적도 없을 때..
-
         String username = jwtUtil.extractUsername(token);
-
         String newAccessToken = jwtUtil.createAccessToken(username);
-        String newRefreshToken=jwtUtil.createRefreshToken(username);
+        String newRefreshToken = jwtUtil.createRefreshToken(username);
 
-        refreshService.saveRefresh(newRefreshToken);  //refresh토큰은 저장
+        //기존 refresh 토큰을 폐기하고 새 토큰으로 교체 (Rotation)
+        //동시에 온 다른 요청이 먼저 교체했다면 false → 이미 폐기된 토큰으로 처리한다.
+        if (!refreshService.rotate(token, newRefreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                Map.of("error", "Refresh Token discarded"));
+        }
+
         return ResponseEntity.ok(Map.of("access_token", newAccessToken , "refresh_token",newRefreshToken) );
 
     }

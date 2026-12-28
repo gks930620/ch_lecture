@@ -24,7 +24,7 @@ public class RoomService {
 
     public RoomDTO getRoom(Long roomId) {
         RoomEntity entity = roomRepository.findById(roomId)
-            .orElseThrow(() -> new RuntimeException("존재하지 않는 방입니다."));
+            .orElseThrow(() -> new RoomNotFoundException(roomId));
         return RoomDTO.from(entity);
     }
 }

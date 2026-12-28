@@ -17,14 +17,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class RefreshController {
 
     private final JwtUtil jwtUtil;
-    private final RefreshService refreshService;
+    private  final RefreshService refreshService;
 
     @PostMapping("/reissue")
     public ResponseEntity<?> refreshAccessToken(@RequestHeader("Authorization") String refreshToken) {
-        //refresh토큰은 Authroization 헤더에..
-        String token = refreshToken.replace("Bearer ", "");
-
-
+        //refresh토큰은 Authroization 헤더에..  (필터의 토큰 추출과 동일한 방식)
+        if (refreshToken == null || !refreshToken.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                Map.of("error", "Refresh Token required"));
+        }
+        String token = refreshToken.substring(7);
 
 
         //폐기된 토큰(로그아웃)인지도 검증 = DB에 있냐 없냐 !     ( 클라이언트가 폐기된 토큰을 사용할 수도 있음. 탈취됐을 수도 있고..)
@@ -40,17 +42,17 @@ public class RefreshController {
                 Map.of("error","Refresh Token expired"));
         }
 
-        //기존 refresh 토큰 삭제 (Rotation)
-        refreshService.deleteRefresh(token);
-
-        //만료 안되었을 때 ,  폐기된 적도 없을 때..
-
         String username = jwtUtil.extractUsername(token);
-
         String newAccessToken = jwtUtil.createAccessToken(username);
-        String newRefreshToken=jwtUtil.createRefreshToken(username);
+        String newRefreshToken = jwtUtil.createRefreshToken(username);
 
-        refreshService.saveRefresh(newRefreshToken);  //refresh토큰은 저장
+        //기존 refresh 토큰을 폐기하고 새 토큰으로 교체 (Rotation)
+        //동시에 온 다른 요청이 먼저 교체했다면 false → 이미 폐기된 토큰으로 처리한다.
+        if (!refreshService.rotate(token, newRefreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                Map.of("error", "Refresh Token discarded"));
+        }
+
         return ResponseEntity.ok(Map.of("access_token", newAccessToken , "refresh_token",newRefreshToken) );
 
     }

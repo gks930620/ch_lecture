@@ -11,6 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -42,16 +43,23 @@ public class JwtAccessTokenCheckAndSaveUserInfoFilter extends OncePerRequestFilt
 
 
         //access token에 대해서....
-        if (!jwtUtil.validateToken(token)) { //토큰이 문제 있다면.. jwtUtil에 문제가 없다면 만료되었을 때만.
-            request.setAttribute("ERROR_CAUSE", "토큰만료");
+        if (!jwtUtil.validateToken(token)) { //만료됐거나, 위조·훼손된 토큰
+            //만료된 토큰은 종류(access)를 읽을 수 있지만, 위조되거나 깨진 토큰은 읽을 수 없어 null이다.
+            request.setAttribute("ERROR_CAUSE", tokenType == null ? "토큰무효" : "토큰만료");
             chain.doFilter(request, response);   // access_token이 만료된거라면 인증필요한 url => security가 authenticationException
             return;
         }
 
         //만료 안 되었다면 SecurityContext에 인증정보 담아 로그인한걸로 판단!!
         String username = jwtUtil.extractUsername(token);
-        UserDetails userDetails = userDetailsService.loadUserByUsername(
-            username); //내가 만든 CustomUserAccount
+        UserDetails userDetails; //내가 만든 CustomUserAccount
+        try {
+            userDetails = userDetailsService.loadUserByUsername(username);
+        } catch (UsernameNotFoundException e) {
+            //토큰은 유효하지만 그 사이 탈퇴 등으로 사용자가 없어진 경우. 잡지 않으면 500이 되므로, 인증하지 않은 상태로 통과시킨다.
+            chain.doFilter(request, response);
+            return;
+        }
         UsernamePasswordAuthenticationToken authenticationToken =
             new UsernamePasswordAuthenticationToken(userDetails, null,
                 userDetails.getAuthorities());

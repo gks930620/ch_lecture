@@ -1,5 +1,6 @@
 package com.chat.security;
 
+import jakarta.annotation.PostConstruct;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import javax.crypto.SecretKey;
@@ -22,6 +23,12 @@ public class JwtUtil {
     @Value("${jwt.expiration_refresh}")
     private long expirationRefresh;
 
+    // 키가 짧으면 첫 로그인 때가 아니라 서버를 켤 때 바로 실패하게 한다 (WeakKeyException)
+    @PostConstruct
+    void validateKey() {
+        getSigningKey();
+    }
+
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secretKey.getBytes());   //HMAC 알고리즘일 때는 SecretKey로 return하기.
     }
@@ -36,7 +43,7 @@ public class JwtUtil {
             .claim("token_type", "access")   //타입구분을 위해 추가.
             .issuedAt(new Date())
             .expiration(new Date(System.currentTimeMillis() + expirationAccess))
-            .signWith(getSigningKey()) // ✅ SignatureAlgorithm.HS256 대신 Jwts.SIG.HS256 사용
+            .signWith(getSigningKey())  // 키 길이에 맞는 HMAC 알고리즘이 자동으로 선택된다 (32바이트~ HS256, 48~ HS384, 64~ HS512)
             .compact();
     }
 
@@ -48,7 +55,7 @@ public class JwtUtil {
             .issuedAt(new Date())
             .claim("token_type" ,"refresh")
             .expiration(new Date(System.currentTimeMillis() + expirationRefresh))
-            .signWith(getSigningKey()) // ✅ SignatureAlgorithm.HS256 대신 Jwts.SIG.HS256 사용
+            .signWith(getSigningKey())  // 키 길이에 맞는 HMAC 알고리즘이 자동으로 선택된다 (32바이트~ HS256, 48~ HS384, 64~ HS512)
             .compact();
     }
 
