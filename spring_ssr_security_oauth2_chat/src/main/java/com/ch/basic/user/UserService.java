@@ -28,6 +28,9 @@ public class UserService {
      */
     @Transactional
     public void signup(String username, String password, String email, String nickname) {
+        if (OAuthProvider.isReservedUsername(username)) {
+            throw new IllegalArgumentException("사용할 수 없는 아이디입니다.");
+        }
         if (userRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
         }
@@ -45,6 +48,6 @@ public class UserService {
      * ID 중복 체크 (필요 시 사용)
      */
     public boolean checkUsernameDuplicate(String username) {
-        return userRepository.findByUsername(username).isPresent();
+        return OAuthProvider.isReservedUsername(username) || userRepository.findByUsername(username).isPresent();
     }
 }

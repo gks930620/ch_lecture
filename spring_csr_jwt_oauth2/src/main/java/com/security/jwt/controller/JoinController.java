@@ -23,7 +23,7 @@ public class JoinController {
         boolean joined = joinService.joinProcess(joinDTO);
         if (!joined) {   //중복 아이디인데 성공이라고 응답하면 안 된다. 다른 에러 응답과 같은 형식으로.
             return ResponseEntity.status(HttpStatus.CONFLICT).body(
-                Map.of("error", "이미 있는 ID입니다."));
+                Map.of("error", "사용할 수 없는 ID입니다."));
         }
         return ResponseEntity.ok("회원가입 완료!");
     }

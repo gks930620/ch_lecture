@@ -297,6 +297,10 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         if (user == null) {  // 해당 provider로 처음 로그인
             user = provider.toUserEntity(attributes, passwordEncoder);
             userRepository.save(user);
+        } else if (!registrationId.equals(user.getProvider())) {
+            // 아이디는 같은데 이 제공자로 가입한 계정이 아니다 → 연결하지 않는다 (아래 "소셜 계정 선점" 참고)
+            throw new OAuth2AuthenticationException(new OAuth2Error("account_conflict"),
+                    "같은 아이디의 일반 계정이 이미 있습니다.");
         } else {  // 재로그인 → provider에서 변경된 정보 반영
             user.setEmail(provider.extractEmail(attributes));
             user.setNickname(provider.extractNickname(attributes));
@@ -311,7 +315,19 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
 > **OAuthProvider enum** — 카카오/구글 등 provider마다 다른 응답 구조를 각 enum 상수가 처리한다.  
 > `toUserEntity()`, `extractUsername()`, `extractEmail()`, `extractNickname()` 등을 provider별로 구현.  
-> 새로운 OAuth2 provider 추가 시 enum 상수만 추가하면 된다.
+> 새로운 OAuth2 provider 추가 시 enum 상수를 추가하고, `isReservedUsername()`의 형식에도 넣는다.
+
+> ⚠️ **소셜 계정 선점(pre-hijacking) 막기**
+>
+> 소셜 회원의 아이디는 `kakao` + 회원번호처럼 규칙이 정해져 있다. 공격자가 피해자의 회원번호를 알아내 `kakao1234567890`으로
+> **먼저 일반 가입**해 두면 어떻게 될까? 나중에 피해자가 카카오 로그인을 할 때 아이디가 같다는 이유로 그 계정에 연결되고,
+> 비밀번호를 아는 공격자도 같은 계정에 들어올 수 있다.
+>
+> 그래서 두 곳에서 막는다.
+> 1. **가입할 때**(`JoinService`): `kakao`·`google` 뒤에 숫자가 오는 아이디는 일반 가입을 거부한다.
+> 2. **소셜 로그인할 때**(`CustomOAuth2UserService`): 아이디가 같아도 `provider`가 다르면 연결하지 않고 로그인을 실패시킨다.
+>
+> 핵심은 2번이다. "아이디가 같다"는 "같은 사람이다"를 뜻하지 않으므로 **어떻게 가입한 계정인지까지** 확인해야 한다.
 
 **OAuth2LoginSuccessHandler** — 로그인 성공 시 JWT 발급
 
@@ -897,7 +913,7 @@ authorizationURL로 요청하면 카카오 로그인 화면이 나온다.
 
 | 상황 | 상태코드 | 응답 |
 |------|----------|------|
-| 회원가입 — 이미 있는 아이디 | 409 | `{"error": "이미 있는 ID입니다."}` |
+| 회원가입 — 이미 있는 아이디, 소셜 회원 형식(`kakao123…`)의 아이디 | 409 | `{"error": "사용할 수 없는 ID입니다."}` |
 | 로그인 — 아이디/비번 틀림 | 401 | `{"error": "아이디 비번 틀림."}` |
 | 인증 필요한 곳에 토큰 없이 접근 | 401 | `{"error": "인증이 필요합니다."}` |
 | Access Token 만료 | 401 | `{"error": "Access Token expired"}` |

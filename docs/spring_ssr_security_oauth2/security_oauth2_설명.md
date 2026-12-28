@@ -331,6 +331,18 @@ Provider마다 유저정보(attributes) 구조가 다르므로, Enum으로 변�
 > `SecurityConfig → CustomOAuth2UserService → PasswordEncoder → SecurityConfig` 순환참조가 생겨 기동이 실패한다.
 > 그래서 Bean을 `common/config/PasswordEncoderConfig`로 분리했다.
 
+> ⚠️ **소셜 계정 선점(pre-hijacking) 막기**
+>
+> 소셜 회원의 아이디는 `kakao` + 회원번호처럼 규칙이 정해져 있다. 공격자가 피해자의 회원번호를 알아내 `kakao1234567890`으로
+> **먼저 일반 가입**해 두면 어떻게 될까? 나중에 피해자가 카카오 로그인을 할 때 아이디가 같다는 이유로 그 계정에 연결되고,
+> 비밀번호를 아는 공격자도 같은 계정에 들어올 수 있다.
+>
+> 그래서 두 곳에서 막는다.
+> 1. **가입할 때**(`UserService.signup`): `kakao`·`google` 뒤에 숫자가 오는 아이디는 일반 가입을 거부한다.
+> 2. **소셜 로그인할 때**(`CustomOAuth2UserService`): 아이디가 같아도 `provider`가 다르면 연결하지 않고 로그인을 실패시킨다.
+>
+> 핵심은 2번이다. "아이디가 같다"는 "같은 사람이다"를 뜻하지 않으므로 **어떻게 가입한 계정인지까지** 확인해야 한다.
+
 ---
 
 ## 6. UserEntity 변경사항 (OAuth2 추가)

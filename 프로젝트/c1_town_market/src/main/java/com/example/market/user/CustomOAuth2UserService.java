@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -67,6 +68,10 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                     .provider("kakao")
                     .roles("USER")
                     .build());
+        } else if (!"kakao".equals(user.getProvider())) {
+            // 아이디는 같은데 카카오로 가입한 계정이 아니다 → 누군가 미리 만들어 둔 계정일 수 있으므로 연결하지 않는다
+            throw new OAuth2AuthenticationException(new OAuth2Error("account_conflict"),
+                    "같은 아이디의 일반 계정이 이미 있습니다.");
         }
 
         return CustomUserAccount.of(user, attributes);

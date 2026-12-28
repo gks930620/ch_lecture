@@ -94,6 +94,7 @@ src/main/java/com/example/market
 4. `.env.example`을 `.env`로 복사하고 키 입력:
    ```
    KAKAO_CLIENT_ID=발급받은_REST_API_키
+   KAKAO_CLIENT_SECRET=발급받은_클라이언트_시크릿
    ```
 5. 서버 재시작 → 로그인 화면에 "카카오로 로그인" 버튼이 나타납니다.
 

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -55,6 +56,10 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         if (existingUser == null) {
             userRepository.save(userEntity);
             existingUser = userEntity;
+        } else if (!registrationId.equals(existingUser.getProvider())) {
+            // 아이디는 같은데 이 제공자로 가입한 계정이 아니다 → 누군가 미리 만들어 둔 계정일 수 있으므로 연결하지 않는다
+            throw new OAuth2AuthenticationException(new OAuth2Error("account_conflict"),
+                    "같은 아이디의 일반 계정이 이미 있습니다.");
         }
 
         // 5) CustomUserAccount 반환 — Entity가 아닌 SessionUserDTO를 내부에서 사용

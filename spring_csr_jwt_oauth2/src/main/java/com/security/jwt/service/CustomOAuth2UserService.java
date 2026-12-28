@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,7 +44,11 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         if (user == null) {  //해당 provider로 처음 로그인하는 분
             user = provider.toUserEntity(attributes, passwordEncoder);
             userRepository.save(user);
-        }else{  //처음 로그인은 아님. provider에서 nickname 등 변경됐다면 우리 DB에도 반영해야지
+        } else if (!registrationId.equals(user.getProvider())) {
+            // 아이디는 같은데 이 제공자로 가입한 계정이 아니다 → 누군가 미리 만들어 둔 계정일 수 있으므로 연결하지 않는다
+            throw new OAuth2AuthenticationException(new OAuth2Error("account_conflict"),
+                    "같은 아이디의 일반 계정이 이미 있습니다.");
+        } else {  //처음 로그인은 아님. provider에서 nickname 등 변경됐다면 우리 DB에도 반영해야지
             //username password는 안 바뀜.
             user.setEmail(provider.extractEmail(attributes));
             user.setNickname(provider.extractNickname(attributes));

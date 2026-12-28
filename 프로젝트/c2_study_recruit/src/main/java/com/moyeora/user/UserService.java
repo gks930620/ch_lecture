@@ -21,6 +21,9 @@ public class UserService {
      */
     @Transactional
     public void signup(SignupForm form) {
+        if (OAuthProvider.isReservedUsername(form.getUsername())) {
+            throw new IllegalArgumentException("사용할 수 없는 아이디입니다.");
+        }
         if (userRepository.findByUsername(form.getUsername()).isPresent()) {
             throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
         }
