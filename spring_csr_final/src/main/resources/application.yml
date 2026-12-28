@@ -90,6 +90,10 @@ jwt:
 app:
   cookie:
     secure: false
+  # 앱(네이티브) 소셜 로그인: 이 앱에 발급된 토큰만 받는다
+  oauth2:
+    google-client-ids: ${GOOGLE_APP_CLIENT_IDS:${GOOGLE_CLIENT_ID}}  # 앱에서 쓰는 구글 클라이언트 ID들 (쉼표로 구분, 비우면 웹 ID만 허용)
+    kakao-app-id: ${KAKAO_APP_ID:}  # 카카오 콘솔의 앱 ID(숫자). 비어 있으면 앱 카카오 로그인은 거부된다
 
 # Supabase Storage 설정 (로컬: 비활성화)
 supabase:

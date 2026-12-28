@@ -6,6 +6,7 @@ import com.test.test.jwt.entity.UserEntity;
 import com.test.test.jwt.model.OAuthProvider;
 import com.test.test.jwt.model.UserDTO;
 import com.test.test.jwt.repository.UserRepository;
+import com.test.test.jwt.service.AppTokenAudienceVerifier;
 import com.test.test.jwt.service.RefreshService;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,6 +33,7 @@ import org.springframework.web.client.RestTemplate;
  * <p>앱은 카카오/구글 SDK로 로그인한 뒤 <b>제공자가 발급한 access token</b>만 보낸다.
  * 서버는 그 토큰으로 카카오/구글에 "이 토큰 주인이 누구냐"고 직접 물어보고,
  * 그 응답에 들어 있는 id 로만 우리 JWT를 만든다.
+ * 이때 토큰이 <b>우리 앱에 발급된 것인지</b>도 함께 확인한다 ({@link AppTokenAudienceVerifier}).
  */
 @Slf4j
 @RestController
@@ -48,8 +50,8 @@ public class AppOAuth2Controller {
     private final PasswordEncoder passwordEncoder;
     private final RefreshService refreshService;
 
-    // 초기화된 final 필드는 @RequiredArgsConstructor 생성자에 들어가지 않는다 (SupabaseFileStorage와 같은 방식)
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
+    private final AppTokenAudienceVerifier audienceVerifier;
 
     @PostMapping("/{provider}/tokens")
     public ResponseEntity<ApiResponse<Map<String, String>>> oauthAppLogin(
@@ -78,9 +80,14 @@ public class AppOAuth2Controller {
                     .body(ApiResponse.fail("Unknown provider: " + provider));
         }
 
-        // 1) access token 으로 제공자에게 신원 확인
+        // 1) 우리 앱에 발급된 토큰인지 확인한 뒤, 그 토큰으로 제공자에게 신원 확인
         Map<String, Object> attributes;
         try {
+            if (!audienceVerifier.isIssuedForOurApp(oAuthProvider, providerAccessToken)) {
+                log.warn("{} 로그인 거부: 우리 앱에 발급된 토큰이 아님", provider);
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(ApiResponse.fail("Invalid " + provider + " access token"));
+            }
             attributes = fetchUserInfo(oAuthProvider, providerAccessToken);
         } catch (RestClientException e) {
             // 토큰이 가짜거나 만료됐으면 제공자가 401을 준다 → 우리도 로그인 실패 처리
@@ -95,6 +102,10 @@ public class AppOAuth2Controller {
         UserEntity user = userRepository.findByUsername(oauthUser.getUsername()).orElse(null);
         if (user == null) {
             user = userRepository.save(oauthUser.toEntity());
+        } else if (!oAuthProvider.getRegistrationId().equals(user.getProvider())) {
+            // 같은 아이디의 일반 계정이 먼저 만들어져 있으면 연결하지 않는다 (웹 로그인과 같은 규칙)
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(ApiResponse.fail("Account conflict"));
         } else {
             user.setEmail(oauthUser.getEmail());
             user.setNickname(oauthUser.getNickname());

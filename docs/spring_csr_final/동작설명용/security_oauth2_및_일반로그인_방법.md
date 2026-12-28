@@ -68,11 +68,24 @@ OAuth2 Request Repository 주의사항 (State 유지)
 - 서버의 `AppOAuth2Controller`가 그 access token 으로 제공자에게 사용자 정보를 조회하고
   (카카오 `https://kapi.kakao.com/v2/user/me`, 구글 `https://www.googleapis.com/oauth2/v3/userinfo`),
   **응답에 들어 있는 id 로만** 사용자 생성/조회 후 JWT 토큰을 발급한다.
+- 조회하기 전에 그 토큰이 **우리 앱에 발급된 것인지** 먼저 확인한다(`AppTokenAudienceVerifier`).
 
 > ⚠️ **id 를 body 로 받아서 그대로 믿으면 안 된다.**
 > 이 URL은 로그인 전이라 `SecurityConfig`에서 `permitAll`이다. body 는 클라이언트가 아무 값이나 적어 보낼 수 있으므로
 > `{"id": "남의 카카오 회원번호"}` 하나로 그 사람 계정의 JWT를 받아갈 수 있게 된다(인증 우회).
 > 신원을 증명하는 건 제공자가 발급한 access token 뿐이고, **그 토큰으로 서버가 직접 조회한 결과만** 신뢰해야 한다.
+
+> ⚠️ **진짜 토큰이라고 다 받아도 안 된다 — 토큰의 대상(audience) 확인**
+> 사용자가 악의적인 다른 앱에 구글 로그인을 하면, 그 앱은 사용자의 **진짜** access token을 갖게 된다.
+> 그 토큰을 우리 서버에 보내면 사용자 정보 조회까지 성공한다. 대상을 확인하지 않으면 다른 앱 운영자가 그 사용자로 로그인할 수 있다.
+>
+> | Provider | 확인 방법 | 비교 기준 (환경변수) |
+> |---|---|---|
+> | 구글 | `https://oauth2.googleapis.com/tokeninfo` 응답의 `aud` | `GOOGLE_APP_CLIENT_IDS` (비우면 `GOOGLE_CLIENT_ID`) |
+> | 카카오 | `https://kapi.kakao.com/v1/user/access_token_info` 응답의 `app_id` | `KAKAO_APP_ID` (콘솔의 숫자로 된 앱 ID) |
+>
+> `KAKAO_APP_ID`가 비어 있으면 비교할 기준이 없으므로 앱 카카오 로그인은 **거부된다.**
+> 웹 로그인은 Spring Security가 인가 코드를 우리 client-id로 직접 교환하므로 이 확인이 필요 없다.
 
 ### 정리
 | Provider | 앱 로그인 방식 | 설명 |
@@ -85,7 +98,7 @@ OAuth2 Request Repository 주의사항 (State 유지)
 - 앱에서 네이티브 로그인 후 **제공자 access token**을 서버
   `/api/oauth2/providers/{provider}/tokens`로 전송
 - 서버의 `AppOAuth2Controller`가 제공자에게 토큰을 검증한 뒤 JWT 발급
-  (토큰이 가짜거나 만료면 401 `Invalid {provider} access token`)
+  (토큰이 가짜·만료이거나 우리 앱용이 아니면 401 `Invalid {provider} access token`)
 
 
 

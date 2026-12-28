@@ -463,12 +463,12 @@ SUPABASE_URL, SUPABASE_ANON_KEY (운영 시)
 SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD, APP_BASE_URL (운영 시)
 ```
 
-> ※ **`KAKAO_CLIENT_SECRET`이 왜 여기만 있나** — 카카오 콘솔(**카카오 로그인 > 보안**)에서
-> Client Secret을 **[사용함]으로 켠** 계정 기준이라서다. 그래서 `application.yml`에
-> `client-authentication-method: client_secret_post`가 함께 붙어 있다
-> (카카오 토큰 엔드포인트는 Basic 헤더 인증을 지원하지 않아 `client_secret_basic`이면 401).
-> 앞선 강의(`spring_ssr_security_oauth2`, `spring_csr_jwt_oauth2`)는 Client Secret을 끈 상태라
-> secret 없이 `none`으로 동작한다. **콘솔 설정에 따라 달라지는 값**이지 프로젝트마다 정답이 다른 게 아니다.
+> ※ **`KAKAO_CLIENT_SECRET`** — 카카오에서 새로 만든 앱은 클라이언트 시크릿이 **활성화된 상태**로 생성된다
+> (콘솔: 앱 > 플랫폼 키 > REST API 키 > 클라이언트 시크릿). 카카오는 Basic 헤더 인증을 지원하지 않아
+> `application.yml`에 `client-authentication-method: client_secret_post`를 함께 적는다.
+>
+> ※ **앱(Flutter) 소셜 로그인을 쓸 때만** `KAKAO_APP_ID`, `GOOGLE_APP_CLIENT_IDS`가 추가로 필요하다.
+> 이유는 `동작설명용/security_oauth2_및_일반로그인_방법.md` 참고.
 
 ---
 
