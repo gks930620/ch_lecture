@@ -10,8 +10,9 @@
     <h2>1) EL 기본</h2>
     <p>1 + 2 = ${1 + 2}</p>
     <p>10 > 5 = ${10 > 5}</p>
-    <p>param.q = ${empty param.q ? '(없음)' : param.q}</p>
-    <p>param.page = ${param.page}</p>
+    <%-- 사용자 입력은 ${param.q}로 바로 출력하면 안 된다(XSS). EL은 HTML을 이스케이프하지 않으므로 c:out을 쓴다 --%>
+    <p>param.q = <c:out value="${empty param.q ? '(없음)' : param.q}" /></p>
+    <p>param.page = <c:out value="${param.page}" /></p>
 
     <%-- ===== 2. c:set, c:out ===== --%>
     <h2>2) c:set / c:out</h2>

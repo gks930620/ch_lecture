@@ -45,7 +45,7 @@ title: 11_paging_search
 
 6) 실습 지침
 - `11_paging_demo.jsp`에서 `page`, `size`, `q` 파라미터를 조작해 결과 변화를 확인.
-- 주의(데모의 한계): `11_paging_demo.jsp`는 `Integer.parseInt(pageStr)`를 try/catch 없이 사용하므로 `?page=abc`처럼 숫자가 아닌 값이 오면 `NumberFormatException`(500)이 납니다. 또 검색어 `q`를 이스케이프/URL 인코딩 없이 출력·링크에 넣어 반사형 XSS·링크 깨짐 소지가 있습니다. 실무에서는 파싱 방어 코드와 `<c:out>`/URL 인코딩을 적용하세요(`board_list.jsp`는 `<c:out>`으로 처리함).
+- 주의(데모의 한계): `11_paging_demo.jsp`는 `Integer.parseInt(pageStr)`를 try/catch 없이 사용하므로 `?page=abc`처럼 숫자가 아닌 값이 오면 `NumberFormatException`(500)이 납니다. `size`는 1~100으로 제한해 두었습니다. 제한이 없으면 `?size=0`일 때 `전체 건수 / 0`이 무한대가 되어 페이지 번호 출력이 끝나지 않습니다. 또 검색어 `q`를 이스케이프/URL 인코딩 없이 출력·링크에 넣어 반사형 XSS·링크 깨짐 소지가 있습니다. 실무에서는 파싱 방어 코드와 `<c:out>`/URL 인코딩을 적용하세요(`board_list.jsp`는 `<c:out>`으로 처리함).
 - `BoardController` 및 DAO(selectList)에서 offset/limit을 적용해 페이징 목록을 반환하도록 구현.
 - 추가: 전체 카운트 조회 후 총 페이지 수를 계산해 페이지 네비게이션 표시.
 

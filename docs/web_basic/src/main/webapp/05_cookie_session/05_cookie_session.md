@@ -24,8 +24,11 @@ title: 05_cookie_session
 | 저장 위치 | 클라이언트(브라우저) | 서버 메모리 |
 | 보안 | 취약 (탈취 가능) | 상대적으로 안전 |
 | 용량 | 4KB 제한 | 서버 메모리 한도 |
-| 만료 | maxAge 설정 | 브라우저 종료 or 타임아웃 |
+| 만료 | maxAge 설정 | 타임아웃 or `invalidate()` |
 | 사용 예 | 1주일간 안보기, 자동로그인 토큰 | 로그인 상태 유지 |
+
+> 브라우저를 닫으면 로그인이 풀리는 이유는 **서버의 세션이 지워져서가 아니라**, 세션을 찾는 열쇠인 JSESSIONID 쿠키(세션 쿠키)가 브라우저에서 사라지기 때문이다.
+> 서버의 세션 객체는 타임아웃(또는 `invalidate()`)까지 메모리에 남아 있다.
 
 HTTP는 무상태(Stateless) 프로토콜이다.
 각 요청은 독립적이며 서버는 이전 요청을 기억하지 못한다.
@@ -102,6 +105,9 @@ session.invalidate();
 > 인증이 필요한 페이지에서 `getSession(true)`를 쓰면 미로그인 사용자도 세션이 생성된다.
 > 10만 명이 접속하면 서버 메모리가 폭발한다.
 > 세션 존재 여부 확인은 항상 `getSession(false)`로.
+>
+> 단, **JSP에서는 이것만으로 부족하다.** JSP는 기본값이 `session="true"`라서 우리 코드가 실행되기 전에 세션을 먼저 만든다.
+> 그래서 `05_login.jsp`와 `05_dashboard.jsp`는 첫 줄에 `session="false"`를 함께 적었다. (이유는 8절 참고)
 
 ---
 
@@ -143,7 +149,7 @@ session.invalidate();
 
 **로그인 흐름:**
 ```
-로그인 폼 제출 (POST /login)
+로그인 폼 제출 (POST /05_cookie_session/login)
 → 서블릿: ID/PW 검증
 → 성공: session.setAttribute("loginUser", username) → 대시보드 리다이렉트
 → 실패: 로그인 페이지로 리다이렉트 (?error=1)
@@ -179,7 +185,9 @@ session.invalidate();  // 서버의 세션 데이터 전부 삭제
 - `HttpOnly` 쿠키로 XSS 방어
 - 로그인 후 세션 ID 재발급으로 세션 고정 공격 방어
 - HTTPS 환경에서는 `Secure` 쿠키 속성 사용
-- ⚠️ 실습 데모(`05_cookie_demo.jsp`, `05_session_demo.jsp`)는 사용자가 입력한 값을 `<%= %>`로 이스케이프 없이 출력한다. 이는 **반사형 XSS**에 취약한 안티패턴이므로 학습용으로만 사용하고, 실제 화면 출력에는 `<c:out>`이나 EL(JSTL) 이스케이프를 쓸 것. 또한 `Integer.parseInt(...)`로 파라미터를 파싱하는 부분은 숫자가 아닌 입력에 `NumberFormatException`(500)이 나므로 실무에선 try/catch·검증이 필요하다.
+- 쿠키 **이름**에는 영문·숫자·`-`·`_` 정도만 쓰고, **값**에 공백·한글 등이 들어갈 수 있으면 `URLEncoder.encode(값, "UTF-8")`로 저장한 뒤 읽을 때 `URLDecoder`로 되돌린다. 그대로 넣으면 톰캣이 예외(500)를 낸다. (`CookieSessionServlet` 참고)
+- ⚠️ 쿠키 값이나 입력값처럼 **사용자가 바꿀 수 있는 값**을 `<%= %>`나 `${...}`로 바로 출력하면 그 안의 `<script>`가 실행된다(XSS). 실습 데모(`05_cookie_demo.jsp`, `05_session_demo.jsp`)처럼 `<c:out>`으로 이스케이프해서 출력한다. (`<c:out>`은 08장에서 자세히 다룬다)
+- 데모에서 `Integer.parseInt(...)`로 파라미터를 파싱하는 부분은 숫자가 아닌 입력에 `NumberFormatException`(500)이 나므로 실무에선 try/catch·검증이 필요하다.
 
 ---
 

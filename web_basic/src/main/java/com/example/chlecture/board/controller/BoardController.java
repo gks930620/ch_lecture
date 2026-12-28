@@ -42,7 +42,11 @@ public class BoardController extends HttpServlet {
             int id = 0;
             try { id = Integer.parseInt(idStr); } catch (Exception ignored) {}
             Board b = dao.selectOne(id);
-            if (b != null && b.getStatusCode() != null) {
+            if (b == null) { // 없는 글 → 빈 화면(200) 대신 404
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            if (b.getStatusCode() != null) {
                 BoardStatus status = BoardStatus.fromCode(b.getStatusCode());
                 req.setAttribute("statusLabel", status.getLabel());
             }

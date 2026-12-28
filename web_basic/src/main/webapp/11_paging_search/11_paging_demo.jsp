@@ -20,6 +20,7 @@
         String q = request.getParameter("q");
         int currentPage = (pageStr != null) ? Integer.parseInt(pageStr) : 1;
         int pageSize = (sizeStr != null) ? Integer.parseInt(sizeStr) : 10;
+        pageSize = Math.max(1, Math.min(pageSize, 100)); // 1~100으로 제한 (0이면 아래 나눗셈이 무한대가 되어 출력이 끝나지 않는다)
         int offset = (currentPage - 1) * pageSize;
     %>
 

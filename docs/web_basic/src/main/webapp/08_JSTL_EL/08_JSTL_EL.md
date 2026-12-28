@@ -22,11 +22,16 @@ title: 08_JSTL_EL
 - 컬렉션 접근: `${list[0]}`, `${map['key']}`
 - 기본값: `${empty param.page ? 1 : param.page}` (삼항 연산자 `? :`는 **EL 2.0(JSP 2.0)부터** 지원). 참고로 `ne null`은 파라미터가 아예 없을 때만 걸러지고 빈 문자열 `""`은 통과하므로, 빈 문자열까지 함께 처리하려면 `empty`를 쓰는 편이 안전하다.
 
+- ⚠️ **EL은 HTML을 이스케이프하지 않는다.** `${param.q}`에 `<script>`가 들어 있으면 그대로 실행된다(XSS).
+  - 사용자가 입력한 값(파라미터, 게시글 제목·내용 등)은 `<c:out value="${param.q}" />`로 출력한다. 속성값 안에서는 `fn:escapeXml(...)`을 쓰면 편하다.
+  - 숫자나 서버가 직접 만든 값처럼 입력이 섞이지 않는 경우에만 `${...}`로 바로 출력한다.
+
 3) JSTL Core 태그
 - `<c:set var="x" value="..."/>` : 변수 설정
 - `<c:forEach var="item" items="${list}">...</c:forEach>` : 반복
 - `<c:if test="${...}">...</c:if>` : 조건
 - `<c:choose><c:when test="..."/> <c:otherwise/> </c:choose>` : 선택문
+- `<c:out value="${...}"/>` : HTML을 이스케이프해서 출력 (사용자 입력 출력용)
 - `<c:url value="/path"/>` : 컨텍스트 경로를 고려한 URL 생성
 
 예제
@@ -35,7 +40,7 @@ title: 08_JSTL_EL
 <c:set var="list" value="${requestScope.items}" />
 <ul>
   <c:forEach var="it" items="${list}">
-    <li>${it.name} - ${it.price}</li>
+    <li><c:out value="${it.name}" /> - ${it.price}</li>
   </c:forEach>
 </ul>
 ```
@@ -47,6 +52,7 @@ title: 08_JSTL_EL
 5) 실습 지침
 - `08_jstl_demo.jsp`에서 리스트를 바인딩하고 `<c:forEach>`로 출력.
 - `c:url`을 사용해 링크를 만들고 컨텍스트 경로 의존성을 제거.
+- 주소 뒤에 `?q=<b>굵게</b>`를 붙여 접속해 태그가 글자 그대로 보이는지 확인. `c:out`을 `${param.q}`로 바꾸면 굵은 글씨로 해석된다.
 - EL을 사용해 파라미터와 스코프 간 우선순위를 실험해보세요.
 
 6) 주의사항

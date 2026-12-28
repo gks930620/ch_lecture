@@ -34,7 +34,7 @@ title: 14_MVC_pattern
 ```
 - `Board.java`, `BoardDao` — 데이터와 DB 접근
 - `BoardController` — 파라미터 파싱, DAO 호출, `req.setAttribute()`, forward
-- `board_list.jsp` — EL로 출력만
+- `board_list.jsp` — EL/JSTL로 출력만
 
 **이 구조에 이름을 붙인 것이 MVC 패턴이다.**
 
@@ -73,7 +73,7 @@ public interface BoardDao { List<Board> selectList(...); }
 **View** — board_list.jsp
 ```jsp
 <c:forEach var="b" items="${list}">
-    ${b.title}  <%-- 출력만. 로직 없음 --%>
+    <c:out value="${b.title}" />  <%-- 출력만. 로직 없음 (사용자 입력이라 c:out으로 이스케이프) --%>
 </c:forEach>
 ```
 

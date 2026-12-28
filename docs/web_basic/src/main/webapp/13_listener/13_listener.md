@@ -111,7 +111,11 @@ public class RequestTimingListener implements ServletRequestListener {
 1. 서버 시작 시 콘솔에서 `[AppInitListener] ===== 웹앱 시작됨 =====` 확인
 2. 브라우저로 접속하면 세션 생성 로그(`[SessionCount] 세션 생성 (ID: ...) 현재 세션 수: 1`) 확인
 3. 다른 브라우저로 접속하면 세션 수가 증가하는지 확인
-4. 서버 종료 시 `[AppInitListener] ===== 웹앱 종료됨 =====` + 세션 소멸 로그 확인
+4. `05_login.jsp`에서 로그인(admin / 1234)한 뒤 대시보드의 **로그아웃** 버튼을 눌러 세션 소멸 로그(`[SessionCount] 세션 소멸 (ID: ...)`) 확인 — `session.invalidate()`가 호출되는 순간 찍힌다
+5. 서버 종료 시 `[AppInitListener] ===== 웹앱 종료됨 =====` 확인
+
+> 서버를 정상 종료할 때는 세션 소멸 로그가 **찍히지 않는다.** 톰캣은 종료할 때 세션을 없애지 않고 파일(`SESSIONS.ser`)에 저장했다가 다시 켤 때 복원하기 때문이다.
+> 복원된 세션은 생성 로그 없이 되살아나므로, 재시작 뒤에는 이 예제의 세션 수가 실제와 다를 수 있다.
 
 ---
 

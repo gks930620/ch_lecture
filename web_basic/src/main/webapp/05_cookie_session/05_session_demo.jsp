@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><title>세션 데모</title></head>
@@ -17,7 +18,7 @@
     <h2>현재 세션 정보</h2>
     <p>Session ID: <%= session.getId() %></p>
     <p>isNew: <%= session.isNew() %></p>
-    <p>저장된 값(sval): <%= session.getAttribute("sval") %></p>
+    <p>저장된 값(sval): <c:out value="${sessionScope.sval}" default="(없음)" /></p>
     <p>생성 시간: <%= new java.util.Date(session.getCreationTime()) %></p>
     <p>마지막 접근: <%= new java.util.Date(session.getLastAccessedTime()) %></p>
     <p>타임아웃: <%= session.getMaxInactiveInterval() %>초</p>

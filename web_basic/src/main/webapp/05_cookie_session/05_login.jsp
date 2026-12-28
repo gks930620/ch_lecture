@@ -1,4 +1,5 @@
-<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" session="false" %>
+<%-- session="false": 이 설정이 없으면 JSP가 시작하자마자 세션을 자동으로 만들어서 아래 getSession(false)가 null이 될 수 없다 --%>
 <%
     // 이미 로그인 상태면 대시보드로
     HttpSession loginSession = request.getSession(false);
