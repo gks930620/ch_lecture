@@ -22,6 +22,7 @@ Java 기초부터 Spring 백엔드, 인증(Security·OAuth2·JWT), 실시간 채
 | ⑩ | JWT + OAuth2 | `spring_csr_jwt_oauth2` |
 | ⑪ | CSR 채팅 | `spring_csr_chat` |
 | ⑫ | CSR 최종 + 배포 (Docker/Railway) | `spring_csr_final` |
+| 부록 | 배포 설명 (Railway 기준) | `배포` (문서만) |
 
 ## 저장소 구조
 

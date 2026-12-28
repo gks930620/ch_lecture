@@ -33,6 +33,10 @@ description: Java, JavaScript, Web, Spring 실전 강의 문서 모음
 - ⑪ [CSR 채팅]({{ '/spring_csr_chat/' | relative_url }}) — 프론트-백 분리(CSR) 구조에서 실시간 채팅을 구현합니다.
 - ⑫ [CSR 최종 + 배포]({{ '/spring_csr_final/' | relative_url }}) — CSR 프로젝트를 완성하고 Docker/Railway 배포까지 다룹니다 (배포 문서 포함).
 
+### 📦 배포
+
+- [배포]({{ '/배포/' | relative_url }}) — 내 컴퓨터에서만 돌던 프로젝트를 인터넷에 올리면 무엇이 달라지는지, Railway로 올린다면 어떤 순서인지 설명합니다.
+
 ---
 
 ## 🛠️ 구간별 미니 프로젝트

@@ -145,15 +145,15 @@ localhost:8080/community  →  localhost:8080/api/communities
        ↑                            ↑
     같은 도메인이라 CORS 불필요!
 ```
-**하지만 앱(Flutter)에서 호출하거나, 프론트엔드를 분리하면 CORS 필요!**
+**하지만 프론트엔드를 다른 주소로 분리하면 CORS 설정이 필요하다.** (Flutter 앱은 브라우저가 아니라서 필요 없다)
 
 ### CORS 설정 방법
 
-> ⚠️ **중요**: Spring Security 사용 시 `WebMvcConfigurer` 방식은 Security 필터보다 늦게 동작하므로,
-> 반드시 `CorsConfigurationSource` Bean으로 등록해야 함!
+> ⚠️ **중요**: Spring Security를 쓰면 `SecurityConfig`에서 **`http.cors()`를 반드시 켜야** 한다.
+> 설정 자체는 `CorsConfigurationSource` Bean으로 등록하는 방식을 쓴다. (이유는 아래 "CORS 설정은 어디에서 읽히나?")
 
 ```java
-// ❌ WebMvcConfigurer 방식 — Security 필터 이후에 동작 → 무용지물!
+// △ WebMvcConfigurer 방식 — http.cors()를 켜지 않으면 Security 필터가 먼저 막아 적용되지 않는다
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
     @Override
@@ -190,18 +190,31 @@ public class CorsConfig {
 http.cors(Customizer.withDefaults());
 ```
 
-### 왜 Bean 방식이어야 하나?
-```
-요청 → [Security 필터 체인] → [DispatcherServlet] → Controller
-              ↑                        ↑
-        CorsFilter 여기!         WebMvcConfigurer 여기!
-        (먼저 실행됨)            (너무 늦음)
-
-cors(Customizer.withDefaults())는 CorsConfigurationSource Bean을 찾음
-→ Bean 없으면 기본 설정(모든 요청 거부) → "Invalid CORS request" 에러!
 ```
 
 
+
+### CORS 설정은 어디에서 읽히나?
+
+CORS 검사는 컨트롤러에 도착하기 **전에**, Security 필터 단계에서 끝나야 한다.
+
+```
+요청 → [Security 필터 체인 (CorsFilter)] → [DispatcherServlet] → Controller
+```
+
+`http.cors(Customizer.withDefaults())`는 이 자리에 CorsFilter를 넣고, 설정을 아래 순서로 찾는다.
+
+1. `CorsConfigurationSource` Bean이 있으면 그것을 쓴다. ← 이 프로젝트
+2. 없으면 Spring MVC의 CORS 설정(`addCorsMappings`, `@CrossOrigin`)을 가져다 쓴다.
+
+| 상황 | 결과 |
+|---|---|
+| `http.cors()` + `CorsConfigurationSource` Bean | ✅ 동작 |
+| `http.cors()` + `WebMvcConfigurer`의 `addCorsMappings` | ✅ 동작 |
+| `http.cors()` **없이** `WebMvcConfigurer`만 | ❌ 인증이 필요한 API의 preflight(OPTIONS)를 Security가 먼저 막는다 |
+
+즉 "`WebMvcConfigurer`라서 안 되는 것"이 아니라 "**`http.cors()`를 켜지 않아서** 안 되는 것"이다.
+이 프로젝트는 Security가 쓰는 설정이라는 점이 분명하게 보이도록 Bean 방식을 쓴다.
 
 ### CORS 에러 메시지 예시
 

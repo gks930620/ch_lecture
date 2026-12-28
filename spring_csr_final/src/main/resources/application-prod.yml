@@ -1,4 +1,12 @@
 
+# HTTPS 프록시(Railway 등) 뒤에서 실행될 때 필요하다.
+# 브라우저 --HTTPS--> 프록시 --HTTP--> 우리 서버 구조라서, 이 설정이 없으면 서버는 요청을 http로 착각한다.
+# 그러면 브라우저가 보낸 Origin(https://...)과 서버가 아는 주소(http://...)가 달라 보여
+# 같은 사이트의 로그인 요청까지 "403 Invalid CORS request"로 막힌다.
+# framework: 프록시가 붙여 주는 X-Forwarded-Proto/Host 헤더를 읽어 원래 주소로 복원한다.
+server:
+  forward-headers-strategy: framework
+
 spring:
   servlet:
     multipart:
@@ -109,6 +117,13 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+
+# Swagger 비활성화 — 운영에서는 API 목록을 공개하지 않는다
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 # 파일 업로드 경로
 file:
