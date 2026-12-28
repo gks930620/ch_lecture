@@ -8,6 +8,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public interface FileRepository extends JpaRepository<FileEntity, Long>, FileRepositoryCustom {
+    // 내가 올렸지만 아직 글에 연결되지 않은 에디터 이미지 (refId=0)
+    List<FileEntity> findByRefIdAndRefTypeAndFileUsageAndUploaderUsername(
+            Long refId, FileEntity.RefType refType, FileEntity.Usage fileUsage, String uploaderUsername);
+
     // N+1 방지를 위한 IN 쿼리
     List<FileEntity> findByRefIdInAndRefType(List<Long> refIds, FileEntity.RefType refType);
 

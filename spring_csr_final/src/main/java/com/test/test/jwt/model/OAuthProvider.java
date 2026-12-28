@@ -23,15 +23,16 @@ public enum OAuthProvider {
         public UserDTO toUserEntity(Map<String, Object> attributes, PasswordEncoder passwordEncoder) {
             // 카카오 데이터 계층 구조 분해
             Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
-            Map<String, Object> profile = (Map<String, Object>) kakaoAccount.get("profile");
-            Long id = (Long) attributes.get("id");
+            // 동의하지 않은 항목은 응답에 없을 수 있으므로 null을 대비한다
+            Map<String, Object> profile = kakaoAccount == null ? null : (Map<String, Object>) kakaoAccount.get("profile");
+            String nickname = profile == null ? null : (String) profile.get("nickname");
 
             UserDTO user = new UserDTO();
             user.setProvider(this.getRegistrationId());
-            user.setUsername(this.getRegistrationId() + id);
+            user.setUsername(this.getRegistrationId() + attributes.get("id"));  // 숫자 크기에 따라 Integer/Long 둘 다 올 수 있다
             user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
-            user.setEmail((String) kakaoAccount.get("email"));
-            user.setNickname((String) profile.get("nickname")); // profile 안에서 nickname 추출
+            user.setEmail(kakaoAccount == null ? null : (String) kakaoAccount.get("email"));
+            user.setNickname(nickname != null ? nickname : "카카오사용자");
             user.getRoles().add("USER");
             return user;
         }

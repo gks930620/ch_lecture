@@ -75,17 +75,11 @@ public class FileController {
     @GetMapping("/api/files/paths")
     public ResponseEntity<ApiResponse<List<String>>> getFiles(
         @RequestParam Long refId,
-        @RequestParam String refType,
-        @RequestParam(required = false) String usage) {
+        @RequestParam FileEntity.RefType refType,
+        @RequestParam(required = false) FileEntity.Usage usage) {
 
-
-        try {
-            List<String> filePaths = fileService.getFilePaths(refId, refType, usage);
-            return ResponseEntity.ok(ApiResponse.success("File paths fetched", filePaths));
-        } catch (IllegalArgumentException e) {
-            log.error("잘못된 파라미터: {}", e.getMessage());
-            return ResponseEntity.badRequest().body(ApiResponse.fail("Invalid parameter"));
-        }
+        List<String> filePaths = fileService.getFilePaths(refId, refType, usage);
+        return ResponseEntity.ok(ApiResponse.success("File paths fetched", filePaths));
     }
 
     /**
@@ -136,15 +130,10 @@ public class FileController {
     @GetMapping("/api/files")
     public ResponseEntity<ApiResponse<List<FileDetailDTO>>> getFileDetails(
         @RequestParam Long refId,
-        @RequestParam String refType,
-        @RequestParam(required = false) String usage) {
-        try {
-            List<FileDetailDTO> fileDetails = fileService.getFileDetails(refId, refType, usage);
-            return ResponseEntity.ok(ApiResponse.success("File details fetched", fileDetails));
-        } catch (IllegalArgumentException e) {
-            log.error("잘못된 파라미터: {}", e.getMessage());
-            return ResponseEntity.badRequest().build();
-        }
+        @RequestParam FileEntity.RefType refType,
+        @RequestParam(required = false) FileEntity.Usage usage) {
+        List<FileDetailDTO> fileDetails = fileService.getFileDetails(refId, refType, usage);
+        return ResponseEntity.ok(ApiResponse.success("File details fetched", fileDetails));
     }
 
     /**

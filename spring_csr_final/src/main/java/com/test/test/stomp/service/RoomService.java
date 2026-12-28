@@ -1,5 +1,6 @@
 package com.test.test.stomp.service;
 
+import com.test.test.common.exception.DuplicateResourceException;
 import com.test.test.common.exception.EntityNotFoundException;
 import com.test.test.stomp.entity.RoomEntity;
 import com.test.test.stomp.model.RoomDTO;
@@ -36,7 +37,7 @@ public class RoomService {
             throw new IllegalArgumentException("Room name cannot be empty");
         }
         if (roomRepository.existsByNameIgnoreCase(roomName)) {
-            throw new IllegalArgumentException("Room name already exists");
+            throw DuplicateResourceException.alreadyExists("Room name already exists");
         }
 
         RoomEntity saved = roomRepository.save(new RoomEntity(null, roomName));

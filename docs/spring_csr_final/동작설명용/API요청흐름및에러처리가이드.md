@@ -32,6 +32,7 @@ title: API요청흐름및에러처리가이드
 에러 응답이 만들어지는 지점은 크게 둘이다.
 **필터 체인에서 막히면 401(`AuthenticationEntryPoint`)**, **컨트롤러까지 간 뒤 예외가 나면 `GlobalExceptionHandler`(400/403/404/409)** 가 처리한다.
 응답 JSON 형태는 두 경로 모두 같다.
+(예외: 파일 다운로드 실패는 본문 없이 상태 코드만 보내고, `AppOAuth2Controller`의 실패 응답에는 `errorCode`가 없다)
 
 ### 1.1 요청 처리 순서
 
@@ -93,12 +94,16 @@ http
 ```http
 POST /api/login
 Content-Type: application/json
+Accept: text/html
 
 {
   "username": "testuser",
   "password": "correct_password"
 }
 ```
+
+> `Accept`에 `text/html`이 있으면 브라우저로 보고 **쿠키**로, 없으면 앱으로 보고 **JSON 본문**으로 토큰을 돌려준다.
+> Postman이나 curl로 이 헤더 없이 보내면 쿠키가 아니라 JSON이 온다.
 
 **흐름:**
 
@@ -332,7 +337,7 @@ Content-Type: application/json
     │
     ├─ 📁 CommunityService.java (Line 29-35)
     │   UserEntity user = userRepository.findByUsername(username)
-    │       .orElseThrow(() -> EntityNotFoundException.of("사용자", username));
+    │       .orElseThrow(() -> EntityNotFoundException.of("User", username));
     │   CommunityEntity community = createDTO.toEntity(user);
     │   CommunityEntity savedCommunity = communityRepository.save(community);
     │   return savedCommunity.getId();
@@ -527,12 +532,12 @@ Cookie: access_token=eyJhbGc...(userB의 토큰)
     │
     ├─ 📁 CommunityService.java (Line 77-87)
     │   CommunityEntity community = communityRepository.findByIdAndIsDeletedFalse(communityId)
-    │       .orElseThrow(() -> EntityNotFoundException.of("게시글", communityId));
+    │       .orElseThrow(() -> EntityNotFoundException.of("Community", communityId));
     │   
     │   // community.getUser().getUsername() = "userA"
     │   // username = "userB"
     │   if (!community.isWrittenBy(username)) {  // userA != userB
-    │       throw AccessDeniedException.forDelete("게시글");  // ❌ 예외 발생!
+    │       throw AccessDeniedException.forDelete("Community");  // ❌ 예외 발생!
     │   }
     │
     ↓
@@ -592,7 +597,7 @@ GET /api/communities/999999
     ├─ 📁 CommunityService.java (Line 50-58)
     │   CommunityEntity community = communityRepository
     │       .findByIdAndIsDeletedFalse(communityId)  // 999999 없음!
-    │       .orElseThrow(() -> EntityNotFoundException.of("게시글", communityId));
+    │       .orElseThrow(() -> EntityNotFoundException.of("Community", communityId));
     │   // EntityNotFoundException 발생!
     │
     ↓
@@ -630,7 +635,7 @@ GET /api/communities/999999
 ```java
 // 예: 게시글 수정 시 이미 삭제된 글인 경우
 if (entity.getIsDeleted()) {
-    throw DuplicateResourceException.alreadyDeleted("게시글");
+    throw DuplicateResourceException.alreadyDeleted("Community");
 }
 
 // 예: 특정 조건에 따른 비즈니스 규칙 위반
@@ -690,7 +695,7 @@ Cookie: access_token=eyJhbGc...(작성자 본인)
     ├─ 📁 CommunityService.java (Line 77-79)
     │   CommunityEntity community = communityRepository
     │       .findByIdAndIsDeletedFalse(communityId)  // isDeleted=true라서 없음!
-    │       .orElseThrow(() -> EntityNotFoundException.of("게시글", communityId));
+    │       .orElseThrow(() -> EntityNotFoundException.of("Community", communityId));
     │
     ↓
 [3] GlobalExceptionHandler → HTTP 404
@@ -704,7 +709,7 @@ Cookie: access_token=eyJhbGc...(작성자 본인)
     ├─ 📁 CommunityEntity.java (Line 76-80)
     │   public void softDelete() {
     │       if (this.isDeleted) {
-    │           throw DuplicateResourceException.alreadyDeleted("게시글");  // ❌
+    │           throw DuplicateResourceException.alreadyDeleted("Community");  // ❌
     │       }
     │       this.isDeleted = true;
     │   }
@@ -924,18 +929,24 @@ Content-Type: application/json
 | `NOT_AUTHENTICATED` | 401 | SecurityConfig | 인증 필요 (토큰 없음) |
 | `TOKEN_EXPIRED` | 401 | SecurityConfig / RefreshController | Access/Refresh Token 만료 |
 | `TOKEN_REQUIRED` | 401 | RefreshController | Refresh Token 헤더 없음 |
-| `TOKEN_DISCARDED` | 401 | RefreshController | 폐기된 토큰 (로그아웃됨) |
-| `INVALID_TOKEN` | 401 | SecurityConfig | 토큰이 유효하지 않음(서명 위조/형식 오류 등) |
+| `TOKEN_DISCARDED` | 401 | RefreshController | 폐기된 토큰 (로그아웃했거나, 이미 재발급에 썼거나, **다른 기기에서 새로 로그인함** — 아래 참고) |
+| `INVALID_TOKEN` | 401 | SecurityConfig | 토큰이 유효하지 않음(서명 위조/형식 오류 등). 재발급해도 소용없다 |
 | `NOT_FOUND` | 404 | GlobalExceptionHandler | 리소스 없음 |
 | `ACCESS_DENIED` | 403 | GlobalExceptionHandler | 권한 없음 (본인 아님) |
 | `BUSINESS_RULE_VIOLATION` | 400 | GlobalExceptionHandler | 비즈니스 규칙 위반 |
 | `DUPLICATE_RESOURCE` | 409 | GlobalExceptionHandler | 중복/이미 처리됨 |
 | `INVALID_STATE` | 409 | GlobalExceptionHandler | 잘못된 상태(IllegalStateException, 예: 이미 삭제된 리소스) |
 | `VALIDATION_ERROR` | 400 | GlobalExceptionHandler | 유효성 검증 실패 (@Valid) |
-| `INVALID_JSON` | 400 | GlobalExceptionHandler | JSON 파싱 실패 |
+| `INVALID_JSON` | 400 | GlobalExceptionHandler / JwtLoginFilter | JSON 파싱 실패 |
 | `MISSING_PARAMETER` | 400 | GlobalExceptionHandler | 필수 파라미터 누락 |
 | `TYPE_MISMATCH` | 400 | GlobalExceptionHandler | 파라미터 타입 불일치 |
+| `METHOD_NOT_ALLOWED` | 405 | GlobalExceptionHandler | 지원하지 않는 HTTP 메서드 |
+| `FILE_TOO_LARGE` | 413 | GlobalExceptionHandler | 업로드 용량 초과 |
 | `INTERNAL_SERVER_ERROR` | 500 | GlobalExceptionHandler | 예상치 못한 서버 오류 |
+
+> **사용자당 로그인은 하나만 유지된다.** `RefreshService.saveRefresh()`가 로그인할 때마다 그 사용자의 기존 refresh 토큰을 모두 지운다.
+> 그래서 웹에서 로그인한 뒤 앱에서 다시 로그인하면, 웹은 access 토큰이 만료되는 시점에 `TOKEN_DISCARDED`를 받고 로그아웃된다.
+> 여러 기기 동시 로그인을 허용하려면 이 삭제를 빼고 기기별로 토큰을 구분해 관리해야 한다.
 
 ---
 

@@ -103,7 +103,7 @@ public class CommunityRepositoryImpl implements CommunityRepositoryCustom {
      * keyword가 null이면 null 반환 → where 조건에서 무시됨 (전체 조회)
      */
     private BooleanExpression searchCondition(QCommunityEntity community, QUserEntity user, String searchType, String keyword) {
-        if (keyword == null || keyword.trim().isEmpty()) {
+        if (keyword == null || keyword.trim().isEmpty() || searchType == null) {  // switch(null)은 NPE
             return null;
         }
 

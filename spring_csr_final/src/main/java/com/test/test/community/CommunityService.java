@@ -6,6 +6,7 @@ import com.test.test.community.dto.CommunityCreateDTO;
 import com.test.test.community.dto.CommunityDTO;
 import com.test.test.community.dto.CommunityUpdateDTO;
 import com.test.test.community.repository.CommunityRepository;
+import com.test.test.file.service.FileService;
 import com.test.test.jwt.entity.UserEntity;
 import com.test.test.jwt.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,7 @@ public class CommunityService {
 
     private final CommunityRepository communityRepository;
     private final UserRepository userRepository;
+    private final FileService fileService;
 
     /**
      * 게시글 작성
@@ -33,6 +35,7 @@ public class CommunityService {
                 .orElseThrow(() -> EntityNotFoundException.of("User", username));
         CommunityEntity community = createDTO.toEntity(user);
         CommunityEntity savedCommunity = communityRepository.save(community);
+        fileService.syncEditorImages(savedCommunity.getId(), createDTO.getContent(), username);
         return savedCommunity.getId();
     }
 
@@ -50,10 +53,9 @@ public class CommunityService {
      */
     @Transactional
     public CommunityDTO getCommunityDetail(Long communityId) {
+        communityRepository.increaseViewCount(communityId);
         CommunityEntity community = communityRepository.findByIdAndIsDeletedFalse(communityId)
             .orElseThrow(() -> EntityNotFoundException.of("Community", communityId));
-
-        community.incrementViewCount();
 
         return CommunityDTO.from(community, List.of(), List.of());
     }
@@ -71,6 +73,7 @@ public class CommunityService {
         }
 
         community.update(updateDTO.getTitle(), updateDTO.getContent());
+        fileService.syncEditorImages(communityId, updateDTO.getContent(), username);
     }
 
     /**

@@ -36,9 +36,10 @@ public class CustomLogoutSuccessHandler implements LogoutSuccessHandler {
         Authentication authentication)
         throws IOException, ServletException {
 
-        // 1. 쿠키에서 Refresh Token 가져오기
-        String refreshToken = null;
-        if (request.getCookies() != null) {
+        // 1. Refresh Token 가져오기 — 앱은 RefreshToken 헤더로, 브라우저는 쿠키로 보낸다
+        //    (앱이 헤더를 보내지 않으면 서버에 refresh 토큰이 만료될 때까지 남는다)
+        String refreshToken = request.getHeader("RefreshToken");
+        if (refreshToken == null && request.getCookies() != null) {
             refreshToken = Arrays.stream(request.getCookies())
                 .filter(cookie -> "refresh_token".equals(cookie.getName()))
                 .map(Cookie::getValue)

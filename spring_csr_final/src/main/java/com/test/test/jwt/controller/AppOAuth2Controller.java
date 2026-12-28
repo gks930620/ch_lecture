@@ -8,7 +8,6 @@ import com.test.test.jwt.model.UserDTO;
 import com.test.test.jwt.repository.UserRepository;
 import com.test.test.jwt.service.AppTokenAudienceVerifier;
 import com.test.test.jwt.service.RefreshService;
-import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -147,13 +146,6 @@ public class AppOAuth2Controller {
             throw new RestClientException("user info response is empty");
         }
 
-        Map<String, Object> attributes = new HashMap<>(response.getBody());
-
-        // 카카오 회원번호는 자릿수가 커서 JSON 파싱 결과가 Integer 일 수도 Long 일 수도 있다.
-        // OAuthProvider.KAKAO 가 (Long)으로 캐스팅하므로 여기서 Long 으로 맞춰준다.
-        if (provider == OAuthProvider.KAKAO && attributes.get("id") instanceof Number id) {
-            attributes.put("id", id.longValue());
-        }
-        return attributes;
+        return response.getBody();
     }
 }

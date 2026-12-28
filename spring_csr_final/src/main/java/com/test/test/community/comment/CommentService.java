@@ -53,25 +53,27 @@ public class CommentService {
 
     @Transactional
     public CommentDTO updateComment(Long commentId, CommentUpdateDTO updateDTO, String username) {
-        CommentEntity comment = findCommentByIdAndValidateUser(commentId, username);
+        CommentEntity comment = findActiveComment(commentId);
+        if (!comment.isWrittenBy(username)) {
+            throw AccessDeniedException.forUpdate("Comment");
+        }
         comment.update(updateDTO.getContent());
         return CommentDTO.from(comment);
     }
 
     @Transactional
     public void deleteComment(Long commentId, String username) {
-        CommentEntity comment = findCommentByIdAndValidateUser(commentId, username);
+        CommentEntity comment = findActiveComment(commentId);
+        if (!comment.isWrittenBy(username)) {
+            throw AccessDeniedException.forDelete("Comment");
+        }
         comment.softDelete();
     }
 
-    private CommentEntity findCommentByIdAndValidateUser(Long commentId, String username) {
-        CommentEntity comment = commentRepository.findById(commentId)
+    /** 삭제되지 않은 댓글 조회 — 이미 삭제한 댓글은 없는 것으로 취급한다 (404) */
+    private CommentEntity findActiveComment(Long commentId) {
+        return commentRepository.findById(commentId)
+                .filter(comment -> !comment.getIsDeleted())
                 .orElseThrow(() -> EntityNotFoundException.of("Comment", commentId));
-
-        if (!comment.isWrittenBy(username)) {
-            throw AccessDeniedException.forUpdate("Comment");
-        }
-
-        return comment;
     }
 }

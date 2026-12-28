@@ -60,7 +60,7 @@ public class SecurityConfig {
                 .requestMatchers(
                         "/css/**", "/js/**", "/images/**", "/favicon.ico", "/uploads/**",
                         "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/swagger-resources/**",
-                        "/actuator/**",
+                        "/actuator/health", "/actuator/health/**", "/actuator/info",
                         "/", "/login", "/signup", "/mypage", "/community/**",
                         "/rooms", "/rooms/**",
                         "/ws-chat", "/ws-chat/**",
@@ -72,6 +72,9 @@ public class SecurityConfig {
                         "/api/tokens/refresh",
                         "/api/oauth2/**"
                 ).permitAll()
+                // health·info 외의 Actuator는 내부 정보라 로그인 필요, 설정을 바꾸는 POST는 관리자만
+                .requestMatchers(HttpMethod.POST, "/actuator/**").hasAuthority("ADMIN")
+                .requestMatchers("/actuator/**").authenticated()
                 .requestMatchers(HttpMethod.GET,
                         "/api/communities",
                         "/api/communities/*",

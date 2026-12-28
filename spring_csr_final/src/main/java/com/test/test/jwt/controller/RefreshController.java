@@ -55,13 +55,15 @@ public class RefreshController {
                     .body(ErrorResponse.of("Refresh token is expired", "TOKEN_EXPIRED"));
         }
 
-        refreshService.deleteRefresh(token);
-
         String username = jwtUtil.extractUsername(token);
         String newAccessToken = jwtUtil.createAccessToken(username);
         String newRefreshToken = jwtUtil.createRefreshToken(username);
 
-        refreshService.saveRefresh(newRefreshToken);
+        // 기존 토큰을 폐기하고 새 토큰으로 교체. 동시에 온 다른 요청이 먼저 썼다면 false
+        if (!refreshService.rotate(token, newRefreshToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ErrorResponse.of("Refresh token is invalid", "TOKEN_DISCARDED"));
+        }
 
         boolean isWebRequest = (authHeader == null || !authHeader.startsWith("Bearer "));
 

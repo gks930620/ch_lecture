@@ -46,6 +46,11 @@ public class FileEntity {
 
     private LocalDateTime updatedAt;
 
+    /** 이 파일이 속한 글(프로필)을 바꾼다. 0이면 아직 어디에도 연결되지 않은 상태 */
+    public void linkTo(Long refId) {
+        this.refId = refId;
+    }
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();

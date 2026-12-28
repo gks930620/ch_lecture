@@ -59,13 +59,6 @@ public class CommunityEntity {
     // ===== 비즈니스 메서드 =====
 
     /**
-     * 조회수 증가
-     */
-    public void incrementViewCount() {
-        this.viewCount++;
-    }
-
-    /**
      * 게시글 수정
      */
     public void update(String title, String content) {

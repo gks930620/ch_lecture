@@ -54,14 +54,9 @@ public class FileService {
      * @param usage THUMBNAIL, IMAGES, ATTACHMENT (선택, null 가능)
      * @return 파일 웹 경로 리스트 (Supabase: CDN URL, 로컬: /uploads/xxx)
      */
-    public List<String> getFilePaths(Long refId, String refType, String usage) {
-        FileEntity.RefType type = FileEntity.RefType.valueOf(refType);
-        FileEntity.Usage usageType = usage != null && !usage.isEmpty()
-                ? FileEntity.Usage.valueOf(usage)
-                : null;
-
+    public List<String> getFilePaths(Long refId, FileEntity.RefType refType, FileEntity.Usage usage) {
         // QueryDSL 동적 쿼리 실행
-        List<FileEntity> files = fileRepository.searchFiles(refId, type, usageType);
+        List<FileEntity> files = fileRepository.searchFiles(refId, refType, usage);
 
         // DB에 저장된 filePath 그대로 반환 (CDN URL 또는 /uploads/xxx)
         return files.stream()
@@ -107,6 +102,24 @@ public class FileService {
     }
 
     /**
+     * 에디터 이미지 연결 (글 등록/수정 시 호출)
+     *
+     * 에디터 이미지는 글이 저장되기 전에 refId=0으로 올라온다. 글이 저장되면 본문에 실제로 남아 있는 이미지를 글에 연결하고,
+     * 본문에서 빠진 이미지는 연결을 푼다. 그래야 "refId=0 = 어디에도 쓰이지 않는 파일"이 되어 나중에 안심하고 정리할 수 있다.
+     */
+    @Transactional
+    public void syncEditorImages(Long communityId, String content, String username) {
+        fileRepository.findByRefIdAndRefTypeAndFileUsageAndUploaderUsername(
+                        NOT_LINKED_REF_ID, FileEntity.RefType.COMMUNITY, FileEntity.Usage.IMAGES, username).stream()
+                .filter(file -> content.contains(file.getFilePath()))
+                .forEach(file -> file.linkTo(communityId));
+
+        fileRepository.searchFiles(communityId, FileEntity.RefType.COMMUNITY, FileEntity.Usage.IMAGES).stream()
+                .filter(file -> !content.contains(file.getFilePath()))
+                .forEach(file -> file.linkTo(NOT_LINKED_REF_ID));
+    }
+
+    /**
      * 파일 ID로 파일 정보 조회 (다운로드용)
      * @param fileId 파일 ID
      * @return 파일 엔티티
@@ -141,13 +154,8 @@ public class FileService {
      * @param usage THUMBNAIL, IMAGES, ATTACHMENT (선택, null 가능)
      * @return 파일 상세 정보 리스트
      */
-    public List<FileDetailDTO> getFileDetails(Long refId, String refType, String usage) {
-        FileEntity.RefType type = FileEntity.RefType.valueOf(refType);
-        FileEntity.Usage usageType = usage != null && !usage.isEmpty()
-                ? FileEntity.Usage.valueOf(usage)
-                : null;
-
-        List<FileEntity> files = fileRepository.searchFiles(refId, type, usageType);
+    public List<FileDetailDTO> getFileDetails(Long refId, FileEntity.RefType refType, FileEntity.Usage usage) {
+        List<FileEntity> files = fileRepository.searchFiles(refId, refType, usage);
 
         return files.stream()
                 .map(FileDetailDTO::from)

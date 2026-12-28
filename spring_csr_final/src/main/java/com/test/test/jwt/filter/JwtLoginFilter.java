@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.Map;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -53,8 +54,8 @@ public class JwtLoginFilter extends UsernamePasswordAuthenticationFilter {
             this.setDetails(request, authRequest);
             return authenticationManager.authenticate(authRequest);  //여기서 AuthenticationException 발생.
         } catch (IOException e) {
-            e.printStackTrace();
-            throw new RuntimeException("Failed to parse authentication request", e);  //readValue하는과정에서 발생.
+            // 본문이 JSON이 아닌 경우. RuntimeException으로 던지면 500이 되므로 로그인 실패로 처리하고 400으로 응답한다.
+            throw new AuthenticationServiceException("Malformed login request", e);
         }
 
     }
@@ -114,14 +115,15 @@ public class JwtLoginFilter extends UsernamePasswordAuthenticationFilter {
     protected void unsuccessfulAuthentication(HttpServletRequest request,
         HttpServletResponse response, AuthenticationException failed)
         throws IOException, ServletException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        boolean malformed = failed instanceof AuthenticationServiceException && failed.getCause() instanceof IOException;
+        response.setStatus(malformed ? HttpServletResponse.SC_BAD_REQUEST : HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json;charset=UTF-8");
 
         // 직접 JSON 문자열 생성 (ObjectMapper의 JavaTimeModule 미등록 이슈 회피)
         String jsonResponse = String.format(
             "{\"success\":false,\"message\":\"%s\",\"errorCode\":\"%s\",\"timestamp\":\"%s\"}",
-            "Invalid username or password",
-            "AUTHENTICATION_FAILED",
+            malformed ? "Malformed JSON request" : "Invalid username or password",
+            malformed ? "INVALID_JSON" : "AUTHENTICATION_FAILED",
             java.time.LocalDateTime.now()
         );
         response.getWriter().write(jsonResponse);

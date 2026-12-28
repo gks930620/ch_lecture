@@ -34,7 +34,14 @@ http://localhost:8080/swagger-ui.html
 5. 응답 확인
 
 #### 3. 인증 필요 API 테스트
-1. 먼저 로그인 API (`/api/login`) 호출하여 토큰 획득
+1. 먼저 로그인해서 토큰을 얻는다. `/api/login`은 컨트롤러가 아니라 Security 필터가 처리하므로 **Swagger 목록에는 나오지 않는다.** curl이나 Postman으로 호출한다.
+
+   ```bash
+   curl -X POST http://localhost:8080/api/login -H "Content-Type: application/json" \
+     -d '{"username":"user4","password":"1234"}'
+   ```
+
+   응답의 `access_token` 값을 복사한다.
 2. 우측 상단 "Authorize" 버튼 클릭
 3. **토큰 값만 입력** (예: `eyJhbGciOi...`)
    - 이 프로젝트의 SecurityScheme는 `scheme = bearer`라 Swagger UI가 `Bearer `를 자동으로 붙여줍니다.
@@ -77,6 +84,10 @@ http://localhost:8080/actuator
 > `health, info, metrics`로 되어 있어 `/actuator/loggers` 호출 시 404가 납니다.
 > 사용하려면 include에 `loggers`를 추가해야 합니다: `include: health, info, metrics, loggers`
 
+> 🔒 **접근 권한** — `health`와 `info`만 누구나 볼 수 있고, 나머지는 로그인이 필요하다. 로그 레벨 변경 같은 **POST는 관리자(`ADMIN`)만** 할 수 있다.
+> Actuator에는 환경 설정, 메모리 덤프, 로그 레벨 변경처럼 위험한 기능이 많다. `permitAll`로 열어 두면 아무나 서버 설정을 바꿀 수 있으니,
+> 새 엔드포인트를 노출할 때는 `SecurityConfig`의 `/actuator/**` 규칙을 먼저 확인한다.
+
 ### 사용 예시
 
 #### 1. 서버 상태 확인 (가장 많이 사용) ⭐
@@ -90,22 +101,23 @@ curl http://localhost:8080/actuator/health
 
 #### 2. 메모리 사용량 확인
 ```bash
-curl http://localhost:8080/actuator/metrics/jvm.memory.used
+curl -H "Authorization: Bearer <accessToken>" http://localhost:8080/actuator/metrics/jvm.memory.used
 ```
 
 #### 3. HTTP 요청 통계
 ```bash
-curl http://localhost:8080/actuator/metrics/http.server.requests
+curl -H "Authorization: Bearer <accessToken>" http://localhost:8080/actuator/metrics/http.server.requests
 ```
 
 #### 4. 런타임 로그 레벨 변경
-> ⚠️ 아래 예시는 `loggers` 엔드포인트를 `exposure.include`에 추가한 뒤에만 동작합니다(기본 설정에서는 404).
+> ⚠️ 아래 예시는 `loggers` 엔드포인트를 `exposure.include`에 추가하고, `ADMIN` 권한이 있는 계정의 토큰을 보낼 때만 동작합니다. (시드 계정에는 `ADMIN`이 없습니다)
 ```bash
 # 현재 로그 레벨 확인
-curl http://localhost:8080/actuator/loggers/com.test.test
+curl -H "Authorization: Bearer <accessToken>" http://localhost:8080/actuator/loggers/com.test.test
 
 # DEBUG로 변경
 curl -X POST http://localhost:8080/actuator/loggers/com.test.test \
+  -H "Authorization: Bearer <관리자 accessToken>" \
   -H "Content-Type: application/json" \
   -d '{"configuredLevel": "DEBUG"}'
 ```

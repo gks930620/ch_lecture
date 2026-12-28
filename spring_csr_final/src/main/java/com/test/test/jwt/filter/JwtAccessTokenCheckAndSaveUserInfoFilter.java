@@ -46,7 +46,9 @@ public class JwtAccessTokenCheckAndSaveUserInfoFilter extends OncePerRequestFilt
             }
 
             if (!jwtUtil.validateToken(token)) {
-                request.setAttribute("ERROR_CAUSE", "TOKEN_EXPIRED");
+                // 만료된 토큰은 종류를 읽을 수 있지만, 위조되거나 깨진 토큰은 읽을 수 없어 null이다.
+                // 위조된 토큰은 재발급해도 소용없으므로 구분해서 알려준다.
+                request.setAttribute("ERROR_CAUSE", tokenType == null ? "INVALID_TOKEN" : "TOKEN_EXPIRED");
                 chain.doFilter(request, response);
                 return;
             }
