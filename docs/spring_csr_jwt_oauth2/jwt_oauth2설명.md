@@ -75,15 +75,23 @@ Controller에서 해야 할 일:
 > 공격자가 피해자의 브라우저를 통해 공격자의 인가코드로 redirect-uri를 요청하게 만드는 것을 방지하며,  
 > "이 요청이 내가 시작한 OAuth2 로그인 흐름의 일부인지" 확인하여 **로그인 흐름의 무결성을 보장**한다.
 
-> ⚠️ **학습용 단순화 — 이 프로젝트의 state 검증은 세션 방식보다 약하다**  
-> 세션 방식은 `state`를 **그 브라우저의 세션 안에** 저장한다. 그래서 다른 사람이 `state` 값을 알아내도  
-> 자기 세션에는 그 값이 없어 검증을 통과하지 못한다(= state가 클라이언트에 묶여 있다).  
-> 반면 아래 `InMemoryAuthorizationRequestRepository`는 **서버 전역 Map 하나**에 state를 담아두고,  
-> 콜백 요청의 `state` 파라미터만 보고 꺼낸다. **누가 보냈는지는 보지 않는다.**  
-> 즉 state 값만 알면 다른 클라이언트도 그 로그인 흐름을 이어받을 수 있어, CSRF 방어가 세션 방식만큼 촘촘하지 않다.  
-> 실제 서비스라면 state를 **요청한 클라이언트에 묶는 장치**(예: state를 서명된 값으로 만들어 프론트가 되돌려주게 하거나,  
-> 저장 시 클라이언트 식별자를 함께 저장해 콜백에서 대조)가 필요하다.  
-> 여기서는 "세션 없이도 동작한다"를 보여주는 데 집중하기 위해 단순한 Map으로 두었다.
+> **세션이 없으면 "같은 브라우저인지"를 어떻게 확인할까?**
+> 세션 방식은 `state`를 **그 브라우저의 세션 안에** 저장하므로 저절로 확인된다. 이 프로젝트는 세션이 없어 두 곳에 나눠 둔다.
+>
+> | 저장 위치 | 확인하는 것 |
+> |---|---|
+> | 서버의 Map | 우리 서버가 만든 state인가 (위조가 아닌가) |
+> | 브라우저의 `oauth2_state` 쿠키 (HttpOnly) | **이 브라우저가** 시작한 로그인인가 |
+>
+> 콜백에서 주소의 `state`와 쿠키의 값이 같아야만 통과한다. **Map만 확인하면 부족하다.** 이런 공격이 가능하기 때문이다.
+> 1. 공격자가 자기 카카오 계정으로 로그인하다가, 마지막 콜백 주소(`/login/oauth2/code/kakao?code=...&state=...`)를 열지 않고 복사한다.
+> 2. 그 주소를 피해자에게 보낸다. state는 우리 서버가 만든 진짜 값이라 Map에 들어 있다.
+> 3. 피해자가 열면 **공격자의 계정으로 로그인**된다. 모르고 입력한 개인정보나 결제 수단이 공격자 계정에 저장된다.
+>
+> 피해자의 브라우저에는 공격자의 쿠키가 없으므로 3번에서 401로 막힌다.
+>
+> ※ 쿠키를 받는 브라우저와 로그인하는 브라우저가 같아야 한다. 프론트엔드를 **다른 주소**에 따로 띄웠다면
+> 이 URL을 `fetch(url, { credentials: 'include' })`로 호출해야 쿠키가 저장되고, 서버에도 그 주소를 허용하는 CORS 설정이 필요하다.
 
 **Oauth2LoginController** — 이 URL은 SecurityConfig에서 **permitAll** 되어야 한다.
 
@@ -121,7 +129,7 @@ public class Oauth2LoginController {
             .build();
 
         authorizationRequestRepository.saveAuthorizationRequest(authorizationRequest, request, response);
-        // 기본은 session에 저장하는데, JWT방식에서는 session이 없으니까 Map에 저장. 서버 여러대면 DB 등.
+        // 기본은 session에 저장하는데, JWT방식에서는 session이 없으니까 서버 Map + 브라우저 쿠키에 저장. 서버 여러대면 Map 대신 DB 등.
 
         // ✅ Authorization URL 생성
         String authorizationUrl = "https://kauth.kakao.com/oauth/authorize"
@@ -177,34 +185,80 @@ public class Oauth2LoginController {
 @Component
 public class InMemoryAuthorizationRequestRepository implements
     AuthorizationRequestRepository<OAuth2AuthorizationRequest> {
+    
+    private static final String STATE_COOKIE = "oauth2_state";
+    private static final Duration STATE_TTL = Duration.ofMinutes(5);
+
+    @Value("${app.cookie.secure:false}")
+    private boolean secureCookie;  // 로컬(HTTP): false, 운영(HTTPS): true
 
     private final Map<String, OAuth2AuthorizationRequest> authorizationRequests = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
     @Override
     public OAuth2AuthorizationRequest loadAuthorizationRequest(HttpServletRequest request) {
-        String state = request.getParameter("state");
-        if (state == null) return null;
+        String state = verifiedState(request);
+        if (state == null) {
+            return null;
+        }
         return authorizationRequests.get(state);
     }
 
     @Override
-    public void saveAuthorizationRequest(OAuth2AuthorizationRequest authorizationRequest,
-                                          HttpServletRequest request, HttpServletResponse response) {
-        if (authorizationRequest == null) return;
+    public void saveAuthorizationRequest(OAuth2AuthorizationRequest authorizationRequest, HttpServletRequest request, HttpServletResponse response) {
+        if (authorizationRequest == null) {
+            return;
+        }
+        
         String state = authorizationRequest.getState();
         authorizationRequests.put(state, authorizationRequest);
 
-        // 5분 후 자동 삭제 (보안) — ScheduledExecutorService로 스레드 안전하게 처리
-        scheduler.schedule(() -> authorizationRequests.remove(state), 5, TimeUnit.MINUTES);
+        // 로그인을 시작한 브라우저에도 state를 심어 둔다 → 콜백에서 대조 (verifiedState 참고)
+        addStateCookie(response, state, STATE_TTL);
+
+        // 5분 후 자동 삭제 (보안 상 Authorization Request를 계속 들고 있을 필요 없음)
+        scheduler.schedule(() -> authorizationRequests.remove(state), STATE_TTL.toMinutes(), TimeUnit.MINUTES);
     }
 
     @Override
-    public OAuth2AuthorizationRequest removeAuthorizationRequest(HttpServletRequest request,
-                                                                  HttpServletResponse response) {
-        String state = request.getParameter("state");
-        if (state == null) return null;
+    public OAuth2AuthorizationRequest removeAuthorizationRequest(HttpServletRequest request,HttpServletResponse response) {
+        String state = verifiedState(request);
+        if (state == null) {
+            return null;
+        }
+        addStateCookie(response, "", Duration.ZERO);  // 다 쓴 쿠키는 지운다
         return authorizationRequests.remove(state);
+    }
+
+    /**
+     * 콜백으로 돌아온 state가 "이 브라우저에서 시작한 로그인"의 것인지 확인하고, 맞으면 state를 돌려준다.
+     *
+     * 서버 Map에 state가 있는지만 보면 "누군가 시작한 로그인"인 것만 알 수 있다.
+     * 공격자가 자기 로그인의 콜백 주소를 피해자에게 보내면, 피해자가 공격자 계정으로 로그인되는 것을 막지 못한다(로그인 CSRF).
+     * 로그인을 시작할 때 심어 둔 쿠키는 그 브라우저에만 있으므로, 둘이 같아야만 통과시킨다.
+     */
+    private String verifiedState(HttpServletRequest request) {
+        String state = request.getParameter("state");
+        if (state == null || request.getCookies() == null) {
+            return null;
+        }
+        for (Cookie cookie : request.getCookies()) {
+            if (STATE_COOKIE.equals(cookie.getName()) && state.equals(cookie.getValue())) {
+                return state;
+            }
+        }
+        return null;
+    }
+
+    private void addStateCookie(HttpServletResponse response, String value, Duration maxAge) {
+        ResponseCookie cookie = ResponseCookie.from(STATE_COOKIE, value)
+            .httpOnly(true)        // 자바스크립트로 읽을 수 없게
+            .secure(secureCookie)  // 운영(HTTPS)에서는 true
+            .sameSite("Lax")       // 카카오/구글에서 돌아오는 화면 이동(GET)에는 붙고, 다른 사이트의 POST에는 붙지 않는다
+            .path("/")
+            .maxAge(maxAge)        // 0이면 삭제
+            .build();
+        response.addHeader("Set-Cookie", cookie.toString());
     }
 }
 ```
@@ -223,10 +277,10 @@ ID/PW를 입력하면 카카오서버가 인가코드를 발급한다.
 ![redirect-uri 요청](spring_csr_jwt_oauth2_images/jwt설명1/img_4.png)
 
 클라이언트는 **인가코드 + state**를 포함해서 백엔드 서버의 redirect-uri로 요청한다.  
-이 **state 값**이 처음에 저장한 OAuth2AuthorizationRequest를 식별하는 데 쓰인다.
+이 **state 값**이 처음에 저장한 OAuth2AuthorizationRequest를 식별하는 데 쓰인다. 브라우저에 심어 둔 `oauth2_state` 쿠키와 값이 같은지도 함께 확인한다.
 
 > **브라우저**: 카카오 서버가 HTTP 302 응답으로 브라우저를 **자동 redirect** 시킨다.  
-> **앱(CSR)**: redirect를 가로채서 클라이언트가 **직접** 백엔드에 인가코드+state를 요청해야 한다.
+> **앱(CSR)**: redirect를 가로채서 클라이언트가 **직접** 백엔드에 인가코드+state를 요청해야 한다. (이때 처음 URL을 받을 때 저장된 `oauth2_state` 쿠키도 함께 보내야 한다. 앱에서는 네이티브 SDK로 로그인한 뒤 토큰만 서버에 보내는 `spring_csr_final` 방식이 더 간단하다)
 
 > **이 프로젝트의 redirect-uri는 "백엔드" 주소다** (`application.yml`: `http://localhost:8080/login/oauth2/code/kakao`).  
 > 그래서 카카오가 이 백엔드 URL로 redirect하면 Spring의 `OAuth2LoginAuthenticationFilter`가 **코드→토큰→유저정보→JWT까지 자동으로** 처리한다. (학습 편의상 이렇게 구성)  
@@ -904,8 +958,10 @@ public class SecurityConfig {
 
 ![카카오 로그인 페이지](spring_csr_jwt_oauth2_images/jwt설명2/img_4.png)
 
-authorizationURL로 요청하면 카카오 로그인 화면이 나온다.  
-(테스트용으로 브라우저에서 직접 진행)
+authorizationURL로 요청하면 카카오 로그인 화면이 나온다.
+
+> ⚠️ **8-1과 8-2는 같은 브라우저에서 해야 한다.** 8-1의 응답과 함께 `oauth2_state` 쿠키가 저장되고, 로그인을 마치고 돌아올 때 이 쿠키를 확인하기 때문이다.
+> 위 그림처럼 Postman으로 URL만 받아 브라우저에 붙여 넣으면 쿠키가 없어 **401**이 난다. 브라우저 주소창에서 `http://localhost:8080/custom-oauth2/login/kakao`를 열고, 응답에 나온 URL로 이동하면 된다.
 
 ### 8-3. 로그인 → redirect-uri → JWT 발급
 
@@ -922,7 +978,7 @@ authorizationURL로 요청하면 카카오 로그인 화면이 나온다.
 
 ```json
 {
-  "username": "kakao3940259658",
+  "username": "kakao1234567890",
   "email": "hong@example.com",
   "nickname": "홍길동",
   "roles": ["USER"]

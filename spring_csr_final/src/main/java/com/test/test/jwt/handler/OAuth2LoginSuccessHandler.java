@@ -51,7 +51,11 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
         var authRequest = authorizationRequestRepository.loadAuthorizationRequest(request);
         String target = (authRequest != null) ? (String) authRequest.getAttribute("target") : "web";
 
-        // 4. 응답 분기 처리
+        // 4. 다 쓴 요청 정보와 state 쿠키 삭제
+        //    (리다이렉트하면 응답이 확정되어 쿠키를 지울 수 없으므로 그 전에 한다)
+        authorizationRequestRepository.deleteAuthorizationRequest(request, response);
+
+        // 5. 응답 분기 처리
         if ("app".equals(target)) {
             // ⚠️ 과거 WebView 방식 잔재 — 현재 앱은 이 경로를 타지 않는다.
             //    지금의 앱은 카카오/구글 네이티브 SDK로 로그인한 뒤
@@ -72,11 +76,6 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
             getRedirectStrategy().sendRedirect(request, response, "/");
         }
 
-        // 5. 사용 완료된 요청 정보 명시적 삭제 (메모리 절약)
-        String state = request.getParameter("state");
-        if (state != null) {
-            authorizationRequestRepository.deleteAuthorizationRequest(state);
-        }
     }
 
     private void addCookie(HttpServletResponse response, String name, String value, int maxAge) {

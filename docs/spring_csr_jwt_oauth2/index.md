@@ -29,7 +29,7 @@ title: spring_csr_jwt_oauth2
 
 4. **실행** — `./gradlew bootRun` (Windows: `.\gradlew.bat bootRun`)
    화면(HTML)이 없는 **API 전용** 프로젝트입니다. 일반 로그인은 `POST /api/join` → `POST /login`,
-   소셜 로그인은 브라우저에서 `http://localhost:8080/custom-oauth2/login/kakao`(또는 `/google`)로 시작합니다.
+   소셜 로그인은 브라우저에서 `http://localhost:8080/custom-oauth2/login/kakao`(또는 `/google`)로 시작합니다. (응답에 나온 URL도 **같은 브라우저**에서 열어야 합니다)
 
 ## 문서 목록
 

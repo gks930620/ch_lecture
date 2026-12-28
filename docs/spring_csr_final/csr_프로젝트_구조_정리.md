@@ -271,7 +271,7 @@ POST /api/login (JSON: {username, password})
 ### OAuth2 로그인 흐름 (카카오/구글)
 ```
 1. 브라우저: <a href="/custom-oauth2/login/web/kakao"> 클릭
-2. Oauth2LoginController → state 생성 → 카카오 인증 URL로 리다이렉트
+2. Oauth2LoginController → state 생성(서버 Map + oauth2_state 쿠키) → 카카오 인증 URL로 리다이렉트
 3. 카카오 로그인 완료 → /login/oauth2/code/kakao 콜백
 4. Spring Security가 자동으로 CustomOAuth2UserService 호출
 5. OAuth2LoginSuccessHandler → JWT 발급 → 쿠키 설정 → / 리다이렉트

@@ -49,7 +49,7 @@ public class Oauth2LoginController {
             .build();
 
         authorizationRequestRepository.saveAuthorizationRequest(authorizationRequest, request, response);
-        //기본은 session에 저장해서 구별하는건데 여기서는 session없으니까 그냥 map에다..  서버여러대면 DB 등
+        //기본은 session에 저장해서 구별하는건데 여기서는 session없으니까 서버 Map + 브라우저 쿠키로 구별한다.  서버여러대면 Map 대신 DB(Redis) 등
 
         // ✅ Authorization URL 생성
         String authorizationUrl = "https://kauth.kakao.com/oauth/authorize"
