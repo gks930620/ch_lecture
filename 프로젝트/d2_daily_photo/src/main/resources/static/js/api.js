@@ -39,17 +39,31 @@ async function apiFetch(url, options = {}) {
     let response = await doFetch();
 
     if (response.status === 401) {
-        const ok = await tryReissue();
+        const ok = await reissueOnce();
         if (!ok) {
-            clearTokens();
-            alert('로그인이 만료되었습니다. 다시 로그인해주세요.');
-            location.href = 'login.html';
+            // 여러 요청이 함께 실패해도 안내는 한 번만 (먼저 온 요청이 토큰을 지웠으면 건너뛴다)
+            if (getRefreshToken() !== null || getAccessToken() !== null) {
+                clearTokens();
+                alert('로그인이 만료되었습니다. 다시 로그인해주세요.');
+                location.href = 'login.html';
+            }
             return response;  // redirect 전 안전장치
         }
         response = await doFetch();  // 새 Access Token으로 딱 한 번 재시도
     }
 
     return response;
+}
+
+// 재발급을 "한 번만" 실행하고, 동시에 부른 요청들은 그 결과를 함께 기다린다.
+// 페이지를 열 때 API 두 개가 동시에 나가면 둘 다 401을 받는다. 이때 각자 재발급하면
+// Refresh Token은 한 번 쓰면 폐기되므로(Rotation) 늦은 쪽이 실패하고, 멀쩡한 사용자가 로그아웃된다.
+let reissuePromise = null;
+function reissueOnce() {
+    if (!reissuePromise) {
+        reissuePromise = tryReissue().finally(() => { reissuePromise = null; });
+    }
+    return reissuePromise;
 }
 
 // Refresh Token으로 Access/Refresh 재발급 (강의의 /api/refresh/reissue + Rotation 방식)
@@ -62,7 +76,11 @@ async function tryReissue() {
         headers: { 'Authorization': 'Bearer ' + refreshToken }  // refresh도 Authorization 헤더로
     });
 
-    if (!response.ok) return false;
+    if (!response.ok) {
+        // 다른 탭이 먼저 재발급했다면 localStorage에 이미 새 토큰이 있다 → 그 토큰으로 재시도하면 된다
+        const current = getRefreshToken();
+        return current !== null && current !== refreshToken;
+    }
 
     const data = await response.json();
     saveTokens(data.access_token, data.refresh_token);  // Rotation: 둘 다 새것으로 교체

@@ -67,7 +67,7 @@ gradlew.bat bootRun        # Windows
 - **하루 1장 규칙** — `PhotoService.upload()`: "오늘 0시 ~ 내일 0시" 범위로 exists 조회.
 - **좋아요 토글의 멱등 처리** — `PhotoService.toggleLike()` + `(user_id, photo_id)` 유니크 제약.
 - **JWT Access/Refresh 재발급** — `spring_csr_jwt_access_refresh` 강의 그대로 (Rotation 포함).
-  프론트 쪽 짝은 `static/js/api.js` 의 `apiFetch()` — 401이면 재발급 후 딱 한 번 재시도.
+  프론트 쪽 짝은 `static/js/api.js` 의 `apiFetch()` — 401이면 재발급 후 딱 한 번 재시도. 여러 요청이 동시에 만료를 만나도 `reissueOnce()`가 재발급을 한 번만 실행한다.
 - **무한 스크롤** — `static/index.html` 의 `IntersectionObserver` + `hasNext`.
 - **서버 검증의 원칙** — 댓글 삭제 버튼은 프론트가 숨기지만, 최종 검증은 서버(`CommentService.delete`)가 합니다.
 

@@ -298,22 +298,24 @@
         }
 
         // ========== 토큰 재발급 관련 ==========
-        let isRefreshing = false; // 토큰 재발급 중인지 여부
-        let refreshSubscribers = []; // 재발급 대기 중인 요청들
+        let refreshPromise = null; // 진행 중인 재발급 (없으면 null)
+        let sessionExpiredNotified = false; // 만료 안내를 이미 띄웠는지
 
         /**
-         * 토큰 재발급 완료 후 대기 중인 요청들 처리
+         * 토큰 재발급을 "한 번만" 실행하고, 동시에 부른 요청들은 그 결과를 함께 기다린다.
+         *
+         * 재발급하면 이전 refresh_token은 폐기되므로(Rotation) 여러 요청이 각자 재발급하면 안 된다.
+         * 같은 Promise를 나눠 가지면 성공이든 실패든 기다리던 요청 모두가 반드시 결과를 받는다.
+         * (대기 목록에 콜백을 쌓는 방식은, 실패했을 때 콜백을 부르지 않으면 요청이 영원히 끝나지 않는다)
+         * @returns {Promise<boolean>} 성공 여부
          */
-        function onTokenRefreshed() {
-            refreshSubscribers.forEach(callback => callback());
-            refreshSubscribers = [];
-        }
-
-        /**
-         * 토큰 재발급 실패 시 대기 중인 요청들 처리
-         */
-        function onTokenRefreshFailed() {
-            refreshSubscribers = [];
+        function refreshTokenOnce() {
+            if (!refreshPromise) {
+                refreshPromise = tryRefreshToken().finally(() => {
+                    refreshPromise = null;
+                });
+            }
+            return refreshPromise;
         }
 
         /**
@@ -439,43 +441,17 @@
                     if (errorData.errorCode === 'TOKEN_EXPIRED') {
                         console.log('🔑 Access Token 만료 - 재발급 시도');
 
-                        // 이미 재발급 중이면 대기
-                        if (isRefreshing) {
-                            return new Promise((resolve, reject) => {
-                                refreshSubscribers.push(async () => {
-                                    try {
-                                        const retryResponse = await fetch(url, mergedOptions);
-                                        if (!retryResponse.ok) {
-                                            const error = await handleApiError(retryResponse);
-                                            reject(error);
-                                        } else {
-                                            resolve(await retryResponse.json());
-                                        }
-                                    } catch (e) {
-                                        reject(e);
-                                    }
-                                });
-                            });
-                        }
-
-                        isRefreshing = true;
-
-                        const refreshSuccess = await tryRefreshToken();
-
-                        isRefreshing = false;
-
-                        if (refreshSuccess) {
-                            // 재발급 성공 - 대기 중인 요청들 처리
-                            onTokenRefreshed();
-
-                            // 원래 요청 재시도
+                        if (await refreshTokenOnce()) {
+                            // 재발급 성공 - 원래 요청 재시도
                             console.log('🔄 원래 요청 재시도:', url);
                             response = await fetch(url, mergedOptions);
                         } else {
-                            // 재발급 실패 - 로그인 페이지로
-                            onTokenRefreshFailed();
-                            alert('세션이 만료되었습니다. 다시 로그인해주세요.');
-                            window.location.href = '/login';
+                            // 재발급 실패 - 로그인 페이지로 (여러 요청이 함께 실패해도 안내는 한 번만)
+                            if (!sessionExpiredNotified) {
+                                sessionExpiredNotified = true;
+                                alert('세션이 만료되었습니다. 다시 로그인해주세요.');
+                                window.location.href = '/login';
+                            }
                             throw { status: 401, message: '세션 만료', errorCode: 'SESSION_EXPIRED' };
                         }
                     }
@@ -524,36 +500,16 @@
                     if (errorData.errorCode === 'TOKEN_EXPIRED') {
                         console.log('🔑 Access Token 만료 - 재발급 시도');
 
-                        if (!isRefreshing) {
-                            isRefreshing = true;
-                            const refreshSuccess = await tryRefreshToken();
-                            isRefreshing = false;
-
-                            if (refreshSuccess) {
-                                onTokenRefreshed();
-                                // 쿠키가 적용될 시간을 약간 줌
-                                await new Promise(resolve => setTimeout(resolve, 50));
-                                // 원래 요청 재시도
-                                console.log('🔄 원래 요청 재시도:', url);
-                                const retryResponse = await fetch(url, mergedOptions);
-                                console.log('📡 재시도 응답:', retryResponse.status);
-                                return retryResponse;
-                            } else {
-                                // 재발급 실패 - 원래 응답 반환 (호출자가 처리)
-                                onTokenRefreshFailed();
-                                console.log('❌ 재발급 실패 - 원래 401 응답 반환');
-                                return response;
-                            }
-                        } else {
-                            // 이미 재발급 중이면 대기
-                            console.log('⏳ 이미 재발급 중 - 대기');
-                            return new Promise((resolve) => {
-                                refreshSubscribers.push(async () => {
-                                    await new Promise(r => setTimeout(r, 50));
-                                    resolve(await fetch(url, mergedOptions));
-                                });
-                            });
+                        if (await refreshTokenOnce()) {
+                            // 원래 요청 재시도
+                            console.log('🔄 원래 요청 재시도:', url);
+                            const retryResponse = await fetch(url, mergedOptions);
+                            console.log('📡 재시도 응답:', retryResponse.status);
+                            return retryResponse;
                         }
+                        // 재발급 실패 - 원래 응답 반환 (호출자가 처리)
+                        console.log('❌ 재발급 실패 - 원래 401 응답 반환');
+                        return response;
                     } else {
                         console.log('🚫 TOKEN_EXPIRED가 아님, 그냥 401:', errorData.errorCode);
                     }

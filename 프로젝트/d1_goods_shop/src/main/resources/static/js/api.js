@@ -27,7 +27,7 @@ async function tryRefreshToken() {
  * ⚠️ 참고: 여러 요청이 "동시에" 401을 받으면 재발급도 중복 시도된다.
  *    Refresh Token은 한 번 쓰면 폐기(Rotation)되므로 두 번째 재발급은 실패한다.
  *    이 참고 구현의 화면들은 요청을 순차 실행하므로 문제가 없지만,
- *    실서비스에서는 "재발급 중이면 대기" 처리를 추가한다. (spring_csr_final의 isRefreshing 참고)
+ *    실서비스에서는 "재발급 중이면 대기" 처리를 추가한다. (spring_csr_final의 refreshTokenOnce 참고)
  */
 async function apiFetch(url, options = {}) {
     const fetchOptions = {
