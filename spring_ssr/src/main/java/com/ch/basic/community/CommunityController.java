@@ -7,6 +7,7 @@ import com.ch.basic.community.dto.CommunityDTO;
 import com.ch.basic.community.dto.CommunityUpdateDTO;
 import com.ch.basic.file.entity.FileEntity;
 import com.ch.basic.file.service.FileService;
+import com.ch.basic.file.service.UploadFilePolicy;
 import com.ch.basic.user.dto.LoginUserDTO;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -93,6 +94,9 @@ public class CommunityController {
         // 세션에서 로그인 사용자 정보 꺼냄 (Interceptor 통과 → null 아님 보장)
         LoginUserDTO loginUser = getLoginUser(session);
 
+        // 0) 첨부파일 형식 확인 — 글을 저장한 뒤에 실패하면 글만 남으므로 맨 앞에서 검사
+        UploadFilePolicy.validate(files, FileEntity.Usage.ATTACHMENT);
+
         // 1) 글 등록 → DB INSERT 후 생성된 글 ID 반환
         CommunityCreateDTO createDTO = new CommunityCreateDTO();
         createDTO.setTitle(title);
@@ -101,10 +105,10 @@ public class CommunityController {
 
         // 2) 에디터 이미지 연결 (refId=0 → 생성된 글 ID로 업데이트)
         //    프론트엔드에서 업로드된 에디터 이미지들의 ID를 받아와서 처리
-        fileService.associateFilesByIds(editorFileIds, id);
+        fileService.associateFilesByIds(editorFileIds, id, loginUser.getId());
 
         // 3) 첨부파일 저장 — 물리 파일 저장 + DB INSERT (글 ID를 refId로 연결)
-        fileService.saveUploadedFiles(files, id, FileEntity.RefType.COMMUNITY, FileEntity.Usage.ATTACHMENT);
+        fileService.saveUploadedFiles(files, id, FileEntity.RefType.COMMUNITY, FileEntity.Usage.ATTACHMENT, loginUser.getId());
 
         // 4) 작성한 글 상세 페이지로 리다이렉트 (PRG 패턴 — Post/Redirect/Get)
         return "redirect:/community/" + id;
@@ -159,12 +163,15 @@ public class CommunityController {
                        HttpSession session) {
         LoginUserDTO loginUser = getLoginUser(session);
 
+        // 0) 첨부파일 형식 확인 (수정 내용이 저장되기 전에)
+        UploadFilePolicy.validate(files, FileEntity.Usage.ATTACHMENT);
+
         // 1) 글 수정 (Service → Entity.update() → JPA 변경 감지 → UPDATE)
         CommunityUpdateDTO updateDTO = new CommunityUpdateDTO(title, content);
         communityService.updateCommunity(id, updateDTO, loginUser.getUsername());
 
         // 2) 에디터 이미지 동기화 (최종 본문에 없는 이미지는 삭제)
-        fileService.syncEditorImages(editorFileIds, id);
+        fileService.syncEditorImages(editorFileIds, id, loginUser.getId());
 
         // 3) 삭제 요청된 기존 파일 안전하게 삭제 (본인 글의 파일인지 확인 후 고아 처리)
         if (deleteFileIds != null && !deleteFileIds.isEmpty()) {
@@ -172,7 +179,7 @@ public class CommunityController {
         }
 
         // 4) 새 첨부파일 저장
-        fileService.saveUploadedFiles(files, id, FileEntity.RefType.COMMUNITY, FileEntity.Usage.ATTACHMENT);
+        fileService.saveUploadedFiles(files, id, FileEntity.RefType.COMMUNITY, FileEntity.Usage.ATTACHMENT, loginUser.getId());
 
         return "redirect:/community/" + id;
     }

@@ -57,6 +57,9 @@ public class FileEntity {
     @Enumerated(EnumType.STRING)
     private Usage fileUsage;
 
+    // 업로드한 사용자 PK (users.id) — "내가 올린 파일인가" 확인용
+    private Long uploaderId;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

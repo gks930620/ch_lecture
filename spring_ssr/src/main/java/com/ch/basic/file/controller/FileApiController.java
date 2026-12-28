@@ -1,8 +1,10 @@
 package com.ch.basic.file.controller;
 
+import com.ch.basic.common.exception.BusinessRuleException;
 import com.ch.basic.file.dto.FileDetailDTO;
 import com.ch.basic.file.entity.FileEntity;
 import com.ch.basic.file.service.FileService;
+import com.ch.basic.file.service.UploadFilePolicy;
 import com.ch.basic.user.dto.LoginUserDTO;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -69,7 +71,8 @@ public class FileApiController {
      *    글쓰기/수정 화면은 이미 로그인 상태이므로 정상 흐름에는 영향이 없다.
      *
      * @param files   업로드 파일 리스트
-     * @param refId   참조 ID (에디터 이미지: 글 작성 시 0, 수정 시 글 ID)
+     * @param refId   항상 0 — 글 연결은 글 저장 시 editorFileIds로 서버가 처리한다.
+     *                (글 번호를 직접 받으면 남의 글에 파일을 붙일 수 있으므로 0이 아니면 400)
      * @param refType 참조 타입 (COMMUNITY)
      * @param usage   파일 용도 (IMAGES)
      * @return [{fileId: 1, url: "/uploads/uuid.png"}, ...]
@@ -88,6 +91,12 @@ public class FileApiController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "로그인이 필요합니다."));
         }
+
+        if (refId != 0L) {
+            throw new BusinessRuleException("에디터 이미지는 글에 직접 연결할 수 없습니다.");
+        }
+        // 화면의 accept 속성은 우회할 수 있으므로 서버에서 다시 검사한다 (허용되지 않으면 400)
+        UploadFilePolicy.validate(files, usage);
 
         // 업로드 디렉토리 절대경로 + 없으면 생성
         Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
@@ -112,7 +121,7 @@ public class FileApiController {
 
                         // DB에 파일 정보 저장
                         FileEntity saved = fileService.saveFile(original, stored, "/uploads/" + stored,
-                                f.getSize(), f.getContentType(), refId, refType, usage);
+                                f.getSize(), f.getContentType(), refId, refType, usage, loginUser.getId());
 
                         // JSON 응답: fileId + 접근 URL
                         return Map.<String, Object>of(

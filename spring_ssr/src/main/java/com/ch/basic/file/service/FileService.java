@@ -42,11 +42,14 @@ public class FileService {
      * @param refId   참조 ID (예: 게시글 ID)
      * @param refType 참조 타입 (COMMUNITY, USER)
      * @param usage   파일 용도 (ATTACHMENT, IMAGES)
+     * @param uploaderId 업로드한 사용자 PK
      */
     @Transactional
     public void saveUploadedFiles(List<MultipartFile> files, Long refId,
-                                   FileEntity.RefType refType, FileEntity.Usage usage) {
+                                   FileEntity.RefType refType, FileEntity.Usage usage,
+                                   Long uploaderId) {
         if (files == null) return; // 첨부파일 없으면 스킵
+        UploadFilePolicy.validate(files, usage);
 
         // 업로드 디렉토리 절대경로 생성
         Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
@@ -74,7 +77,7 @@ public class FileService {
 
                 // DB에 파일 정보 저장
                 saveFile(original, stored, "/uploads/" + stored,
-                        f.getSize(), f.getContentType(), refId, refType, usage);
+                        f.getSize(), f.getContentType(), refId, refType, usage, uploaderId);
             } catch (IOException e) {
                 throw new RuntimeException("파일 저장 실패: " + f.getOriginalFilename(), e);
             }
@@ -88,7 +91,8 @@ public class FileService {
     @Transactional
     public FileEntity saveFile(String originalFileName, String storedFileName, String filePath,
                          Long fileSize, String contentType,
-                         Long refId, FileEntity.RefType refType, FileEntity.Usage usage) {
+                         Long refId, FileEntity.RefType refType, FileEntity.Usage usage,
+                         Long uploaderId) {
         FileEntity file = FileEntity.builder()
                 .originalFileName(originalFileName)
                 .storedFileName(storedFileName)
@@ -98,6 +102,7 @@ public class FileService {
                 .refId(refId)
                 .refType(refType)
                 .fileUsage(usage)
+                .uploaderId(uploaderId)
                 .build();
         return fileRepository.save(file); // JPA save → INSERT
     }
@@ -105,24 +110,23 @@ public class FileService {
     /**
      * 에디터에서 미리 업로드된 파일(fileId 리스트)을 글 ID(refId)로 연관(associate)시킨다.
      * - 프론트에서 업로드 응답의 fileId를 수집하고 글 저장 시 editorFileIds로 전달하는 패턴을 따른다.
+     * - 본인이 올린, 아직 연결되지 않은 이미지만 연결된다. (남의 파일 번호가 섞여 와도 무시)
      */
     @Transactional
-    public void associateFilesByIds(List<Long> fileIds, Long refId) {
+    public void associateFilesByIds(List<Long> fileIds, Long refId, Long uploaderId) {
         if (fileIds == null || fileIds.isEmpty()) return;
-        fileRepository.updateRefIdForIds(refId, fileIds);
+        fileRepository.linkEditorImages(refId, fileIds, uploaderId);
     }
 
     /**
      * 에디터 이미지 동기화 (글 수정 시 사용)
-     * 1. 전달받은 fileIds(최종 본문 이미지)의 refId를 해당 글 ID로 업데이트
+     * 1. 전달받은 fileIds(최종 본문 이미지) 중 새로 올린 이미지를 해당 글에 연결
      * 2. 기존 글 ID로 저장된 이미지 중 fileIds에 없는 것은 refId=0(고아 상태)으로 변경하여 스케줄러가 처리하도록 함
      */
     @Transactional
-    public void syncEditorImages(List<Long> fileIds, Long refId) {
-        // 1. 현재 에디터에 있는 파일들을 글 ID로 연결
-        if (fileIds != null && !fileIds.isEmpty()) {
-            fileRepository.updateRefIdForIds(refId, fileIds);
-        }
+    public void syncEditorImages(List<Long> fileIds, Long refId, Long uploaderId) {
+        // 1. 새로 올린 이미지를 글 ID로 연결 (이미 이 글에 연결된 이미지는 그대로 유지된다)
+        associateFilesByIds(fileIds, refId, uploaderId);
 
         // 2. DB에는 해당 글의 이미지로 되어있는데, 최종 fileIds에는 없는 파일 찾아서 고아 처리 (refId=0)
         List<FileEntity> currentFiles = getFiles(refId, FileEntity.RefType.COMMUNITY, FileEntity.Usage.IMAGES);
@@ -135,7 +139,8 @@ public class FileService {
                 .toList();
 
         if (!orphanIds.isEmpty()) {
-            fileRepository.updateRefIdForIds(0L, orphanIds);
+            // detachFiles는 updatedAt도 갱신하므로 "고아가 된 시점부터 24시간" 유예가 지켜진다
+            fileRepository.detachFiles(orphanIds, refId);
         }
     }
 

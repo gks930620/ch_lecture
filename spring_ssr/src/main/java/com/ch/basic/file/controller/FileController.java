@@ -2,6 +2,7 @@ package com.ch.basic.file.controller;
 
 import com.ch.basic.file.entity.FileEntity;
 import com.ch.basic.file.service.FileService;
+import com.ch.basic.file.service.UploadFilePolicy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -114,6 +115,16 @@ public class FileController {
                 return ResponseEntity.notFound().build();
             }
 
+            // 이미지가 아닌 파일은 브라우저에서 바로 열리지 않고 다운로드되게 한다.
+            // (.html 등이 우리 사이트 주소에서 열리면 그 안의 스크립트가 실행된다)
+            if (!UploadFilePolicy.isImage(filename)) {
+                return ResponseEntity.ok()
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment")
+                        .header("X-Content-Type-Options", "nosniff")
+                        .body(resource);
+            }
+
             // Files.probeContentType(): OS가 파일 확장자 기반으로 MIME 타입 추론
             String contentType = Files.probeContentType(filePath);
             if (contentType == null) {
@@ -122,6 +133,7 @@ public class FileController {
 
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType(contentType))
+                    .header("X-Content-Type-Options", "nosniff")  // 브라우저가 내용을 보고 형식을 추측하지 못하게
                     .body(resource);
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();

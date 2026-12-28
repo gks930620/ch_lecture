@@ -30,12 +30,17 @@ public interface FileRepository extends JpaRepository<FileEntity, Long>, FileRep
     List<FileEntity> findByRefIdAndUpdatedAtBefore(Long refId, LocalDateTime updatedAt);
 
     /**
-     * 배치 업데이트: 주어진 file id 목록의 refId를 한 번에 변경
-     * 예: 에디터 업로드 시 refId=0으로 저장된 파일들을 글 ID로 연관지을 때 사용
+     * 에디터 이미지 연결: 업로드 때 refId=0으로 저장된 이미지들을 글 ID에 연결한다.
+     *
+     * ※ ids는 클라이언트가 보낸 값이라 남의 파일 번호가 섞여 있을 수 있다.
+     *    그래서 "내가 올렸고(uploaderId) + 아직 어느 글에도 연결되지 않은(refId=0)" 이미지만 바뀌도록
+     *    조건을 WHERE에 넣는다. 조건이 없으면 남의 글 이미지를 가져와 지워버릴 수 있다.
      */
     @Modifying
-    @Query("update FileEntity f set f.refId = :refId where f.id in :ids")
-    int updateRefIdForIds(@Param("refId") Long refId, @Param("ids") List<Long> ids);
+    @Query("update FileEntity f set f.refId = :refId, f.updatedAt = CURRENT_TIMESTAMP "
+            + "where f.id in :ids and f.refId = 0 and f.uploaderId = :uploaderId "
+            + "and f.fileUsage = com.ch.basic.file.entity.FileEntity.Usage.IMAGES")
+    int linkEditorImages(@Param("refId") Long refId, @Param("ids") List<Long> ids, @Param("uploaderId") Long uploaderId);
 
     /**
      * 안전한 파일 삭제(고아 처리):
