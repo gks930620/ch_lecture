@@ -5,7 +5,7 @@ Java 기초부터 Spring 백엔드, 인증(Security·OAuth2·JWT), 실시간 채
 
 📖 **문서 사이트**: https://gks930620.github.io/ch_lecture/
 
-## 커리큘럼 (12강)
+## 커리큘럼 (⓪ 워밍업 + 12강)
 
 | 순번 | 강의 | 폴더 |
 |---|---|---|

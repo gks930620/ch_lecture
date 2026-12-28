@@ -1,46 +1,54 @@
 ==================================================
-📚 실전 웹개발 강의 목록
+📚 실전 웹개발 강의 목록 (⓪ 워밍업 + 12강)
 ==================================================
 
 [🧩 기초 다지기]
-1) 🌐 GitHub 정적사이트 만들기
+⓪ 🌐 GitHub 정적사이트 만들기 (github_pages)
 - Git/GitHub 기초와 Pages 배포 흐름 이해
 
-2) ☕ Java 기초
+① ☕ Java 기초 (java_basic)
 - 자바 기초 문법, 객체지향, API, 컬렉션 등 자바 기초
 - 코드 리팩토링 및 클린코드
 
-3) 🗄️ DB 기초 (SQL)
+② 🗄️ DB 기초 (DB기초)
 - 관계형 데이터베이스 개념, SQL 기본, CRUD 쿼리 실습
 
-4) 🖥️ 웹 기초 (HTML/CSS)
-- 화면 구조, 스타일링, 웹페이지 구성 원리
-
-5) ⚙️ JavaScript 기초
+③ 🖥️ 웹 기초 + JavaScript (javascript_basic)
+- HTML/CSS 화면 구조와 스타일링
 - DOM, 이벤트, 비동기 처리, 브라우저 동작 이해
 
 [🏗️ 백엔드 실전]
-6) 🧱 동적 웹 기초 (Servlet/JSP)
+④ 🧱 동적 웹 (Servlet/JSP) (web_basic)
 - 요청/응답, 세션/쿠키, MVC 흐름 등 Spring 이전 필수 개념
 
-7) 🧭 Spring 기본
+⑤ 🧭 Spring 기본 (spring_ssr)
 - Spring DI, Spring AOP
 - 요청/응답 흐름, MVC 패턴, CRUD 구현
 
-8) 🔐 Spring Security + OAuth2
-- 인증/인가 기초와 소셜 로그인 연동
+⑥ 🔐 Spring Security (spring_ssr_security)
+- 인증/인가 기초
 
-9) 🔑 Spring Security JWT + OAuth2
-- Access/Refresh 토큰 기반 인증 구조 실습
+⑦ 🔗 OAuth2 소셜로그인 (spring_ssr_security_oauth2)
+- 카카오/구글 로그인 연동
 
-10) 💬 Spring Chat
+⑧ 💬 SSR 채팅 (spring_ssr_security_oauth2_chat)
 - WebSocket/STOMP 기반 실시간 채팅 구현
 
-11) 🚀 CSR 방식 개발
-- 프론트-백 분리 구조와 API 중심 개발 방식
+⑨ 🔑 JWT Access/Refresh (spring_csr_jwt_access_refresh)
+- Access/Refresh 토큰 기반 인증 구조 실습
 
-12) 📦 배포 기초 (Docker/클라우드)
-- 빌드, 배포, 운영 환경 점검까지 실전 배포 흐름 정리
+⑩ 🪪 JWT + OAuth2 (spring_csr_jwt_oauth2)
+- JWT 인증에 소셜 로그인 결합
+
+⑪ 📡 CSR 채팅 (spring_csr_chat)
+- 프론트-백 분리 구조에서 실시간 채팅 구현
+
+⑫ 🚀 CSR 최종 + 배포 (spring_csr_final)
+- 프론트-백 분리 구조와 API 중심 개발 방식
+- 빌드, 배포(Docker/Railway), 운영 환경 점검
+
+[📎 부록]
+- 📦 배포 설명 (배포)
 
 
 ==================================================
@@ -48,5 +56,3 @@
 ==================================================
 spring boot로 웹 개발 까지  AI도 약간 쓰면서  빠르게 하는거 정의
 DOCS는 설명 md파일들,  예시 코드는 아래 프로젝트들
-
-
