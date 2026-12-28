@@ -37,7 +37,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/login", "/signup").permitAll()
                 .requestMatchers("/uploads/**", "/h2-console/**").permitAll()   // 업로드 이미지, H2 콘솔
-                .requestMatchers("/ws-stomp/**").permitAll()                    // SockJS 핸드셰이크
+                .requestMatchers("/ws-stomp/**").authenticated()                    // SockJS 핸드셰이크 — 로그인한 사용자만 연결
                 .requestMatchers("/items/new", "/items/my").authenticated()     // 등록·내 물품 관리는 로그인 필수
                 .requestMatchers("/items/*/edit", "/items/*/status").authenticated()
                 .requestMatchers("/chat/**").authenticated()                    // 채팅은 로그인 필수

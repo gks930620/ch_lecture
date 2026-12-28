@@ -41,7 +41,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/login", "/signup").permitAll()
                 .requestMatchers("/error").permitAll()   // 에러 페이지 forward 경로 — 막으면 에러 대신 로그인으로 튕긴다
                 .requestMatchers("/css/**", "/h2-console/**").permitAll()
-                .requestMatchers("/ws-stomp/**").permitAll()   // SockJS 핸드셰이크 URL
+                .requestMatchers("/ws-stomp/**").authenticated()   // SockJS 핸드셰이크 URL — 로그인한 사용자만 연결
                 .requestMatchers("/studies/new").authenticated()
                 .requestMatchers(HttpMethod.GET, "/studies", "/studies/*").permitAll()  // 목록·상세는 비로그인 구경 가능
                 .anyRequest().authenticated()   // 그 외(신청, 승인/거절, 내 스터디, 채팅 등)는 로그인 필수

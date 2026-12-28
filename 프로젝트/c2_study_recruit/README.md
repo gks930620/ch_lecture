@@ -48,7 +48,7 @@ gradlew.bat bootRun
 - 정원이 차면 신청 버튼 비활성화 + 서버에서도 거부
 - 승인 시점에 정원 **재확인** — 그래도 완전 동시 요청은 뚫릴 수 있다는 주석 포함 (`StudyService.approve()`, 동시성 문제의 첫 체감 지점)
 - 수정/삭제/신청자 관리/승인/거절은 모임장만
-- 채팅방은 페이지 진입(`StudyChatController`)과 STOMP 메시지 처리(`ChatMessageController`) 두 곳에서 자격 검증
+- 채팅방은 페이지 진입(`StudyChatController`), 구독(`StompSecurityInterceptor`), 메시지 전송(`ChatMessageController`) 세 곳에서 자격 검증 — 전송만 막으면 대화를 엿보는 것은 못 막는다
 
 ### 스펙에 없어서 이 구현이 정한 것
 

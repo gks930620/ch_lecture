@@ -108,7 +108,6 @@
             if (stompClient && stompClient.connected) {
                 stompClient.send('/pub/chat/message', {}, JSON.stringify({
                     roomId: roomId,
-                    sender: nickname,
                     message: content
                 }));
             }

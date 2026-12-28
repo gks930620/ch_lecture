@@ -78,6 +78,13 @@ public class ChatService {
         return ChatRoomResponse.of(room, userId);
     }
 
+    /** 이 채팅방의 참여자(구매자/판매자)인지 — STOMP 구독·전송 시점의 인가 확인용 */
+    public boolean isParticipant(Long roomId, Long userId) {
+        return roomId != null && chatRoomRepository.findById(roomId)
+                .map(room -> room.isParticipant(userId))
+                .orElse(false);
+    }
+
     /** 채팅방의 이전 대화 이력 */
     public List<ChatMessageResponse> getMessages(Long roomId) {
         return chatMessageRepository.findByRoomIdOrderByIdAsc(roomId)

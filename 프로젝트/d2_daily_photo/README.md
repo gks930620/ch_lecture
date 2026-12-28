@@ -26,7 +26,7 @@ gradlew.bat bootRun        # Windows
 - DB: H2 파일 모드 — 프로젝트 루트 `./data/photo.mv.db` 에 생성됨
   (학습 재현성을 위해 **매 기동 시 초기화**됩니다. `application.yml` 의 `ddl-auto` 주석 참고)
 - H2 콘솔: http://localhost:8080/h2-console (JDBC URL: `jdbc:h2:file:./data/photo`, 사용자 `sa`)
-- 업로드된 사진: 프로젝트 루트 `uploads/` 폴더에 저장, `/uploads/파일명` 으로 서빙
+- 업로드된 사진: 프로젝트 루트 `uploads/` 폴더에 저장, `/uploads/파일명` 으로 서빙 (jpg/png/gif/webp만 허용 — `.html`·`.svg`는 열리는 순간 스크립트가 실행될 수 있어 거부)
 
 ## 시드 계정 / 데이터
 

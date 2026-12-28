@@ -14,10 +14,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * 스터디 채팅방 페이지 컨트롤러
  *
- * ★ "승인된 참여자만 입장"을 서버에서 막는 지점 (1/2):
+ * ★ "승인된 참여자만 입장"을 서버에서 막는 지점 (1/3):
  *   화면에서 채팅 버튼을 숨기는 것만으로는 URL 직접 입력으로 뚫린다.
  *   그래서 페이지 진입 시점에 서버에서 자격(모임장 or 승인된 참여자)을 검증한다.
- *   (2/2는 ChatMessageController — 메시지 전송 시점 검증)
+ *   (2/3은 ChatMessageController — 메시지 전송 시점 검증, 3/3은 StompSecurityInterceptor — 구독 시점 검증)
  */
 @Controller
 @RequiredArgsConstructor
