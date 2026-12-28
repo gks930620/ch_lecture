@@ -36,7 +36,8 @@ spring:
         registration:
           kakao:
             client-id: ${KAKAO_CLIENT_ID}  # 카카오 REST API 키
-            #client-secret: ${KAKAO_CLIENT_SECRET}  # 선택 (일반적으로 필요 없음)
+            client-secret: ${KAKAO_CLIENT_SECRET:}  # 카카오 앱은 Client Secret이 기본으로 활성화되어 있다
+            client-authentication-method: client_secret_post  # 카카오는 secret을 POST body로 받는다 (Basic 헤더는 401)
             redirect-uri: http://localhost:8080/login/oauth2/code/kakao # 카카오 로그인 후 리디렉트될 주소
             authorization-grant-type: authorization_code  # OAuth2 인증 방식 (코드 방식)
             scope:
